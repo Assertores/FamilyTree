@@ -2,9 +2,9 @@
 ID: #FTR 0000
 State: #Proposed, Planned, In Progress, Implemented, Done, OR Rejected
 Replaced by:
-  - #"[FTR 0000](ftr_0000.md)"
+  #- "[FTR 0000](ftr_0000.md)"
 Replaces:
-  - #"[FTR 0000](ftr_0000.md)"
+  #- "[FTR 0000](ftr_0000.md)"
 Author: #NAME
 Created at: #YYYY-MM-DD
 Last reviewed: #YYYY-MM-DD

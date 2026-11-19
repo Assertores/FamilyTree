@@ -45,17 +45,25 @@ When a document turns out to be out of date, point it out and suggest the update
 
 - Create records with `/new-record`. `<prefix>_0000.md` is an example and `<prefix>_template.md` the template; neither is a real record.
 - A record's meaning is never edited. A change is a new record that replaces the old one (`/new-record ... replaces <ID>`): REQ, ADR, FTR, DEP and SPK link both ways through `Replaced by` and `Replaces`. An FTR that is dropped without a successor gets the state `Rejected`. Replacements can split or merge records. TDRs, and SPKs while `In Progress`, are edited directly.
+- A record is frozen once the user declares it final; until then it is edited directly. In a frozen record, what it says never changes, e.g. the Design section of an ADR or the Requirement Statement of a REQ. Always editable are the header, the hint comments, the See Also and Discussions sections, links to a replaced record, which may be pointed to its successor anywhere in the record, and spelling, grammar and formatting that keep the exact meaning. A clumsy sentence with only one sensible reading may be reworded with the user's agreement; a sentence that allows several readings is clarified in a Discussion entry, or by a replacement if the reading changes behavior.
+- A frozen FTR may get new rows in its Requirements table, and, with the user's agreement, new scenarios that contradict neither its User Story nor its other scenarios. A new scenario is checked with `/check-scenarios <ID>`. It sets a `Done` FTR back to `Implemented` until its end-to-end test passes; if it needs new work, that work goes into the work packages as for a new feature.
+- A record is replaced only when what it says changes, and the replacement is complete in itself: nobody needs to read the old record to know what holds. When only part of a record changes, it is split, so that the unchanged part becomes a record of its own and only the changed part is replaced.
+- An ADR that adds a decision on top of another ADR without changing it extends it (`/new-record ... extends <ID>`): they link both ways through `Extends` and `Extended by`.
+- A record holds one decision, requirement or feature: if its title needs an "and", it is two records.
 - Requirement Statements use [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119) keywords and contain no definitions and no links. Terms are defined in [docs/glossary.md](docs/glossary.md).
 
 ## Writing Documentation
 - Keep the `<!-- -->` hint comments in filled documents. Hints say what goes into a section, never why the section exists or what is done with it.
 - Remove a `<!-- TEMPLATE` block once its section is filled, unless more entries are expected (e.g. table rows, Discussions).
 - Never put anything containing `-->` inside an HTML comment, e.g. a Mermaid arrow: it closes the comment. Hide such templates in `<div hidden>` instead.
-- Diagrams are Mermaid diagrams. Choose the kind by what the diagram shows: a sequence diagram for who does what in which order, an entity relationship or class diagram for the parts and what each of them holds, a state diagram for states and what changes them, and a flowchart only for a decision process or a pipeline that data passes through, in which every arrow means the same.
+- Diagrams are Mermaid diagrams. Choose the kind by what the diagram shows: a sequence diagram for who does what in which order, an entity relationship or class diagram for the parts and what each of them holds, a state diagram for states and what changes them, and a flowchart only for a decision process or a pipeline that data passes through, in which every arrow means the same. The exception are the context, containers and components of the system: they are flowcharts in the style of C4 diagrams, with a label on every arrow, because Mermaid's C4 diagrams are unreadable.
 - Use a table when entries share the same attributes, with the first column right-aligned. Use bullet points for single statements.
 - Never skip heading levels.
 - Dates are `YYYY-MM-DD`. `Last reviewed` changes only when someone deliberately confirms that the whole document is still correct, not on every edit.
 - Examples (`<prefix>_0000.md`, and the example object page) describe the template itself, not a made-up system.
-- Examples within a record that show how a design works, e.g. in a diagram or a sample Trace, use made-up data, not the project's own, so that they are not mistaken for its actual behavior.
+- Examples within a document, e.g. in a diagram or a sample Trace, use made-up data, not the project's own parts, so that they are not mistaken for its actual behavior and do not look out of date when those parts change.
+- `e.g.` is followed by a few values, never the whole set. A closed set is written out without `e.g.`; an open set is described by what its members have in common.
+- ADRs name parts by their role, not by identifiers in the code, unless the identifier is itself what is decided, e.g. a configuration key or a public interface.
+- A document names only what it is about: its tables and diagrams hold only the parts it decides or describes. Other parts it touches get a link to their own document, not an entry.
 - Link to related documents where they exist; do not force links that do not.
 - READMEs only list links, each with a short description of the document type. Records are grouped by topic; dependencies by Runtime and Development.

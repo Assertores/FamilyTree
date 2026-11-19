@@ -1,9 +1,9 @@
 ---
 ID: #REQ 0000
 Replaced by:
-  - #"[REQ 0000](req_0000.md)"
+  #- "[REQ 0000](req_0000.md)"
 Replaces:
-  - #"[REQ 0000](req_0000.md)"
+  #- "[REQ 0000](req_0000.md)"
 Author: #NAME
 Created at: #YYYY-MM-DD
 Last reviewed: #YYYY-MM-DD

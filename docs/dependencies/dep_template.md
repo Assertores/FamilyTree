@@ -2,9 +2,9 @@
 ID: #DEP 0000
 Scope: #Runtime OR Development
 Replaced by:
-  - #"[DEP 0000](dep_0000.md)"
+  #- "[DEP 0000](dep_0000.md)"
 Replaces:
-  - #"[DEP 0000](dep_0000.md)"
+  #- "[DEP 0000](dep_0000.md)"
 Author: #NAME
 Created at: #YYYY-MM-DD
 Last reviewed: #YYYY-MM-DD

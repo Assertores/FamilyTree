@@ -1,9 +1,13 @@
 ---
 ID: #ADR 0000
 Replaced by:
-  - #"[ADR 0000](adr_0000.md)"
+  #- "[ADR 0000](adr_0000.md)"
 Replaces:
-  - #"[ADR 0000](adr_0000.md)"
+  #- "[ADR 0000](adr_0000.md)"
+Extended by:
+  #- "[ADR 0000](adr_0000.md)"
+Extends:
+  #- "[ADR 0000](adr_0000.md)"
 Author: #NAME
 Created at: #YYYY-MM-DD
 Last reviewed: #YYYY-MM-DD
@@ -13,7 +17,7 @@ Last reviewed: #YYYY-MM-DD
 <!-- The situation and the forces that make a decision necessary. -->
 
 ## Design
-<!-- The parts involved, their responsibilities, and how they work together, e.g. as a sequence diagram of how they interact, an entity relationship diagram of what each part holds, or a state diagram of a part with states. -->
+<!-- The decision, the parts it is about, their responsibilities, and how they work together on a made-up example, e.g. as a sequence diagram of how they interact, an entity relationship diagram of what each part holds, or a state diagram of a part with states. -->
 <div hidden>
 ```mermaid
 sequenceDiagram

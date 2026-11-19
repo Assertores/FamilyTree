@@ -2,9 +2,9 @@
 ID: #SPK 0000
 State: #In Progress, Concluded, OR Abandoned
 Replaced by:
-  - #"[SPK 0000](spk_0000.md)"
+  #- "[SPK 0000](spk_0000.md)"
 Replaces:
-  - #"[SPK 0000](spk_0000.md)"
+  #- "[SPK 0000](spk_0000.md)"
 Author: #NAME
 Created at: #YYYY-MM-DD
 Last reviewed: #YYYY-MM-DD

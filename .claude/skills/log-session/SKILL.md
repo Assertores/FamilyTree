@@ -25,7 +25,7 @@ Append one entry at the end of the Work Log, in the form of the template there:
 
 - Use today's date.
 - **Implemented:** concrete, e.g. which modules or functions were written, and which tests pass now, which still fail, and which are deferred.
-- **Quirks:** only what the next session needs to know, e.g. a test that is flaky, a workaround and why it was needed, a part of the documentation that turned out to be wrong. Write "none" if there are none.
+- **Quirks:** only what the next session needs to know, e.g. a test that is flaky, a workaround and why it was needed, a part of the documentation that turned out to be wrong, an outline in `docs/workspace/` that is kept because its code does not follow its ADR yet. Write "none" if there are none.
 
 ## 3. Update the state
 

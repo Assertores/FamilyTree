@@ -16,7 +16,7 @@ argument-hint: "[work package, optional]"
 
 - The package's row in the Work Packages table, its notes, and the General Notes.
 - The Work Log entries of the packages it depends on, and earlier entries of this package.
-- Every document in the package's scope: requirements, ADRs, features, spikes, architecture, glossary, conventions.
+- Every document in the package's scope: requirements, ADRs and the ADRs listed under their `Extended by`, features, spikes, architecture, glossary, conventions.
 - The package's tests, and the source code it builds on.
 - Skipped tests, in this package and in packages that are `Done`, whose open question is listed under Answered in `docs/open_questions.md`: their question was answered, so they are part of this session's work. Ask the user whether to bring them back.
 
