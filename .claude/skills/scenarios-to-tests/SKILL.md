@@ -15,7 +15,7 @@ argument-hint: "[FTR IDs or a README topic, and 'coverage' for the report only]"
 
 ## 2. Find the scenarios
 
-Read every `docs/features/ftr_*.md` except `ftr_template.md` and the example `ftr_0000.md`, or only the FTRs named in the arguments, or listed under the topic of `docs/features/README.md` they name. Skip features in state `Rejected`, and features whose `Replaced by` links to a different FTR.
+Read every FTR in force in `docs/features/`, or only the FTRs named in the arguments, or listed under the topic of `docs/features/README.md` they name.
 
 A scenario is covered if a test references it by its link anchor, e.g. `ftr_0003.md#wrong-password` (the heading in GitHub slug form: lower case, spaces become `-`, punctuation removed). Search the test folder for these references.
 

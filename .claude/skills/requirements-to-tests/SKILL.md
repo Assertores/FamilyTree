@@ -17,7 +17,7 @@ Write unit tests that check the requirements, before the source code exists. Wri
 
 ## 2. Collect the requirements
 
-Read every `docs/requirements/req_*.md` except `req_template.md` and the example `req_0000.md`, or only the REQs named in the arguments, or listed under the topic of `docs/requirements/README.md` they name. Skip REQs whose `Replaced by` links to a different REQ.
+Read every REQ in force in `docs/requirements/`, or only the REQs named in the arguments, or listed under the topic of `docs/requirements/README.md` they name.
 
 Some requirements cannot be checked by a unit test (e.g. requirements about the process, the documentation, or the behavior of the whole system). Do not force them; list them in the report.
 
@@ -28,11 +28,13 @@ For every testable requirement:
 1. **Decide where it belongs:** the component from the architecture that is responsible for it. If none fits, invent one and note that.
 2. **Decide the interface:** the module, class or function the test calls, with its parameters, return value and errors. In this order of preference: an interface from the architecture or an ADR, one already in the draft document, a new one.
 3. **Write the tests:** the normal case and the boundaries the requirement implies (e.g. exactly at a limit, just over it). Each test references its requirement in a comment or its name, e.g. `// checks REQ 0012`.
-4. **Record the interface** in the draft document (step 4), including which test files use it.
+4. **Record the interface** in the draft document (step 4).
 
 The source code does not exist yet, so the tests are expected to fail or not compile. Do not write implementations; at most, write the empty declarations the language needs to compile the tests, and record them as invented.
 
 ## 4. The draft document
+
+The draft is reviewed by the user section by section, to convince themselves that no interface is missing, duplicated or heading in the wrong direction. Each component section therefore shows everything in it, not only what looks worth discussing.
 
 Write `docs/workspace/interface_draft.md` in this form, extending it if it already exists:
 
@@ -40,26 +42,38 @@ Write `docs/workspace/interface_draft.md` in this form, extending it if it alrea
 # Interface Draft
 Modules and interfaces invented while writing unit tests from the requirements. Temporary: delete this document once the interfaces are consolidated into the architecture, ADRs and conventions.
 
-## Modules
-| Module | Component | Responsibility | Origin |
-| ---: | :--- | :--- | :--- |
-| NAME | component from the architecture, or NEW | what it does | Architecture, ADR 0003, OR invented |
+## Overview
+Mermaid flowchart: one subgraph per component holding its modules, one arrow per "calls".
 
-## Interfaces
-### MODULE
-| Interface | Signature | Errors | Used by | Requirements |
-| ---: | :--- | :--- | :--- | :--- |
-| NAME | parameters and return value | what can fail and how it is signaled | test files | REQ IDs |
+## COMPONENT (from the architecture, OR invented)
+Responsibility: what the component does.
+Not responsible for: what it leaves to which other component.
+Requirements: the REQ IDs whose tests call this component.
+
+### MODULE (from the architecture, ADR 0003, OR invented)
+Responsibility: what the module does, in one or two sentences.
+Not responsible for: what it leaves to which other module.
+
+- `NAME(parameters) -> return value`: fails with what, signaled how.
+  Similar to: `OTHER_MODULE.OTHER_NAME`, both do what.
+
+## Requirements Without a Unit Test
+- REQ ID: why it cannot be unit tested
 
 ## Open Points
 - overlaps between invented interfaces, conflicts with the architecture, and decisions taken without enough information
 ```
 
-Mark everything you invented so it is easy to tell apart from what the documentation already defines.
+- Mark everything you invented so it is easy to tell apart from what the documentation already defines.
+- Write signatures in the language of the tests.
+- "Not responsible for" names the neighbouring modules a reader could mistake for this one. If two modules claim the same thing, or something lies between them that neither claims, add an Open Point.
+- "Similar to" is a hint placed where the reader already is, not a verdict; leave it out where nothing is similar. It points both ways.
+- Every REQ that was processed appears exactly once: under the components its tests call, or in Requirements Without a Unit Test.
+- Before finishing, go through the whole draft again, not only what this run added: overlaps and similar interfaces often appear between sessions. Update the overview, the "Not responsible for" lines, the "Similar to" hints and the Open Points.
 
 ## 5. Report
 
 - How many tests were written, and in which files. No list of individual tests.
 - The requirements that cannot be unit tested, with the reason.
-- The new modules and interfaces, and the open points from the draft document.
+- The new modules and interfaces, the components whose sections changed, and the open points from the draft document.
 - A reminder that `docs/workspace/interface_draft.md` needs a consolidation pass: move what is kept into the architecture, ADRs and conventions, adjust the tests, then delete the draft.

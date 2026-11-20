@@ -11,6 +11,7 @@
 - [Issues](issues/README.md) technical debt that was taken on knowingly
 - [Spikes](spikes/README.md) experiments that investigate open questions, and what they found
 - Workspace
+    - [Status](workspace/status.md) where the project stands at its last milestone, and where to continue
     - [Handover](workspace/handover.md) notes from writing the documentation for the implementation
     - [Implementer's Notes](workspace/implementers_notes.md) notes and work log for implementing the source code
     - [Growing the Project](workspace/growing_the_project.md) how to split the project into subsystems once it outgrows a single documentation tree

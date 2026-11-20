@@ -15,17 +15,7 @@ argument-hint: "[work package, optional]"
 
 ## 2. Write the entry
 
-Append one entry at the end of the Work Log, in the form of the template there:
-
-```
-### YYYY-MM-DD WORK PACKAGE
-- **Implemented:** what was done, and which tests pass now
-- **Quirks:** surprises, workarounds, and things left open
-```
-
-- Use today's date.
-- **Implemented:** concrete, e.g. which modules or functions were written, and which tests pass now, which still fail, and which are deferred.
-- **Quirks:** only what the next session needs to know, e.g. a test that is flaky, a workaround and why it was needed, a part of the documentation that turned out to be wrong, an outline in `docs/workspace/` that is kept because its code does not follow its ADR yet. Write "none" if there are none.
+Append one entry at the end of the Work Log, in the form of the template there and with what the hint of the Work Log asks for, dated today, from what step 1 gathered.
 
 ## 3. Update the state
 
@@ -34,10 +24,8 @@ In the Work Packages table, set the package's state:
 - `Done` if all of its tests pass, apart from tests the user deliberately deferred.
 - `In Progress` otherwise.
 
-List deferred tests under **Quirks**, each with the ID of the open question it waits for, e.g. `OQ 0003`.
-
 ## 4. Point out follow-ups
 
-If the session found something that belongs in the documentation (a wrong requirement, a missing scenario, a design change, new technical debt), list it for the user and suggest the matching record, e.g. a new TDR with `/new-record`. Do not create it without asking.
+If the session found something that belongs in the documentation (a wrong requirement, a missing scenario, a design change, new technical debt), list it for the user and suggest the matching record, e.g. a new TDR with `/new-record`. Do not create it without asking. Questions that came up and stayed unanswered go under Open in `docs/open_questions.md`; list them too.
 
 Also check whether the session changed something that `docs/architecture.md`, `docs/conventions.md` or `docs/glossary.md` describes, e.g. a new component, a new naming rule, or a new term. If so, suggest the edit, and make it only once the user agrees.

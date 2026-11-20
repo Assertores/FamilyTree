@@ -32,11 +32,10 @@ rendering/
 | DEP | dependencies used by several subsystems | dependencies used only by the subsystem |
 | TDR | debt that spans several subsystems | debt inside the subsystem |
 | SPK | spikes whose question affects several subsystems | spikes inside the subsystem |
-| Incident Procedure | the one procedure for the whole system | nothing; it follows the top level |
-| Object Pages | none; containers belong to subsystems | one per container of the subsystem |
-| INC | incidents that span several subsystems | incidents inside the subsystem |
 | Open Questions | questions about the whole system or several subsystems | questions inside the subsystem |
 | Tests | end-to-end tests of features that cross subsystems | unit tests, and end-to-end tests of its own features |
+| Milestones and Status | none; see [Milestones](#milestones) | its own milestones, and its own status document |
+| Root README | the whole product, for its users | only if the subsystem can be used on its own, e.g. a library that is published separately |
 
 ## Record IDs
 - Records keep their plain IDs and file names, e.g. `REQ 0004` in `req_0004.md`. Numbering is per folder.
@@ -51,15 +50,19 @@ rendering/
 - Budgets are split the same way: a top-level REQ for the total latency becomes subsystem REQs whose limits together stay within it. Checking that they add up is a check across two levels.
 - The work becomes one work package per affected subsystem. The FTR is `Implemented` once all of them are `Done`.
 
+## Milestones
+- Milestones are reached per subsystem, with `/milestone` inside the subsystem. There is no milestone of the whole system: the subsystems move at their own pace, and by the time a feature that crosses them is implemented everywhere, each of them is working towards a later milestone of its own. A milestone of the whole system would only measure who waits for whom.
+- A feature that crosses subsystems shows its progress through its state and the work packages in each subsystem, not through a milestone.
+
 ## Interfaces Between Subsystems
 - Every interface between subsystems is owned by the top level: an ADR, plus a link to its detailed specification.
 - Both sides test against it. A change to an interface is a top-level replacement record, and every subsystem that uses it adapts.
 
 ## Steps for the First Split
 1. Choose the subsystems and their names.
-2. Move the current project into the folder of the first subsystem with `git mv`: its `docs/`, source and tests. Relative links inside the moved tree keep working.
+2. Move the current project into the folder of the first subsystem with `git mv`: its `docs/`, source and tests. Relative links inside the moved tree keep working. The root `README.md` stays, because it describes the whole product to its users; a subsystem gets a `README.md` of its own only if it can be used on its own, e.g. a library that is published separately.
 3. Give the subsystem its own `CLAUDE.md`, and create the top level from a fresh copy of the template: vision, architecture with the subsystems and their interfaces, and glossary.
-4. Lift records that describe the whole system to the top level with `/new-record ... replaces <ID>`: the new top-level record replaces the old one, and the old record's `Replaced by` points up. Candidates: cross-cutting REQs and ADRs, FTRs that span subsystems, and shared DEPs. TDRs, SPKs and INCs stay where they are, since they record what happened; new ones go to the level they concern. Move the system-wide parts of the vision, the glossary and the open questions by hand.
+4. Lift records that describe the whole system to the top level with `/new-record ... replaces <ID>`: the new top-level record replaces the old one, and the old record's `Replaced by` points up. Candidates: cross-cutting REQs and ADRs, FTRs that span subsystems, and shared DEPs. TDRs and SPKs stay where they are, since they record what happened; new ones go to the level they concern. Move the system-wide parts of the vision, the glossary and the open questions by hand.
 5. Fix the references that the move changed: paths in code and test comments get the subsystem folder in front, and references to lifted records point to the top level. Also check links from the moved tree to files outside it, e.g. to the root `CLAUDE.md`: they still resolve, but now point to the subsystem's file.
 6. Start further subsystems from copies of the template.
 

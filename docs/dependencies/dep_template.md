@@ -22,9 +22,9 @@ Last reviewed: #YYYY-MM-DD
 ## Alternatives Considered
 <!-- What else was evaluated, and what speaks for and against each option. -->
 <!-- TEMPLATE
-| Name | Pros | Cons |
-| ---: | :--- | :--- |
-| NAME | what it does well | where it falls short |
+### NAME
+- Pro: what it does well
+- Con: where it falls short
 -->
 
 ## Justification

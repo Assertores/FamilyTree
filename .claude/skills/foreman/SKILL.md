@@ -22,12 +22,11 @@ Prepare the implementation: everyone who later implements a part of the source c
 
 ## 3. Write the implementer's notes
 
-Fill in the sections of `docs/workspace/implementers_notes.md`. Keep the hint comments. Do not touch the Work Log.
+Fill every section of `docs/workspace/implementers_notes.md` with what its hint comment asks for. Keep the hint comments. Do not touch the Work Log. Beyond the hints:
 
-- **Getting Started:** the verified commands from step 2, and where the entry points of the source code and the tests are.
-- **Work Packages:** split the implementation into parts that one session can complete and that can be done as independently as possible. Usually one per component, or per feature for large components. For each: its scope (with links to the related documents), the tests that must pass when it is done, what it depends on, and the state `Open`. Set the `State` of every FTR in a package's scope that is `Proposed` to `Planned`. Order the table so that packages come after the ones they depend on, following the implementation order from the handover.
-- **Notes per Work Package:** for each package, where to start, which tests to make pass first, and what to watch out for: pitfalls from the handover, unclear parts of the documentation, and interfaces it shares with other packages.
-- **General Notes:** shared code, test helpers, and what applies to all packages.
+- **Getting Started:** take the commands from step 2, only those that worked.
+- **Work Packages:** every package starts as `Open`. Every FTR that has Scenarios, and every `Analyzed` TDR that has a Solution, goes into the scope of the packages that carry it out, and becomes `Planned`. List the FTRs left out because their Scenarios are missing in the report, marking those that carry a goal of the tier to be implemented first: that tier cannot be reached without them. Where the dependencies leave the order open, follow the implementation order from the handover.
+- **Notes per Work Package:** take the pitfalls from the handover.
 
 ## 4. Report
 

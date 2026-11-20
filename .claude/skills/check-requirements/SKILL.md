@@ -10,11 +10,10 @@ Analyze the requirements in `docs/requirements/` for **contradictions** and **re
 
 ## 1. Collect
 
-1. Read every `docs/requirements/req_*.md` except `req_template.md` and the example `req_0000.md`.
+1. Read every REQ in force in `docs/requirements/`.
 2. From each, take the `ID` from the header and the text of the `## Requirement Statement` section. Ignore HTML comments.
    Requirement Statements must not contain definitions or links. If one does, formalize it without them and report it as a rule violation after the findings.
-3. Skip requirements whose `Replaced by` field links to a *different* REQ: they are no longer in force. Links to the document itself are placeholders and are ignored.
-4. If arguments name specific REQ IDs, still formalize all requirements, but only report findings that involve the named ones. If they name a topic of `docs/requirements/README.md`, only formalize the REQs listed under it, and say in the report that contradictions with REQs outside the topic were not checked.
+3. If arguments name specific REQ IDs, still formalize all requirements, but only report findings that involve the named ones. If they name a topic of `docs/requirements/README.md`, only formalize the REQs listed under it, and say in the report that contradictions with REQs outside the topic were not checked.
 
 ## 2. Formalize
 

@@ -10,7 +10,7 @@ Find scenarios whose behavior is not allowed by the requirements, and requiremen
 
 ## 1. Collect
 
-1. Read every `docs/features/ftr_*.md` except `ftr_template.md` and the example `ftr_0000.md`. Skip features in state `Rejected`, and features whose `Replaced by` links to a different FTR. If arguments name FTR IDs, only check those; if they name a topic of `docs/features/README.md`, only the FTRs listed under it.
+1. Read every FTR in force in `docs/features/`. If arguments name FTR IDs, only check those; if they name a topic of `docs/features/README.md`, only the FTRs listed under it.
 2. Read the requirements as described in sections 1 and 2 of `.claude/skills/check-requirements/SKILL.md`, and formalize them the same way.
 
 ## 2. Formalize the scenarios
