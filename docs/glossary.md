@@ -55,7 +55,9 @@ The smallest number of steps from a [Person](#person) to a [Family](#family), wh
 A failure that kept a call of the [Library](#library) from doing what was asked, e.g. conflicting [Generations](#generation) or an unknown [Person Id](#person-id).
 
 ### Family
-A group of [Parents](#parent) together with all the [Children](#child) they have in common. The Parents and the Children are the members of the Family. A [Person](#person) is a member of the Family they are a Child in, and of every Family they are a Parent in.
+All [Parents](#parent) of a [Child](#child) together with all the Children these Parents have in common. The Parents and the Children are the members of the Family. A [Person](#person) is a member of every Family they are a Parent or a Child in, so a Child whose Parents are not all Parents of the same other Children can be a Child in several Families.
+
+In terms of graph theory, take the directed graph in which every Person is a vertex and every Parent has an edge to each of their Children. A Family is a maximal biclique of this graph, i.e. a maximal complete bipartite subgraph, with the Parents as one part and the Children as the other, whose Parents are exactly all Parents of at least one of its Children. Written as sets: for the set P of all Parents of a Child, the Family is P together with the set of all Persons who are a Child of every Person in P. Not every maximal biclique is a Family: if a Person has one Child with a Partner and another Child with another Partner, the Person alone with both Children is a maximal biclique, but no Child has that Person as its only Parent.
 
 ### Family Graph
 All [Persons](#person) that are connected to each other by a chain of [Parents](#parent) and [Children](#child). A [Data Set](#data-set) can consist of several Family Graphs that are not connected to each other.

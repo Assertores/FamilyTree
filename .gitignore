@@ -4,3 +4,5 @@
 **/.vscode
 **/doxygen_generated
 **/.cache/
+docs/workspace/outline_*
+**/interface_draft.md

@@ -10,12 +10,12 @@
 ## Library
 - [ADR 0002](adr_0002.md) Library in C99, Applications free
 - [ADR 0003](adr_0003.md) Immutable Context
-- [ADR 0004](adr_0004.md) Results as views and caller buffers
+- [ADR 0004](adr_0004.md) Results as views and caller buffers (replaced by [ADR 0025](adr_0025.md), [ADR 0026](adr_0026.md))
 - [ADR 0005](adr_0005.md) Questions instead of callbacks
 - [ADR 0006](adr_0006.md) Media paths instead of showing and playing
 - [ADR 0007](adr_0007.md) Trace as a text buffer (replaced by [ADR 0018](adr_0018.md))
 - [ADR 0008](adr_0008.md) Result codes, warnings and errors
-- [ADR 0009](adr_0009.md) Family Tree query
+- [ADR 0009](adr_0009.md) Family Tree query (replaced by [ADR 0023](adr_0023.md), [ADR 0024](adr_0024.md))
 - [ADR 0013](adr_0013.md) Public API of the Library (replaced by [ADR 0017](adr_0017.md))
 - [ADR 0017](adr_0017.md) Public API of the Library (replaced by [ADR 0020](adr_0020.md))
 - [ADR 0020](adr_0020.md) Public API of the Library
@@ -24,6 +24,14 @@
 - [ADR 0019](adr_0019.md) Internal structure of the Library
 - [ADR 0021](adr_0021.md) JSON parser of the Library
 - [ADR 0022](adr_0022.md) Internal result of the Library
+- [ADR 0023](adr_0023.md) Families as pointers into the Context
+- [ADR 0024](adr_0024.md) Family Tree query
+- [ADR 0025](adr_0025.md) Results as views and caller buffers
+- [ADR 0026](adr_0026.md) One upper bound for every caller buffer
+- [ADR 0027](adr_0027.md) Resolver of the Library
+- [ADR 0028](adr_0028.md) Generations in the Resolver
+- [ADR 0029](adr_0029.md) Families in the Resolver
+- [ADR 0030](adr_0030.md) Report of conflicting Generations
 
 ## Applications
 - [ADR 0010](adr_0010.md) Applications in C++ with Qt

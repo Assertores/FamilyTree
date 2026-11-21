@@ -1,5 +1,5 @@
-// Queries: views into the Context and caller buffers (docs/decisions/adr_0004.md,
-// docs/decisions/adr_0009.md). Stubs: every function that still returns FT_ERROR_NOT_SUPPORTED
+// Queries: views into the Context and caller buffers (docs/decisions/adr_0025.md,
+// docs/decisions/adr_0024.md). Stubs: every function that still returns FT_ERROR_NOT_SUPPORTED
 // waits for its work package.
 
 #include "internal.h"
@@ -90,14 +90,6 @@ FT_IsDefaultString(
 // NOLINTBEGIN(readability-non-const-parameter)
 
 FT_Result
-FT_GetFamilyCount(const FT_Context* aContext, size_t* aOutCount, FT_Trace* aOutTrace) {
-	(void)aContext;
-	(void)aOutCount;
-	(void)aOutTrace;
-	return FT_ERROR_NOT_SUPPORTED;
-}
-
-FT_Result
 FT_GetParents(
 	const FT_Context* aContext,
 	FT_PersonId aPerson,
@@ -158,29 +150,16 @@ FT_GetPartners(
 }
 
 FT_Result
-FT_GetFamiliesOf(
+FT_GetFamilies(
 	const FT_Context* aContext,
 	FT_PersonId aPerson,
-	const FT_FamilyIndex** aOutFamilies,
+	const FT_Family* const** aOutFamilies,
 	size_t* aOutCount,
 	FT_Trace* aOutTrace) {
 	(void)aContext;
 	(void)aPerson;
 	(void)aOutFamilies;
 	(void)aOutCount;
-	(void)aOutTrace;
-	return FT_ERROR_NOT_SUPPORTED;
-}
-
-FT_Result
-FT_GetFamily(
-	const FT_Context* aContext,
-	FT_FamilyIndex aFamily,
-	const FT_Family** aOutFamily,
-	FT_Trace* aOutTrace) {
-	(void)aContext;
-	(void)aFamily;
-	(void)aOutFamily;
 	(void)aOutTrace;
 	return FT_ERROR_NOT_SUPPORTED;
 }
@@ -290,19 +269,13 @@ FT_GetFamilyTree(
 	const FT_Context* aContext,
 	FT_PersonId aPerson,
 	size_t aDistance,
-	FT_TreePerson* aOutPersons,
-	size_t aPersonCapacity,
-	size_t* aOutPersonCount,
-	FT_FamilyIndex* aOutFamilies,
+	const FT_Family** aOutFamilies,
 	size_t aFamilyCapacity,
 	size_t* aOutFamilyCount,
 	FT_Trace* aOutTrace) {
 	(void)aContext;
 	(void)aPerson;
 	(void)aDistance;
-	(void)aOutPersons;
-	(void)aPersonCapacity;
-	(void)aOutPersonCount;
 	(void)aOutFamilies;
 	(void)aFamilyCapacity;
 	(void)aOutFamilyCount;

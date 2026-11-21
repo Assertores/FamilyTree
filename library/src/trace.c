@@ -227,7 +227,6 @@ PrivOutcome(FT_Result aResult) {
 		return OUTCOME_WARNING;
 	case FT_ERROR_INVALID_ARGUMENT:
 	case FT_ERROR_UNKNOWN_PERSON:
-	case FT_ERROR_UNKNOWN_FAMILY:
 	case FT_ERROR_BUFFER_TOO_SMALL:
 	case FT_ERROR_OUT_OF_MEMORY:
 	case FT_ERROR_UNEXPECTED_ANSWER:
@@ -276,8 +275,12 @@ PrivKeepLine(
 	bool* aInKeptSubtrace,
 	Removed* aRemoved) {
 	const size_t indentation = PrivIndentation(aLine);
+	// Every line after the first line of the closing Subtrace lies within it.
+	assert(indentation >= aIndentation);
+	// A deeper line belongs to the nested Subtrace whose first line came last at aIndentation;
+	// aInKeptSubtrace tells whether that Subtrace stays, so its lines follow it.
 	if (indentation != aIndentation) {
-		return indentation < aIndentation || *aInKeptSubtrace;
+		return *aInKeptSubtrace;
 	}
 	if (aLine[indentation] == '[') {
 		*aInKeptSubtrace = aKeepWarnings && !StartsWith(aLine + indentation, theOkOutcome);

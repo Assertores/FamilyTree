@@ -8,6 +8,7 @@
 #include <check.hpp>
 #include <family_tree/api.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -224,6 +225,66 @@ RelationsOfAPersonContainItAsFirstOrSecond() {
 	return true;
 }
 
+// The number of Relations of a Person, or 99 if the call fails.
+size_t
+RelationCount(const Family& aFamily, FT_PersonId aPerson) {
+	const FT_Relation* relations = nullptr;
+	size_t count = 0;
+	if (FT_GetRelations(aFamily.context.Get(), aPerson, &relations, &count, nullptr) != FT_OK) {
+		return 99;
+	}
+	return count;
+}
+
+// docs/requirements/req_0055.md
+bool
+AnEqualRelationIsKeptOnceWithAWarning() {
+	const Family family(2, {"1,2,Unrestricted,verheiratet", "1,2,Unrestricted,verheiratet"});
+	CHECK(family.result, FT_OK_WITH_WARNINGS);
+	CHECK(RelationCount(family, 1), 1U);
+	CHECK(RelationCount(family, 2), 1U);
+	CHECK(family.trace.HasWarning("relations.csv"), true);
+	return true;
+}
+
+// docs/requirements/req_0055.md
+bool
+RelationsThatDifferInOneFieldAreAllKept() {
+	const Family family(
+		2,
+		{
+			"1,2,Unrestricted,verheiratet,1950",
+			"1,2,Unrestricted,verheiratet,1950,1960",
+			"1,2,Unrestricted,verlobt,1950",
+			"2,1,Unrestricted,verheiratet,1950",
+		});
+	CHECK(family.result, FT_OK);
+	CHECK(RelationCount(family, 1), 4U);
+	return true;
+}
+
+// docs/requirements/req_0055.md: Relations are compared as they are read, and an unknown
+// Relation Type is read as Unrestricted.
+bool
+RelationsEqualAsReadAreDuplicates() {
+	const Family family(2, {"1,2,Patenschaft", "1,2,Freundschaft"});
+	CHECK(family.result, FT_OK_WITH_WARNINGS);
+	CHECK(RelationCount(family, 1), 1U);
+	return true;
+}
+
+// docs/requirements/req_0018.md, docs/requirements/req_0055.md: two different rows that make the
+// same Person a Parent are both kept, and the Parent is counted once.
+bool
+AParentThroughTwoDifferentRowsIsCountedOnce() {
+	const Family family(2, {"1,2,StrictlyLower,Vater", "2,1,StrictlyHigher,Sohn"});
+	CHECK(family.result, FT_OK);
+	CHECK(RelationCount(family, 1), 2U);
+	CHECK(family.Parents(2), Ids({1}));
+	CHECK(family.Children(1), Ids({2}));
+	return true;
+}
+
 // docs/decisions/adr_0020.md
 bool
 ARelationToAnUnknownPersonIsLeftOutWithAWarning() {
@@ -340,6 +401,123 @@ TheConflictingRelationsAreReportedToTheTrace() {
 	return true;
 }
 
+// The Families of a Person, each as its sorted Parents and Children, e.g. "1,2>4" for the
+// Parents 1 and 2 with the Child 4, sorted; {"error"} if the call fails.
+std::vector<std::string>
+FamiliesOf(const Family& aFamily, FT_PersonId aPerson) {
+	const FT_Family* const* families = nullptr;
+	size_t count = 0;
+	if (FT_GetFamilies(aFamily.context.Get(), aPerson, &families, &count, nullptr) != FT_OK) {
+		return {"error"};
+	}
+	const auto join = [](const Ids& aIds) {
+		std::string text;
+		for (const FT_PersonId person : aIds) {
+			text += (text.empty() ? "" : ",") + std::to_string(person);
+		}
+		return text;
+	};
+	std::vector<std::string> texts;
+	texts.reserve(count);
+	for (size_t i = 0; i < count; ++i) {
+		texts.push_back(
+			join(Sorted(families[i]->parents, families[i]->parentCount)) + '>'
+			+ join(Sorted(families[i]->children, families[i]->childCount)));
+	}
+	std::sort(texts.begin(), texts.end());
+	return texts;
+}
+
+using Texts = std::vector<std::string>;
+
+// docs/glossary.md#family, docs/decisions/adr_0029.md: the common Parent of half-siblings forms no
+// Family alone.
+bool
+HalfSiblingsBelongToTwoFamilies() {
+	const Family family(
+		5,
+		{"1,4,StrictlyLower", "2,4,StrictlyLower", "1,5,StrictlyLower", "3,5,StrictlyLower"});
+	CHECK(family.result, FT_OK);
+	CHECK(FamiliesOf(family, 1), Texts({"1,2>4", "1,3>5"}));
+	CHECK(FamiliesOf(family, 4), Texts({"1,2>4"}));
+	CHECK(FamiliesOf(family, 3), Texts({"1,3>5"}));
+	return true;
+}
+
+// docs/glossary.md#family, docs/decisions/adr_0029.md: 1 and 2 are the Parents of 5, all four of
+// 6, and 3 and 4 of 7, e.g. 6 with birth Parents and adoptive Parents.
+bool
+AChildCanBeAChildInSeveralFamilies() {
+	const Family family(
+		7,
+		{
+			"1,5,StrictlyLower",
+			"2,5,StrictlyLower",
+			"1,6,StrictlyLower",
+			"2,6,StrictlyLower",
+			"3,6,StrictlyLower",
+			"4,6,StrictlyLower",
+			"3,7,StrictlyLower",
+			"4,7,StrictlyLower",
+		});
+	CHECK(family.result, FT_OK);
+	CHECK(FamiliesOf(family, 6), Texts({"1,2,3,4>6", "1,2>5,6", "3,4>6,7"}));
+	CHECK(FamiliesOf(family, 1), Texts({"1,2,3,4>6", "1,2>5,6"}));
+	CHECK(FamiliesOf(family, 7), Texts({"3,4>6,7"}));
+	return true;
+}
+
+// docs/glossary.md#family, docs/decisions/adr_0029.md: 1 is the only recorded Parent of 2, and a
+// Parent of 3 together with 4.
+bool
+AChildWithOneRecordedParentFormsAFamilyWithIt() {
+	const Family family(4, {"1,2,StrictlyLower", "1,3,StrictlyLower", "4,3,StrictlyLower"});
+	CHECK(family.result, FT_OK);
+	CHECK(FamiliesOf(family, 2), Texts({"1>2,3"}));
+	CHECK(FamiliesOf(family, 1), Texts({"1,4>3", "1>2,3"}));
+	CHECK(FamiliesOf(family, 3), Texts({"1,4>3", "1>2,3"}));
+	return true;
+}
+
+// docs/decisions/adr_0023.md
+bool
+AllMembersOfAFamilyGetTheSamePointer() {
+	const Family family(3, {"1,3,StrictlyLower", "2,3,StrictlyLower"});
+	CHECK(family.result, FT_OK);
+	const FT_Family* pointers[3] = {};
+	for (FT_PersonId person = 1; person <= 3; ++person) {
+		const FT_Family* const* families = nullptr;
+		size_t count = 0;
+		CHECK(FT_GetFamilies(family.context.Get(), person, &families, &count, nullptr), FT_OK);
+		CHECK(count, 1U);
+		pointers[person - 1] = families[0];
+	}
+	CHECK(pointers[0] == pointers[1], true);
+	CHECK(pointers[1] == pointers[2], true);
+	return true;
+}
+
+// docs/decisions/adr_0023.md, docs/decisions/adr_0025.md: an empty result is not an error.
+bool
+APersonWithoutParentsOrChildrenHasNoFamily() {
+	const Family family(3, {"1,2,StrictlyLower", "1,3,Unrestricted,verheiratet"});
+	CHECK(family.result, FT_OK);
+	CHECK(FamiliesOf(family, 3), Texts());
+	return true;
+}
+
+// docs/decisions/adr_0023.md
+bool
+TheFamiliesOfAnUnknownPersonAreAnError() {
+	const Family family(2, {"1,2,StrictlyLower"});
+	const FT_Family* const* families = nullptr;
+	size_t count = 0;
+	CHECK(
+		FT_GetFamilies(family.context.Get(), 99, &families, &count, nullptr),
+		FT_ERROR_UNKNOWN_PERSON);
+	return true;
+}
+
 } // namespace
 
 bool
@@ -356,6 +534,10 @@ ResolverSuite() {
 	result &= RUN(PartnersShareAtLeastOneChild);
 	result &= RUN(AnUnrestrictedRelationAloneMakesNoPartners);
 	result &= RUN(RelationsOfAPersonContainItAsFirstOrSecond);
+	result &= RUN(AnEqualRelationIsKeptOnceWithAWarning);
+	result &= RUN(RelationsThatDifferInOneFieldAreAllKept);
+	result &= RUN(RelationsEqualAsReadAreDuplicates);
+	result &= RUN(AParentThroughTwoDifferentRowsIsCountedOnce);
 	result &= RUN(ARelationToAnUnknownPersonIsLeftOutWithAWarning);
 	result &= RUN(AChildIsOneGenerationBelowItsParent);
 	result &= RUN(APersonWhoMarriedInIsInTheGenerationOfThePartner);
@@ -366,5 +548,11 @@ ResolverSuite() {
 	result &= RUN(APersonWhoIsTheirOwnAncestorPreventsTheContext);
 	result &= RUN(AParentWhoIsAnAncestorOfTheOtherParentPreventsTheContext);
 	result &= RUN(TheConflictingRelationsAreReportedToTheTrace);
+	result &= RUN(HalfSiblingsBelongToTwoFamilies);
+	result &= RUN(AChildCanBeAChildInSeveralFamilies);
+	result &= RUN(AChildWithOneRecordedParentFormsAFamilyWithIt);
+	result &= RUN(AllMembersOfAFamilyGetTheSamePointer);
+	result &= RUN(APersonWithoutParentsOrChildrenHasNoFamily);
+	result &= RUN(TheFamiliesOfAnUnknownPersonAreAnError);
 	return result;
 }

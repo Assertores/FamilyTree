@@ -167,6 +167,14 @@ PrivFile(const Call* aCall) {
 	return PrivRelativePath(aCall->builder, aCall->next.question.path);
 }
 
+// The path of the open Question as the first line of FT_Continue names it: relative to the Data
+// Folder, or the Data Folder itself in full, as its relative path would be empty.
+static const char*
+PrivTracedPath(const FT_Builder* aBuilder) {
+	const char* relative = PrivRelativePath(aBuilder, aBuilder->state.question.path);
+	return relative[0] != '\0' ? relative : aBuilder->state.question.path;
+}
+
 // ----- The default answers
 
 // Parses the Person File in place with the Library's own parser, and answers with what it read; a
@@ -824,7 +832,7 @@ FT_Continue(
 		"FT_Continue",
 		"answer to %s %s",
 		aBuilder != NULL ? PrivQuestionName(aBuilder->state.question.type) : "",
-		aBuilder != NULL ? aBuilder->state.question.path : "");
+		aBuilder != NULL ? PrivTracedPath(aBuilder) : "");
 	if (aBuilder == NULL || aAnswer == NULL || aOutQuestion == NULL || aOutContext == NULL) {
 		TraceError(aOutTrace, "the Builder, the answer, the Question or the Context is NULL");
 		return TraceEndCall(aOutTrace, FT_ERROR_INVALID_ARGUMENT);

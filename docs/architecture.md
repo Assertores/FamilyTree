@@ -105,9 +105,9 @@ flowchart TB
 | Public API | C99 headers in `include/family_tree/` | every function returns `FT_Result` and takes an optional `FT_Trace`, see [ADR 0008](decisions/adr_0008.md) |
 | Builder | module | asks the Questions needed to read a Data Set, checks every answer, has the text parsed, and hands the parsed structs to the creation of the Context, see [ADR 0005](decisions/adr_0005.md) |
 | Parsers | module | parse the text of Person Files and Relations Files and return their content as structs, without knowing about Contexts or other files; written by hand without external code, see [ADR 0019](decisions/adr_0019.md), and for JSON [ADR 0021](decisions/adr_0021.md) |
-| Resolver | module | computes Parents, Children, Siblings, Partners, Families and Generations iteratively from the sorted Persons and their Relations, and detects conflicting Generations; called by the creation of the Context |
+| Resolver | module | computes Parents, Children, Siblings, Partners, Families and Generations iteratively from the sorted Persons and their Relations, and detects conflicting Generations; called by the creation of the Context, see [ADR 0027](decisions/adr_0027.md) |
 | Context | data structure | holds the Data Set and everything derived from it; its creation sorts the Persons, removes duplicate Person Ids, collects the Relations of each Person, has the Resolver compute the rest, and builds the Context from all of it; read only after creation, see [ADR 0003](decisions/adr_0003.md); kept in an arena, see [ADR 0019](decisions/adr_0019.md) |
-| Queries | module | return views into the Context, or fill caller buffers, see [ADR 0004](decisions/adr_0004.md); includes the Family Tree query, see [ADR 0009](decisions/adr_0009.md) |
+| Queries | module | return views into the Context, or fill caller buffers, see [ADR 0025](decisions/adr_0025.md); includes the Family Tree query, see [ADR 0024](decisions/adr_0024.md) |
 | Default Platform | module | answers Questions on Windows and Linux, and opens Media with the default programs, see [ADR 0006](decisions/adr_0006.md) |
 | Trace writer | module | appends lines to the Application's text buffer, compacts every Subtrace that closes without an error, and drops the oldest lines when the buffer is full, see [ADR 0018](decisions/adr_0018.md) |
 
@@ -200,17 +200,17 @@ The functions of the Library, by group. The full signatures are in the public he
 | Creation | `FT_StartCreate`, `FT_Continue` | create a Context through Questions the Application answers |
 | Creation | `FT_CancelCreate` | stops a creation that is not over |
 | Creation | `FT_Free` | frees a Context and everything it returned |
-| Upper bounds | `FT_GetPersonCount`, `FT_GetFamilyCount` | the sizes every caller buffer can be allocated with |
+| Upper bound | `FT_GetPersonCount` | the size every caller buffer can be allocated with, see [ADR 0026](decisions/adr_0026.md) |
 | Views | `FT_GetPerson` | all Details of a Person |
 | Views | `FT_GetRelations` | the Relations of a Person |
 | Views | `FT_GetParents`, `FT_GetChildren`, `FT_GetSiblings`, `FT_GetPartners` | the closest relatives of a Person |
-| Views | `FT_GetFamiliesOf`, `FT_GetFamily` | the Families of a Person, and the members of a Family |
+| Views | `FT_GetFamilies` | pointers to the Families of a Person, each with its Parents and Children, see [ADR 0023](decisions/adr_0023.md) |
 | Views | `FT_GetPicturePaths`, `FT_GetRecordingPath` | the paths of the Media of a Person |
 | Values | `FT_GetRelativeGeneration` | the Generation of a Person relative to another |
 | Values | `FT_IsDefaultString` | whether a Detail is the default string, i.e. missing in the Person File |
 | Buffer queries | `FT_Search` | the Persons matching a search; without search texts and with a minimum of 0, every Person |
 | Buffer queries | `FT_GetCommonParents`, `FT_GetCommonChildren` | the Parents or Children a set of Persons have in common |
-| Buffer queries | `FT_GetFamilyTree` | the Persons and Families of the Family Tree around a Person |
+| Buffer queries | `FT_GetFamilyTree` | the Families of the Family Tree around a Person, see [ADR 0024](decisions/adr_0024.md) |
 | Media defaults | `FT_DefaultShowPicture`, `FT_DefaultPlayRecording` | open a Picture or a Recording with the program of the operating system |
 | Media defaults | `FT_ShowPicturesOfPerson`, `FT_PlayRecordingOfPerson` | look up the Media of a Person and open them the default way, in one call |
 

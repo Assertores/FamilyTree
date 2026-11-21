@@ -65,7 +65,6 @@ typedef enum {
 						 ///< holds them as warnings, e.g. a skipped Person File.
 	FT_ERROR_INVALID_ARGUMENT,	///< A null pointer or a value out of range.
 	FT_ERROR_UNKNOWN_PERSON,	///< The Person Id does not exist in the Context.
-	FT_ERROR_UNKNOWN_FAMILY,	///< The Family index does not exist in the Context.
 	FT_ERROR_BUFFER_TOO_SMALL,	///< A caller buffer is smaller than the function requires;
 								///< nothing was written.
 	FT_ERROR_OUT_OF_MEMORY,		///< Memory ran out; only possible while creating a Context.
@@ -127,12 +126,6 @@ typedef struct FT_Builder FT_Builder;
 /// The Library never assigns ids of its own; Person Ids need not be consecutive. An Application
 /// gets them from @ref FT_Search, e.g. with an empty prototype and a minimum of 0 to get everyone.
 typedef long long FT_PersonId;
-
-/// @brief Identifies a Family within one Context, from 0 to @ref FT_GetFamilyCount minus 1.
-///
-/// Families have no id in the data, so an index is only meaningful within the Context it came
-/// from.
-typedef size_t FT_FamilyIndex;
 
 /// @brief A Detail with several texts, e.g. the first names.
 typedef struct {
@@ -347,11 +340,15 @@ FT_API FT_Result FT_Free(FT_Context* aContext, FT_Trace* aOutTrace);
 
 /// @}
 
-/// @defgroup Bounds Upper bounds
-/// @brief The sizes every caller buffer can be allocated with once.
+/// @defgroup Bounds Upper bound
+/// @brief The size every caller buffer can be allocated with (docs/decisions/adr_0026.md).
 /// @{
 
-/// @brief The number of Persons in the Context; the size of the Person buffers.
+/// @brief The number of Persons in the Context; the size of every caller buffer.
+///
+/// No result holds more entries than there are Persons, neither Persons nor Families. The number
+/// never changes while the Context exists, so allocate the buffers once, after creating the
+/// Context, and reuse them for every call.
 /// @param aContext The Context.
 /// @param aOutCount Receives the number of Persons.
 /// @param aOutTrace Optional Trace, or NULL.
@@ -359,21 +356,13 @@ FT_API FT_Result FT_Free(FT_Context* aContext, FT_Trace* aOutTrace);
 FT_API FT_Result
 FT_GetPersonCount(const FT_Context* aContext, size_t* aOutCount, FT_Trace* aOutTrace);
 
-/// @brief The number of Families in the Context; the size of the Family buffers.
-/// @param aContext The Context.
-/// @param aOutCount Receives the number of Families.
-/// @param aOutTrace Optional Trace, or NULL.
-/// @return @ref FT_OK, or @ref FT_ERROR_INVALID_ARGUMENT.
-FT_API FT_Result
-FT_GetFamilyCount(const FT_Context* aContext, size_t* aOutCount, FT_Trace* aOutTrace);
-
 /// @}
 
 /// @defgroup Views Views
 /// @brief Pointers into the Context, valid until @ref FT_Free.
 ///
 /// Every function returns @ref FT_ERROR_INVALID_ARGUMENT for a NULL pointer, and
-/// @ref FT_ERROR_UNKNOWN_PERSON or @ref FT_ERROR_UNKNOWN_FAMILY for an id that does not exist.
+/// @ref FT_ERROR_UNKNOWN_PERSON for a Person Id that does not exist.
 /// An empty result is a count of 0, not an error.
 /// @{
 
@@ -461,31 +450,24 @@ FT_API FT_Result FT_GetPartners(
 	size_t* aOutCount,
 	FT_Trace* aOutTrace);
 
-/// @brief The Families a Person is a member of: the one they are a Child in, and every one they
-/// are a Parent in.
+/// @brief The Families a Person is a member of: every one they are a Child or a Parent in. A
+/// Child is usually in one Family, but can be in several, e.g. with adoptive Parents besides
+/// the birth Parents.
+///
+/// Each Family exists once in the Context, so two pointers of the same Context are equal exactly
+/// when they point to the same Family, e.g. when two members of a Family are asked for theirs
+/// (docs/decisions/adr_0023.md). A pointer means nothing in another Context.
 /// @param aContext The Context.
 /// @param aPerson The Person Id.
-/// @param aOutFamilies Receives a view of the Family indices; read each with @ref FT_GetFamily.
+/// @param aOutFamilies Receives a view of pointers to the Families.
 /// @param aOutCount Receives the number of Families.
 /// @param aOutTrace Optional Trace, or NULL.
 /// @return @ref FT_OK, or an error.
-FT_API FT_Result FT_GetFamiliesOf(
+FT_API FT_Result FT_GetFamilies(
 	const FT_Context* aContext,
 	FT_PersonId aPerson,
-	const FT_FamilyIndex** aOutFamilies,
+	const FT_Family* const** aOutFamilies,
 	size_t* aOutCount,
-	FT_Trace* aOutTrace);
-
-/// @brief The members of a Family.
-/// @param aContext The Context.
-/// @param aFamily The Family index.
-/// @param aOutFamily Receives a view of the Family.
-/// @param aOutTrace Optional Trace, or NULL.
-/// @return @ref FT_OK, or an error.
-FT_API FT_Result FT_GetFamily(
-	const FT_Context* aContext,
-	FT_FamilyIndex aFamily,
-	const FT_Family** aOutFamily,
 	FT_Trace* aOutTrace);
 
 /// @brief The paths of the Pictures of a Person whose files exist.
@@ -540,9 +522,8 @@ FT_API FT_Result FT_IsDefaultString(
 
 /// @brief The Generation of a Person relative to a reference Person.
 ///
-/// Generations count from 0 at the top of a Family Graph downwards, towards the Children; the
-/// result is the Generation of @a aPerson minus that of @a aReference. A Child is therefore 1
-/// relative to its Parent, and a grandparent -2 relative to their grandchild.
+/// Negative if @a aPerson is in a higher Generation than @a aReference, i.e. sits above them in
+/// the Family Tree; positive if in a lower Generation, below them; 0 if in the same Generation.
 /// @param aContext The Context.
 /// @param aPerson The Person Id of the Person.
 /// @param aReference The Person Id of the reference Person.
@@ -625,27 +606,19 @@ FT_API FT_Result FT_GetCommonChildren(
 	size_t* aOutCount,
 	FT_Trace* aOutTrace);
 
-/// @brief A Person of a Family Tree.
-typedef struct {
-	FT_PersonId person;		///< The Person Id.
-	int relativeGeneration; ///< The Generation relative to the Person the Family Tree is built
-							///< around, as in @ref FT_GetRelativeGeneration.
-} FT_TreePerson;
-
-/// @brief The Family Tree around a Person: the Person, and all Families within a Distance, with
-/// all their members.
+/// @brief The Families of the Family Tree around a Person: all Families within a Distance.
 ///
 /// The Distance counts steps from Family to Family through a Person who is a member of both; the
-/// Families the Person is a member of have the Distance 0. The Person is always part of the
-/// result, also if they are a member of no Family. See docs/decisions/adr_0009.md.
+/// Families the Person is a member of have the Distance 0. The Persons of the Family Tree are the
+/// Person and every member of these Families, also if the Person is a member of no Family; ask
+/// @ref FT_GetRelativeGeneration for the Generation of each of them relative to the Person. See
+/// docs/decisions/adr_0024.md.
 /// @param aContext The Context.
 /// @param aPerson The Person Id of the Person the Family Tree is built around.
 /// @param aDistance The largest Distance of the Families included.
-/// @param aOutPersons Caller buffer for the Persons, each with their relative Generation.
-/// @param aPersonCapacity The size of @a aOutPersons; at least @ref FT_GetPersonCount.
-/// @param aOutPersonCount Receives the number of Persons.
-/// @param aOutFamilies Caller buffer for the Family indices; read each with @ref FT_GetFamily.
-/// @param aFamilyCapacity The size of @a aOutFamilies; at least @ref FT_GetFamilyCount.
+/// @param aOutFamilies Caller buffer for pointers to the Families, as @ref FT_GetFamilies gives
+/// them.
+/// @param aFamilyCapacity The size of @a aOutFamilies; at least @ref FT_GetPersonCount.
 /// @param aOutFamilyCount Receives the number of Families.
 /// @param aOutTrace Optional Trace, or NULL.
 /// @return @ref FT_OK, or an error.
@@ -653,10 +626,7 @@ FT_API FT_Result FT_GetFamilyTree(
 	const FT_Context* aContext,
 	FT_PersonId aPerson,
 	size_t aDistance,
-	FT_TreePerson* aOutPersons,
-	size_t aPersonCapacity,
-	size_t* aOutPersonCount,
-	FT_FamilyIndex* aOutFamilies,
+	const FT_Family** aOutFamilies,
 	size_t aFamilyCapacity,
 	size_t* aOutFamilyCount,
 	FT_Trace* aOutTrace);

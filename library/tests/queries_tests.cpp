@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <map>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -34,12 +35,6 @@ struct Data {
 	[[nodiscard]] size_t PersonCount() const {
 		size_t count = 0;
 		(void)FT_GetPersonCount(context.Get(), &count, nullptr);
-		return count;
-	}
-
-	[[nodiscard]] size_t FamilyCount() const {
-		size_t count = 0;
-		(void)FT_GetFamilyCount(context.Get(), &count, nullptr);
 		return count;
 	}
 
@@ -73,42 +68,47 @@ private:
 	}
 };
 
-// The Family Tree around a Person, with the relative Generation of each Person, and each Family
-// as its sorted Parents and Children.
+// The Family Tree around a Person: each Family as its sorted Parents and Children, and the Persons,
+// i.e. the Person and every member of the Families, each with their Generation relative to the
+// Person (docs/decisions/adr_0024.md).
 struct Tree {
 	FT_Result result = FT_ERROR_INVALID_ARGUMENT;
 	std::map<FT_PersonId, int> generations;
 	std::vector<std::pair<Ids, Ids>> families;
 
-	Tree(const Data& aData, FT_PersonId aPerson, size_t aDistance) {
-		std::vector<FT_TreePerson> persons(aData.PersonCount());
-		std::vector<FT_FamilyIndex> indices(aData.FamilyCount());
-		size_t personCount = 0;
+	Tree(const Data& aData, FT_PersonId aCentre, size_t aDistance) {
+		std::vector<const FT_Family*> pointers(aData.PersonCount());
 		size_t familyCount = 0;
 		result = FT_GetFamilyTree(
 			aData.context.Get(),
-			aPerson,
+			aCentre,
 			aDistance,
-			persons.data(),
-			persons.size(),
-			&personCount,
-			indices.data(),
-			indices.size(),
+			pointers.data(),
+			pointers.size(),
 			&familyCount,
 			nullptr);
 		if (result != FT_OK) {
 			return;
 		}
-		for (size_t i = 0; i < personCount; ++i) {
-			generations[persons[i].person] = persons[i].relativeGeneration;
-		}
+		std::set<FT_PersonId> members = {aCentre};
 		for (size_t i = 0; i < familyCount; ++i) {
-			const FT_Family* family = nullptr;
-			if (FT_GetFamily(aData.context.Get(), indices[i], &family, nullptr) == FT_OK) {
-				families.emplace_back(
-					Sorted(family->parents, family->parentCount),
-					Sorted(family->children, family->childCount));
-			}
+			const FT_Family* family = pointers[i];
+			families.emplace_back(
+				Sorted(family->parents, family->parentCount),
+				Sorted(family->children, family->childCount));
+			members.insert(family->parents, family->parents + family->parentCount);
+			members.insert(family->children, family->children + family->childCount);
+		}
+		// A Generation that cannot be read stays -1000, which no check expects.
+		for (const FT_PersonId member : members) {
+			int generation = -1000;
+			(void)FT_GetRelativeGeneration(
+				aData.context.Get(),
+				member,
+				aCentre,
+				&generation,
+				nullptr);
+			generations[member] = generation;
 		}
 		std::sort(families.begin(), families.end());
 	}
@@ -322,7 +322,7 @@ SearchMatchesAPlaceOfResidence() {
 	return true;
 }
 
-// docs/decisions/adr_0004.md
+// docs/decisions/adr_0025.md
 bool
 SearchFailsWithATooSmallBuffer() {
 	const Data data({{1, ""}, {2, ""}}, {});
@@ -406,26 +406,14 @@ FamilyTreeOfAPersonWithoutFamilyHoldsOnlyThePerson() {
 	return true;
 }
 
-// docs/decisions/adr_0009.md
+// docs/decisions/adr_0024.md, docs/decisions/adr_0026.md
 bool
 FamilyTreeFailsWithATooSmallBuffer() {
 	const Data data({{1, ""}, {2, ""}, {3, ""}}, {"1,3,StrictlyLower", "2,3,StrictlyLower"});
-	FT_TreePerson persons[2] = {};
-	FT_FamilyIndex families[1] = {};
-	size_t personCount = 0;
+	const FT_Family* families[2] = {};
 	size_t familyCount = 0;
 	CHECK(
-		FT_GetFamilyTree(
-			data.context.Get(),
-			3,
-			0,
-			persons,
-			2,
-			&personCount,
-			families,
-			1,
-			&familyCount,
-			nullptr),
+		FT_GetFamilyTree(data.context.Get(), 3, 0, families, 2, &familyCount, nullptr),
 		FT_ERROR_BUFFER_TOO_SMALL);
 	return true;
 }
