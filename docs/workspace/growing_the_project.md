@@ -72,4 +72,4 @@ rendering/
 - `/new-record` numbers per folder; it does not yet know about subsystem folders.
 - Whether each subsystem keeps its own `.claude/skills`, or all share the ones at the root. Claude Code loads the `CLAUDE.md` and `.claude/skills` of a subfolder when working inside it, preferring the closest ones, so a subsystem can override a shared skill where it needs to.
 - `/check-requirements` only reads the REQs of one level, so it misses contradictions between a subsystem REQ and a top-level REQ, e.g. on licensing or security.
-- A top-level FTR is `Implemented` once the work packages in all affected subsystems are `Done`, but `/implement` and `/new-record` only update FTRs in their own tre
+- A top-level FTR is `Implemented` once the work packages in all affected subsystems are `Done`, but `/design-package`, `/implement` and `/new-record` only update FTRs in their own tree.

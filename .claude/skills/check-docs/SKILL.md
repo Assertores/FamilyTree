@@ -21,7 +21,7 @@ Read every Markdown file in `docs/`. Links and placeholders inside HTML comments
 | A link between records that `CLAUDE.md` requires both ways, e.g. `Replaces` and `Replaced by`, is missing on one side | Error |
 | A record (`<prefix>_<number>.md`) is not listed in its folder's README | Warning |
 | Two questions in `docs/open_questions.md` have the same `OQ` ID | Error |
-| An outline (`docs/workspace/outline_*`) exists while no work package in `docs/workspace/implementers_notes.md` is `In Progress` | Warning |
+| An outline (`docs/workspace/outline_*`) exists, so a design is unfinished or its outline was left behind | Warning |
 | A header field still holds a placeholder starting with `#`, e.g. `Author: #NAME` | Warning |
 
 ## 2. Content

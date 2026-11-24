@@ -205,7 +205,7 @@ Before the first package, all 110 tests of the Library fail, and 10 of the 12 te
 
 -----
 ## Work Log
-<!-- One entry per session, newest at the bottom. Implemented: concrete, e.g. which modules or functions were written, which tests pass now, which still fail, and which are deferred. Quirks: only what the next session needs to know, e.g. a flaky test, a workaround and why it was needed, a part of the documentation that turned out to be wrong, an outline that is kept because its code does not follow its ADR yet, and each deferred test with the open question it waits for; "none" if there are none. -->
+<!-- One entry per session, newest at the bottom. Implemented: concrete, e.g. which modules or functions were written, which tests pass now, which still fail, and which are deferred. Quirks: only what the next session needs to know, e.g. a flaky test, a workaround and why it was needed, a part of the documentation that turned out to be wrong, an outline that is kept because its design is not finished, and each deferred test with the open question it waits for; "none" if there are none. -->
 <!-- TEMPLATE
 ### YYYY-MM-DD WORK PACKAGE
 - **Implemented:** what was done, and which tests pass now

@@ -17,7 +17,7 @@ Steps 2 to 6 infer as many requirements as possible from the vision, and write a
 | 5 | Unit tests from the requirements. The interfaces invented for them are collected in `docs/workspace/interface_draft.md` | `/requirements-to-tests` |
 | 6 | Consolidation: the interface draft becomes new ADRs and stubs, then the draft is deleted. Open questions are addressed | `/new-record` |
 | 7 | Implementer's notes: work packages and notes in [docs/workspace/implementers_notes.md](docs/workspace/implementers_notes.md) | `/foreman` |
-| 8 | Implementation, one work package per session | `/implement`, `/new-record`, `/check-requirements`, `/requirements-to-tests`, `/log-session` |
+| 8 | Implementation, work package by work package: first a session that designs the package, then a new session that implements it | `/design-package`, `/implement`, `/new-record`, `/check-requirements`, `/requirements-to-tests`, `/log-session` |
 | 9 | New features that come up during the implementation, and the Scenarios of the features of the next tier | `/new-record`, `/check-scenarios` |
 | 10 | End-to-end tests from the feature scenarios, once a feature is `Implemented` | `/scenarios-to-tests` |
 | 11 | Milestone, once a tier of the vision is implemented. The next tier continues with step 7 or 8 | `/milestone`, `/check-docs` |
@@ -28,7 +28,7 @@ During steps 1 to 3, before a session ends, add to [docs/workspace/handover.md](
 
 Once the work packages exist, new work, e.g. a feature with Scenarios or technical debt with a Solution, goes into the scope of the packages that carry it, or into a new `Open` package placed after the packages it depends on. A `Done` package that gets new work goes back to `Open`.
 
-The structure of the code is settled with the user on outlines in `docs/workspace/outline_<part>.<extension>`: incomplete code that shows the structure of a part before it is implemented. They are documents, not code, and are deleted once the code follows the ADR that records them.
+The structure of the code is settled with the user on outlines in `docs/workspace/outline_<part>.<extension>`: incomplete code that shows the structure of a part before it is implemented. They are documents, not code, and are deleted at the end of the design, once the ADRs hold everything needed to rebuild them.
 
 Spike code lives in `spikes/spk_<number>/`. It is never part of the product, and the rules for tests do not apply to it. Its inputs and observed outputs can become test data. A spike is created `Proposed`, started only by the user, and closed with `/conclude-spike`.
 

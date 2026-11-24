@@ -66,6 +66,6 @@ Then point out what else the new record may affect, and suggest the changes; mak
 
 - ADR or DEP: whether `docs/architecture.md` or `docs/conventions.md` describes something the record changes.
 - SPK: it stays `Proposed` until the user starts it; once the Outcome is decided, close it with `/conclude-spike <ID>`.
-- REQ: the wording is often refined with the user first. Only once the user says the requirement is settled, suggest checking it against the other requirements with `/check-requirements <ID>` and writing its tests with `/requirements-to-tests <ID>`, unless `/implement` already does both.
+- REQ: the wording is often refined with the user first. Only once the user says the requirement is settled, suggest checking it against the other requirements with `/check-requirements <ID>` and writing its tests with `/requirements-to-tests <ID>`, unless `/design-package` or `/implement` already does both.
 - FTR: if its Requirements table names no REQ, ask whether REQs are missing, and propose some from its User Story and Scenarios, e.g. the rules a scenario implies. Each one is created with `/new-record` once the user agrees. A feature that no REQ constrains has nothing its work package can test before its end-to-end tests exist.
 - Any record: terms it uses with a specific meaning that are missing from `docs/glossary.md`.

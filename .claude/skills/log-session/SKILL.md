@@ -1,6 +1,6 @@
 ---
 name: log-session
-description: Writes the work log entry for the current implementation session into the implementer's notes and updates the state of the work package. Use at the end of an implementation session, or when the user asks to log the session or the work done.
+description: Writes the work log entry for the current design or implementation session of a work package into the implementer's notes and updates the state of the work package. Use at the end of such a session, or when the user asks to log the session or the work done.
 argument-hint: "[work package, optional]"
 ---
 
@@ -15,14 +15,14 @@ argument-hint: "[work package, optional]"
 
 ## 2. Write the entry
 
-Append one entry at the end of the Work Log, in the form of the template there and with what the hint of the Work Log asks for, dated today, from what step 1 gathered.
+Append one entry at the end of the Work Log, in the form of the template there and with what the hint of the Work Log asks for, dated today, from what step 1 gathered. For a design session, **Implemented** names the ADRs, requirements and tests it produced.
 
 ## 3. Update the state
 
 In the Work Packages table, set the package's state:
 
 - `Done` if all of its tests pass, apart from tests the user deliberately deferred.
-- `In Progress` otherwise.
+- Otherwise `In Progress` after an implementation session. A design session leaves the state as it is.
 
 ## 4. Point out follow-ups
 
