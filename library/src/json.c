@@ -20,6 +20,7 @@
 
 #include <assert.h>
 #include <family_tree/api.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <string.h>
@@ -129,7 +130,8 @@ PrivReadHex(const char* aText, unsigned long* aOut) {
 	return true;
 }
 
-// Writes a code point as UTF-8, and returns the number of bytes.
+// Writes a code point as UTF-8, and returns the number of bytes. Every byte is below 256, as the
+// code point is below 0x110000, so converting it to char keeps its bits.
 static size_t
 PrivEncodeUtf8(unsigned long aCode, char* aOut) {
 	if (aCode < UTF8_ONE_BYTE_LIMIT) {
@@ -1319,6 +1321,13 @@ PrivStep(Reader* aReader, Token aToken) {
 // The step for a token that arrives: where it is, what it is, and where the frame on top is in the
 // grammar; the Subtrace it is written into names the frame. A string that is not valid UTF-8 is not
 // written into the Trace.
+// The length of a token as the precision of %.*s, which is an int. A longer token, possible in a
+// file of more than 2 GB, is cut off at the largest int, which is enough for a step of the Trace.
+static int
+PrivPrintableLength(size_t aLength) {
+	return aLength > (size_t)INT_MAX ? INT_MAX : (int)aLength;
+}
+
 static void
 PrivTraceToken(Reader* aReader, Token aToken, size_t aPosition) {
 	const char* expect = PrivExpectName(PrivTop(aReader)->expect);
@@ -1331,7 +1340,7 @@ PrivTraceToken(Reader* aReader, Token aToken, size_t aPosition) {
 			aReader->trace,
 			"byte %zu: %.*s, expecting %s",
 			aPosition,
-			(int)aToken.length,
+			PrivPrintableLength(aToken.length),
 			aToken.text,
 			expect);
 		return;

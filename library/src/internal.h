@@ -45,6 +45,8 @@ typedef enum {
 	RESULT_OK_WITH_WARNINGS,
 	RESULT_OUT_OF_MEMORY,
 	RESULT_UNREADABLE, // a data file cannot be read into a record; the reason is in the Trace
+	RESULT_CONFLICTING_GENERATIONS,
+	RESULT_TOO_MANY_GENERATIONS,
 } Result;
 
 // The result of a public function for aResult, whose failures without a public counterpart were
@@ -112,12 +114,26 @@ Result ParseRelationsFile(
 
 // ----- Context
 
-// A Person of the Context, with what belongs to it.
-typedef struct {
+// A Person of the Context, with what belongs to it. What follows the Relations is computed by the
+// Resolver (docs/decisions/adr_0027.md).
+typedef struct ContextPerson {
 	FT_Person person;
 	const char* folder;
 	const FT_Relation* relations;
 	size_t relationCount;
+	struct ContextPerson** parents;	 // sorted by Person Id
+	struct ContextPerson** children; // sorted by Person Id
+	FT_PersonId* parentIds;			 // the same Persons as parents, in the same order
+	FT_PersonId* childIds;			 // the same Persons as children, in the same order
+	size_t parentCount;
+	size_t childCount;
+	FT_PersonId* siblings;
+	size_t siblingCount;
+	FT_PersonId* partners;
+	size_t partnerCount;
+	const FT_Family** families;
+	size_t familyCount;
+	int generation;
 } ContextPerson;
 
 struct FT_Context {
@@ -144,10 +160,21 @@ FT_Result CreateContext(
 	FT_Context** aOutContext,
 	FT_Trace* aTrace);
 
+// The index of the Person with the Person Id in the sorted Persons, or the number of Persons if
+// there is none.
+size_t FindPersonIndex(const FT_Context* aContext, FT_PersonId aPerson);
 // The Person with the Person Id, or NULL.
 const ContextPerson* FindPerson(const FT_Context* aContext, FT_PersonId aPerson);
 // Whether aText is the Default String.
 bool IsDefaultString(const char* aText);
+
+// ----- Resolver
+
+// Computes Parents, Children, Generations, Siblings, Partners and Families of every Person of a
+// Context whose Persons are sorted and hold their Relations. What stays goes into aArena, the
+// working memory into aScratch. Returns RESULT_OK, RESULT_CONFLICTING_GENERATIONS with the
+// Relations involved in the Trace, RESULT_TOO_MANY_GENERATIONS, or RESULT_OUT_OF_MEMORY.
+Result ResolveContext(FT_Context* aContext, Arena* aArena, Arena* aScratch, FT_Trace* aTrace);
 
 // ----- Default Platform, the three operations of the Platform (docs/glossary.md#platform). Their
 // results look like the answer of an Application after the Builder copied it.

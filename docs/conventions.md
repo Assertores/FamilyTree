@@ -97,6 +97,8 @@ Every warning names the file it is about, e.g. the Person Folder `3_Clara` or `r
 - Every public function and type of the Library is documented in its header file in Doxygen format with `///`, in English, as the original implementation did.
 - The documentation of a function says whether it returns a view into the Context or fills a caller buffer, and how large the buffer has to be.
 - Comments in the code explain why, not what.
+- Code that relies on something the types and checks cannot guarantee is visible as such at a glance: it gets a function of its own, named after what it does, e.g. `PrivWritableTexts`, with a comment why it is safe. This holds for removing `const`, reading memory as another type, turning a pointer into a number or into an index of an array it was not taken from in the same function, and conversions that can lose or change a value, e.g. from `size_t` to `int`. It does not hold for giving memory from an allocator its type, for reading the bytes of a text as `unsigned char`, or for the difference of two pointers into the same array within one function. Such code is never hidden in a detour that gets the same result without a cast, e.g. looking up the index of an element again to get a pointer without `const`. A function that writes to an object takes it without `const`, also when it reaches the object through another one.
+- A check of the compiler or of clang-tidy is turned off only for the lines that need it, with the reason next to it.
 
 ## Tests
 <!-- How test files and test functions are named, where test data lives, and how tests reference the scenarios they cover. -->

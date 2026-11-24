@@ -401,6 +401,42 @@ TheConflictingRelationsAreReportedToTheTrace() {
 	return true;
 }
 
+// docs/decisions/adr_0027.md, docs/requirements/req_0047.md
+bool
+APersonWhoIsTheirOwnParentPreventsTheContext() {
+	const Family family(2, {"1,1,StrictlyLower", "1,2,StrictlyLower"});
+	CHECK(family.result, FT_ERROR_CONFLICTING_GENERATIONS);
+	CHECK(static_cast<bool>(family.context), false);
+	CHECK(family.trace.HasError("1,1"), true);
+	return true;
+}
+
+// docs/decisions/adr_0030.md: 3 hangs below the cycle of 1 and 2, and is not part of the conflict.
+bool
+AChildBelowAConflictIsNotReported() {
+	const Family family(3, {"1,2,StrictlyLower", "2,1,StrictlyLower", "2,3,StrictlyLower"});
+	CHECK(family.result, FT_ERROR_CONFLICTING_GENERATIONS);
+	CHECK(family.trace.HasError("1,2"), true);
+	CHECK(family.trace.HasError("2,1"), true);
+	CHECK(family.trace.HasError("3"), false);
+	return true;
+}
+
+// docs/decisions/adr_0030.md: the cycle runs from 2 through 4 to 1, and back to 2 as the other
+// Parent of 3, so the Relations of both Parents to 3 are reported.
+bool
+AConflictThroughCoParentsReportsTheirSharedChild() {
+	const Family family(
+		4,
+		{"1,3,StrictlyLower", "2,3,StrictlyLower", "2,4,StrictlyLower", "4,1,StrictlyLower"});
+	CHECK(family.result, FT_ERROR_CONFLICTING_GENERATIONS);
+	CHECK(family.trace.HasError("2,4"), true);
+	CHECK(family.trace.HasError("4,1"), true);
+	CHECK(family.trace.HasError("1,3"), true);
+	CHECK(family.trace.HasError("2,3"), true);
+	return true;
+}
+
 // The Families of a Person, each as its sorted Parents and Children, e.g. "1,2>4" for the
 // Parents 1 and 2 with the Child 4, sorted; {"error"} if the call fails.
 std::vector<std::string>
@@ -548,6 +584,9 @@ ResolverSuite() {
 	result &= RUN(APersonWhoIsTheirOwnAncestorPreventsTheContext);
 	result &= RUN(AParentWhoIsAnAncestorOfTheOtherParentPreventsTheContext);
 	result &= RUN(TheConflictingRelationsAreReportedToTheTrace);
+	result &= RUN(APersonWhoIsTheirOwnParentPreventsTheContext);
+	result &= RUN(AChildBelowAConflictIsNotReported);
+	result &= RUN(AConflictThroughCoParentsReportsTheirSharedChild);
 	result &= RUN(HalfSiblingsBelongToTwoFamilies);
 	result &= RUN(AChildCanBeAChildInSeveralFamilies);
 	result &= RUN(AChildWithOneRecordedParentFormsAFamilyWithIt);

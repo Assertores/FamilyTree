@@ -16,6 +16,7 @@ target_sources(
 			"src/default_platform.c"
 			"src/json.c"
 			"src/queries.c"
+			"src/resolver.c"
 			"src/text.c"
 			"src/trace.c")
 

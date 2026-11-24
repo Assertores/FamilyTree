@@ -193,6 +193,7 @@ ParseInteger(const char* aText, size_t aLength, FT_PersonId* aOut) {
 		}
 		magnitude = (magnitude * DECIMAL_BASE) + digit;
 	}
+	// The magnitude never exceeds the limit, so below it, it fits a long long.
 	if (negative) {
 		*aOut = magnitude == limit ? LLONG_MIN : -(FT_PersonId)magnitude;
 	} else {

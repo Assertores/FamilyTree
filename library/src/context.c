@@ -214,9 +214,14 @@ PrivFindIndex(const ContextPerson* aPersons, size_t aCount, FT_PersonId aPerson)
 	return low < aCount && aPersons[low].person.id == aPerson ? low : aCount;
 }
 
+size_t
+FindPersonIndex(const FT_Context* aContext, FT_PersonId aPerson) {
+	return PrivFindIndex(aContext->persons, aContext->personCount, aPerson);
+}
+
 const ContextPerson*
 FindPerson(const FT_Context* aContext, FT_PersonId aPerson) {
-	const size_t index = PrivFindIndex(aContext->persons, aContext->personCount, aPerson);
+	const size_t index = FindPersonIndex(aContext, aPerson);
 	return index < aContext->personCount ? &aContext->persons[index] : NULL;
 }
 
@@ -255,49 +260,68 @@ PrivCountRelations(
 	return warned;
 }
 
-static bool
-PrivAllocateRelations(Arena* aArena, FT_Context* aContext, const size_t* aCounts) {
-	for (size_t i = 0; i < aContext->personCount; ++i) {
-		aContext->persons[i].relationCount = 0;
-		aContext->persons[i].relations = NULL;
-		if (aCounts[i] > 0) {
-			aContext->persons[i].relations =
-				ArenaAllocate(aArena, aCounts[i] * sizeof(FT_Relation));
-			if (aContext->persons[i].relations == NULL) {
-				return false;
-			}
-		}
+// Turns the number of Relations of each Person into where their Relations start in one array, and
+// returns the length of that array.
+static size_t
+PrivStartsFromCounts(size_t* aCounts, size_t aPersonCount) {
+	size_t total = 0;
+	for (size_t i = 0; i < aPersonCount; ++i) {
+		const size_t count = aCounts[i];
+		aCounts[i] = total;
+		total += count;
 	}
-	return true;
+	return total;
 }
 
+// Adds a Relation to the Relations collected for a Person, which start at aStart in aCollected.
 static void
-PrivAddRelation(ContextPerson* aPerson, const FT_Relation* aRelation) {
-	// The array was allocated by this file, so writing to it is safe.
-	FT_Relation* relations = (FT_Relation*)(uintptr_t)aPerson->relations;
-	assert(relations != NULL && "allocated for every Person with Relations");
-	relations[aPerson->relationCount] = *aRelation;
+PrivAddRelation(
+	FT_Relation* aCollected,
+	size_t aStart,
+	ContextPerson* aPerson,
+	const FT_Relation* aRelation) {
+	aCollected[aStart + aPerson->relationCount] = *aRelation;
 	++aPerson->relationCount;
 }
 
-// Gives each Person a view of the Relations that contain it, collected once at creation.
-static FT_Result
-PrivDistributeRelations(
-	Arena* aArena,
-	Arena* aScratch,
+// Whether two completed texts are equal; a missing text differs from an empty one, as everywhere
+// in the Context.
+static bool
+PrivSameText(const char* aFirst, const char* aSecond) {
+	if (IsDefaultString(aFirst) != IsDefaultString(aSecond)) {
+		return false;
+	}
+	return strcmp(aFirst, aSecond) == 0;
+}
+
+// Whether the first Person of aRelation already holds an equal Relation
+// (docs/requirements/req_0055.md); every equal Relation has the same first Person.
+static bool
+PrivIsDuplicate(const ContextPerson* aFirst, const FT_Relation* aRelation) {
+	for (size_t i = 0; i < aFirst->relationCount; ++i) {
+		const FT_Relation* kept = &aFirst->relations[i];
+		if (kept->first == aRelation->first && kept->second == aRelation->second
+			&& kept->type == aRelation->type
+			&& PrivSameText(kept->relationship, aRelation->relationship)
+			&& PrivSameText(kept->startDate, aRelation->startDate)
+			&& PrivSameText(kept->endDate, aRelation->endDate)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// Collects the Relations of each Person into aCollected, and leaves out each duplicate with a
+// warning. Returns whether it warned.
+static bool
+PrivCollectRelations(
 	FT_Context* aContext,
+	FT_Relation* aCollected,
+	const size_t* aStarts,
 	const FT_Relation* aRelations,
 	size_t aRelationCount,
 	FT_Trace* aTrace) {
-	size_t* counts = ArenaAllocate(aScratch, (aContext->personCount + 1) * sizeof(size_t));
-	if (counts == NULL) {
-		return FT_ERROR_OUT_OF_MEMORY;
-	}
-	(void)memset(counts, 0, (aContext->personCount + 1) * sizeof(size_t));
-	const bool warned = PrivCountRelations(aContext, aRelations, aRelationCount, counts, aTrace);
-	if (!PrivAllocateRelations(aArena, aContext, counts)) {
-		return FT_ERROR_OUT_OF_MEMORY;
-	}
+	bool warned = false;
 	const size_t count = aContext->personCount;
 	for (size_t i = 0; i < aRelationCount; ++i) {
 		const size_t first = PrivFindIndex(aContext->persons, count, aRelations[i].first);
@@ -306,10 +330,87 @@ PrivDistributeRelations(
 			continue;
 		}
 		const FT_Relation relation = PrivCompleteRelation(&aRelations[i]);
-		PrivAddRelation(&aContext->persons[first], &relation);
-		if (second != first) {
-			PrivAddRelation(&aContext->persons[second], &relation);
+		if (PrivIsDuplicate(&aContext->persons[first], &relation)) {
+			TraceWarning(
+				aTrace,
+				"%s: Relation %lld,%lld is equal to an earlier one, left out",
+				theRelationsFile,
+				relation.first,
+				relation.second);
+			warned = true;
+			continue;
 		}
+		PrivAddRelation(aCollected, aStarts[first], &aContext->persons[first], &relation);
+		if (second != first) {
+			PrivAddRelation(aCollected, aStarts[second], &aContext->persons[second], &relation);
+		}
+	}
+	return warned;
+}
+
+// Copies the Relations each Person kept into one array of exactly their number, in aArena.
+static bool
+PrivKeepRelations(Arena* aArena, FT_Context* aContext) {
+	size_t total = 0;
+	for (size_t i = 0; i < aContext->personCount; ++i) {
+		total += aContext->persons[i].relationCount;
+	}
+	if (total > SIZE_MAX / sizeof(FT_Relation)) {
+		return false;
+	}
+	FT_Relation* kept = ArenaAllocate(aArena, total * sizeof(FT_Relation));
+	if (kept == NULL) {
+		return false;
+	}
+	size_t position = 0;
+	for (size_t i = 0; i < aContext->personCount; ++i) {
+		ContextPerson* person = &aContext->persons[i];
+		if (person->relationCount > 0) {
+			(void)memcpy(
+				&kept[position],
+				person->relations,
+				person->relationCount * sizeof(FT_Relation));
+		}
+		person->relations = &kept[position];
+		position += person->relationCount;
+	}
+	return true;
+}
+
+// Gives each Person a view of the Relations that contain it, collected once at creation. They are
+// collected in the scratch Arena first, with room for the duplicates, which are only found while
+// collecting, and then copied into one array of exactly the Relations kept.
+static FT_Result
+PrivDistributeRelations(
+	Arena* aArena,
+	Arena* aScratch,
+	FT_Context* aContext,
+	const FT_Relation* aRelations,
+	size_t aRelationCount,
+	FT_Trace* aTrace) {
+	const size_t count = aContext->personCount;
+	size_t* starts = ArenaAllocate(aScratch, (count + 1) * sizeof(size_t));
+	if (starts == NULL) {
+		return FT_ERROR_OUT_OF_MEMORY;
+	}
+	(void)memset(starts, 0, (count + 1) * sizeof(size_t));
+	bool warned = PrivCountRelations(aContext, aRelations, aRelationCount, starts, aTrace);
+	const size_t room = PrivStartsFromCounts(starts, count);
+	FT_Relation* collected = room > SIZE_MAX / sizeof(FT_Relation)
+								 ? NULL
+								 : ArenaAllocate(aScratch, room * sizeof(FT_Relation));
+	if (collected == NULL) {
+		return FT_ERROR_OUT_OF_MEMORY;
+	}
+	for (size_t i = 0; i < count; ++i) {
+		aContext->persons[i].relations = &collected[starts[i]];
+		aContext->persons[i].relationCount = 0;
+	}
+	const bool duplicates =
+		PrivCollectRelations(aContext, collected, starts, aRelations, aRelationCount, aTrace);
+	warned = warned || duplicates;
+	if (!PrivKeepRelations(aArena, aContext)) {
+		return FT_ERROR_OUT_OF_MEMORY;
 	}
 	return warned ? FT_OK_WITH_WARNINGS : FT_OK;
 }
@@ -380,8 +481,10 @@ CreateContext(
 			result,
 			PrivDistributeRelations(aArena, aScratch, context, aRelations, aRelationCount, aTrace));
 	}
-	// The Resolver goes here: Parents, Children, Siblings, Partners, Families and Generations,
-	// computed from the index and the Relations (docs/workspace/implementers_notes.md#resolver).
+	if (result == FT_OK || result == FT_OK_WITH_WARNINGS) {
+		const Result resolved = ResolveContext(context, aArena, aScratch, aTrace);
+		result = PrivCombine(result, PublicResult(resolved));
+	}
 	if (result != FT_OK && result != FT_OK_WITH_WARNINGS) {
 		return TraceClose(aTrace, result);
 	}

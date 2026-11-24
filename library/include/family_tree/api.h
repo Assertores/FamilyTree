@@ -73,6 +73,7 @@ typedef enum {
 	FT_ERROR_NOT_SUPPORTED, ///< There is no Default Platform for this operating system.
 	FT_ERROR_CONFLICTING_GENERATIONS, ///< The Relations contradict each other, e.g. a Person is
 									  ///< their own ancestor; no Context was created.
+	FT_ERROR_TOO_MANY_GENERATIONS,	  ///< A Generation does not fit an int; no Context was created.
 } FT_Result;
 
 /// @brief A text buffer the Library writes its reports into.
@@ -284,7 +285,8 @@ typedef struct {
 /// @return @ref FT_OK, or @ref FT_OK_WITH_WARNINGS if the Library skipped data it could not read,
 /// e.g. a malformed Person File or a missing Relations File. @ref FT_ERROR_PLATFORM if the Data
 /// Folder cannot be read, @ref FT_ERROR_NOT_SUPPORTED on an operating system without a Default
-/// Platform, @ref FT_ERROR_CONFLICTING_GENERATIONS if the Relations contradict each other.
+/// Platform, @ref FT_ERROR_CONFLICTING_GENERATIONS if the Relations contradict each other,
+/// @ref FT_ERROR_TOO_MANY_GENERATIONS if a Generation does not fit an int.
 FT_API FT_Result FT_Create(const char* aDataFolder, FT_Context** aOutContext, FT_Trace* aOutTrace);
 
 /// @brief Starts creating a Context through Questions.
@@ -316,7 +318,8 @@ FT_API FT_Result FT_StartCreate(
 /// @return The call that ends the creation returns @ref FT_OK_WITH_WARNINGS if a warning was
 /// reported at any time during the creation, not only during that call. Errors:
 /// @ref FT_ERROR_INVALID_ARGUMENT for a NULL Builder or answer, @ref FT_ERROR_UNEXPECTED_ANSWER,
-/// @ref FT_ERROR_OUT_OF_MEMORY, @ref FT_ERROR_CONFLICTING_GENERATIONS.
+/// @ref FT_ERROR_OUT_OF_MEMORY, @ref FT_ERROR_CONFLICTING_GENERATIONS,
+/// @ref FT_ERROR_TOO_MANY_GENERATIONS.
 FT_API FT_Result FT_Continue(
 	FT_Builder* aBuilder,
 	const FT_Answer* aAnswer,

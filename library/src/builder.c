@@ -97,6 +97,10 @@ PublicResult(Result aResult) {
 		return FT_OK_WITH_WARNINGS;
 	case RESULT_OUT_OF_MEMORY:
 		return FT_ERROR_OUT_OF_MEMORY;
+	case RESULT_CONFLICTING_GENERATIONS:
+		return FT_ERROR_CONFLICTING_GENERATIONS;
+	case RESULT_TOO_MANY_GENERATIONS:
+		return FT_ERROR_TOO_MANY_GENERATIONS;
 	case RESULT_UNREADABLE:
 		break; // the caller works around it, e.g. by skipping the file
 	}
@@ -624,10 +628,8 @@ PrivAcceptPerson(Call* aCall, const FT_PersonRecord* aRecord, const char* aFile)
 	BuilderState* next = &aCall->next;
 	// The Relations of each Person are collected when the Context is created.
 	const ContextPerson person = {
-		CompletePerson(&aRecord->person),
-		next->folders[next->folderIndex],
-		NULL,
-		0,
+		.person = CompletePerson(&aRecord->person),
+		.folder = next->folders[next->folderIndex],
 	};
 	next->persons[next->personCount] = person;
 	aCall->pending = PENDING_KEEP;

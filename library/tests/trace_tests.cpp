@@ -130,13 +130,46 @@ NoSubtraceIsLeftOpenAfterACall() {
 // docs/decisions/adr_0018.md
 bool
 TheCallThatFailedShowsFailOnItsFirstLine() {
-	DataFolder folder;
-	folder.AddPerson("1", PersonFile(1))
-		.AddPerson("2", PersonFile(2))
-		.SetRelations({"1,2,StrictlyLower", "2,1,StrictlyLower"});
-	ContextGuard context;
+	// Answers the Questions itself, as DataFolder cancels the Builder after an error, which would
+	// make the cancelling the last call in the Trace.
+	const std::string first = PersonFile(1);
+	const std::string second = PersonFile(2);
+	const std::string relations = RelationsFile({"1,2,StrictlyLower", "2,1,StrictlyLower"});
+	const char* folders[] = {"1", "2"};
 	TraceBuffer trace;
-	CHECK(Create(folder, context, trace), FT_ERROR_CONFLICTING_GENERATIONS);
+	FT_Builder* builder = nullptr;
+	FT_Context* context = nullptr;
+	FT_Question question{};
+	FT_Result result = FT_StartCreate(theRoot, &builder, &question, &trace);
+	while (result == FT_OK && question.type != FT_QUESTION_NONE) {
+		FT_Answer answer{};
+		const std::string path = question.path != nullptr ? question.path : "";
+		if (question.type == FT_QUESTION_LIST_FOLDERS) {
+			answer.folderNames = folders;
+			answer.folderCount = 2;
+		} else if (question.type == FT_QUESTION_READ_FILE) {
+			answer.found = true;
+			answer.content = relations.c_str();
+			if (path.find("1/data.json") != std::string::npos) {
+				answer.content = first.c_str();
+			}
+			if (path.find("2/data.json") != std::string::npos) {
+				answer.content = second.c_str();
+			}
+		} else {
+			answer.useDefault = true;
+		}
+		result = FT_Continue(builder, &answer, &question, &context, &trace);
+	}
+	const std::string text = trace.Text();
+	if (result != FT_OK) {
+		(void)FT_CancelCreate(builder, nullptr);
+	}
+	if (context != nullptr) {
+		(void)FT_Free(context, nullptr);
+	}
+	CHECK(result, FT_ERROR_CONFLICTING_GENERATIONS);
+	CHECK(text.find("FT_CancelCreate"), std::string::npos);
 	std::string lastCall;
 	for (const auto& line : trace.Lines()) {
 		if (Depth(line) == 0) {
@@ -233,14 +266,16 @@ AWarningKeepsItsLinesAfterTheSummary() {
 // docs/decisions/adr_0018.md
 bool
 ATooSmallTraceKeepsTheNewestLines() {
-	auto fullFolder = TwoPersons();
-	ContextGuard fullContext;
+	// Queries without a Context write a short Subtrace each and reach nothing but the Trace writer,
+	// so what the rest of the Library reports cannot change how much fits.
 	TraceBuffer full;
-	CHECK(Create(fullFolder, fullContext, full), FT_OK);
-	auto smallFolder = TwoPersons();
-	ContextGuard smallContext;
 	TraceBuffer small(512);
-	CHECK(Create(smallFolder, smallContext, small), FT_OK);
+	for (FT_PersonId person = 1; person <= 100; ++person) {
+		const FT_Person* found = nullptr;
+		CHECK(FT_GetPerson(nullptr, person, &found, &full), FT_ERROR_INVALID_ARGUMENT);
+		CHECK(FT_GetPerson(nullptr, person, &found, &small), FT_ERROR_INVALID_ARGUMENT);
+	}
+	CHECK(full.Get().droppedLines, 0U);
 	CHECK(small.Get().droppedLines > 0, true);
 	// The first call is dropped, and the last call is kept as a whole.
 	CHECK(small.Lines().front() == full.Lines().front(), false);

@@ -8,6 +8,7 @@
 #include <stdarg.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -23,7 +24,7 @@ static const char theFailOutcome[] = "[FAIL]";
 static const char theStepLevel[] = "STEP";
 static const char theWarningLevel[] = "WARNING";
 static const char theErrorLevel[] = "ERROR";
-static const size_t theNotFound = (size_t)-1;
+static const size_t theNotFound = SIZE_MAX;
 
 // The lines a closing Subtrace removed, for its summary.
 typedef struct {
@@ -233,6 +234,7 @@ PrivOutcome(FT_Result aResult) {
 	case FT_ERROR_PLATFORM:
 	case FT_ERROR_NOT_SUPPORTED:
 	case FT_ERROR_CONFLICTING_GENERATIONS:
+	case FT_ERROR_TOO_MANY_GENERATIONS:
 		return OUTCOME_FAIL;
 	}
 	return OUTCOME_FAIL;
@@ -247,6 +249,8 @@ PrivResultOutcome(Result aResult) {
 		return OUTCOME_WARNING;
 	case RESULT_OUT_OF_MEMORY:
 	case RESULT_UNREADABLE:
+	case RESULT_CONFLICTING_GENERATIONS:
+	case RESULT_TOO_MANY_GENERATIONS:
 		return OUTCOME_FAIL;
 	}
 	return OUTCOME_FAIL;
