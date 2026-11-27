@@ -1,0 +1,32 @@
+@startsalt
+{+
+  {* File | Edit | Help }
+  {
+    {T
+      + All recipes
+      ++ Baking
+      +++ Bread
+      +++ Cakes
+      ++ Soups
+      ++ Salads
+    } |
+    {
+      { Name: | "Pancakes      " | Ingredient: | "eggs      " | Category: | ^Baking^ }
+      { [X] Vegetarian only | [ ] Quick (under 30 min) | [Search] }
+      {#
+        Name | Category | Time | Servings
+        Pancakes | Baking | 20 min | 4
+        Banana bread | Baking | 70 min | 8
+        Pumpkin soup | Soups | 45 min | 6
+      }
+      {/ <b>Ingredients | Steps | Notes }
+      {
+        200 g flour
+        2 eggs
+        300 ml milk
+      }
+      { [Edit] | [Delete] }
+    }
+  }
+}
+@endsalt
