@@ -187,25 +187,4 @@ bool IsDefaultString(const char* aText);
 // Relations involved in the Trace, RESULT_TOO_MANY_GENERATIONS, or RESULT_OUT_OF_MEMORY.
 Result ResolveContext(FT_Context* aContext, Arena* aArena, Arena* aScratch, FT_Trace* aTrace);
 
-// ----- Default Platform, the three operations of the Platform (docs/glossary.md#platform). Their
-// results look like the answer of an Application after the Builder copied it.
-
-// The names of the subfolders of aPath, allocated in aArena; NULL if there are none.
-FT_Result PlatformListFolders(
-	const char* aPath,
-	Arena* aArena,
-	const char* const** aOutNames,
-	size_t* aOutCount,
-	FT_Trace* aTrace);
-// Whether the file aPath exists.
-FT_Result PlatformFileExists(const char* aPath, bool* aOutExists, FT_Trace* aTrace);
-// The content of the file aPath, zero terminated and allocated in aArena; aOutFound is false if
-// the file cannot be read, and the content is NULL then.
-FT_Result PlatformReadFile(
-	const char* aPath,
-	Arena* aArena,
-	char** aOutContent,
-	bool* aOutFound,
-	FT_Trace* aTrace);
-
 #endif // FT_INTERNAL_H

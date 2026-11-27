@@ -13,13 +13,15 @@ target_sources(
 			"src/builder.c"
 			"src/context.c"
 			"src/csv.c"
-			"src/default_platform.c"
 			"src/json.c"
+			"src/media.c"
+			"src/platform.h"
 			"src/queries.c"
 			"src/resolver.c"
 			"src/text.c"
 			"src/trace.c")
 
+	target_sources(FamilyTree PRIVATE "src/platform_none.c")
 target_include_directories(FamilyTree PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 set_target_properties(
