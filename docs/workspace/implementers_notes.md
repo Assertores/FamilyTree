@@ -51,6 +51,8 @@ cc -std=c99 -pedantic-errors -Wall -Wextra -Werror -I library/include -c library
 ### State of the Tests
 Before the first package, all 110 tests of the Library fail, and 10 of the 12 tests of the Data Entry Tool. Every failure comes from the stubs, which return `FT_ERROR_NOT_SUPPORTED` (the value 9 in the test output); no test fails because of its setup, its data or a crash, and the sanitizers report nothing. `Formatting` passes. The two Data Entry tests that pass, `RefusesAPersonFileOfAnotherFormatVersion` and `RefusesAMalformedPersonFile`, only pass because the stub refuses every file.
 
+Since the package Media and Default Platform, all of `FamilyTreeTests` passes. `DataEntryTests` is disabled in CTest until the package [Person File Document](#person-file-document), so that `ctest` and continuous integration fail only on regressions; it still builds, and runs when started directly.
+
 ### Entry Points
 | Part | Where |
 | ---: | :--- |
@@ -164,6 +166,7 @@ Before the first package, all 110 tests of the Library fail, and 10 of the 12 te
 - It is a development tool ([ADR 0012](../decisions/adr_0012.md)): plain C++, no Qt, and English is fine.
 
 ### Person File Document
+- Start by removing `set_tests_properties(DataEntryTests PROPERTIES DISABLED TRUE)` from `applications/data_entry/CMakeLists.txt`, which keeps the failing tests out of `ctest` until this package.
 - The tests read the saved files back with `FT_Create`, which is why this package waits for the Library. `ShowsAnEmptyDetailOfAReopenedFileAsKnownNotToExist`, the refusing tests and the round trips through `Open` and `Save` do not need the Library, and can be worked on earlier.
 - Keep the unknown keys of an opened file, and write them back unchanged ([REQ 0033](../requirements/req_0033.md), `ReopeningAndSavingKeepsUnknownKeys`). `QJsonObject` sorts keys alphabetically when it writes; that is allowed, as no requirement fixes the order.
 - `std::nullopt` leaves a key out, an empty text or list writes it empty ([REQ 0052](../requirements/req_0052.md)). Remarks are stored as lines; `SplitIntoLines` and `JoinLines` convert between the text of the form and the lines.

@@ -35,9 +35,12 @@ jobs:
           "clang-tidy-$LLVM_VERSION" "clang-format-$LLVM_VERSION" "libclang-rt-$LLVM_VERSION-dev"
         "clang-$LLVM_VERSION" --version
 
+    # From the GitHub release rather than doxygen.nl, which does not always serve the archive to the
+    # runners. --fail stops at a response that is no file, instead of saving an error page.
     - name: Install Doxygen
       run: |
-        wget --quiet "https://www.doxygen.nl/files/doxygen-$DOXYGEN_VERSION.linux.bin.tar.gz"
+        curl --fail --location --silent --show-error --remote-name \
+          "https://github.com/doxygen/doxygen/releases/download/Release_${DOXYGEN_VERSION//./_}/doxygen-$DOXYGEN_VERSION.linux.bin.tar.gz"
         tar --extract --gzip --file "doxygen-$DOXYGEN_VERSION.linux.bin.tar.gz" --directory "$RUNNER_TEMP"
         echo "$RUNNER_TEMP/doxygen-$DOXYGEN_VERSION/bin" >> "$GITHUB_PATH"
 
