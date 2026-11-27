@@ -6,3 +6,4 @@
 **/.cache/
 docs/workspace/outline_*
 **/interface_draft.md
+**/__pycache__/
