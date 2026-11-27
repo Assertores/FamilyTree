@@ -1,7 +1,6 @@
 // Queries: views into the Context and caller buffers (docs/decisions/adr_0025.md), the search
 // (docs/decisions/adr_0031.md) and the Family Tree (docs/decisions/adr_0024.md,
-// docs/decisions/adr_0032.md). Stubs: every function that still returns FT_ERROR_NOT_SUPPORTED
-// waits for its work package.
+// docs/decisions/adr_0032.md), and the Media paths (docs/decisions/adr_0034.md).
 
 #include "internal.h"
 
@@ -634,9 +633,6 @@ FT_GetFamilyTree(
 	return TraceEndCall(aOutTrace, FT_OK);
 }
 
-// The stubs write no output yet; remove this block with the last stub.
-// NOLINTBEGIN(readability-non-const-parameter)
-
 FT_Result
 FT_GetPicturePaths(
 	const FT_Context* aContext,
@@ -644,12 +640,18 @@ FT_GetPicturePaths(
 	const char* const** aOutPaths,
 	size_t* aOutCount,
 	FT_Trace* aOutTrace) {
-	(void)aContext;
-	(void)aPerson;
-	(void)aOutPaths;
-	(void)aOutCount;
-	(void)aOutTrace;
-	return FT_ERROR_NOT_SUPPORTED;
+	TraceOpen(aOutTrace, "FT_GetPicturePaths", "%lld", aPerson);
+	if (aContext == NULL || aOutPaths == NULL || aOutCount == NULL) {
+		TraceError(aOutTrace, "the Context, the paths or the count is NULL");
+		return TraceEndCall(aOutTrace, FT_ERROR_INVALID_ARGUMENT);
+	}
+	const ContextPerson* person = PrivFindForView(aContext, aPerson, aOutTrace);
+	if (person == NULL) {
+		return TraceEndCall(aOutTrace, FT_ERROR_UNKNOWN_PERSON);
+	}
+	*aOutPaths = person->pictures;
+	*aOutCount = person->pictureCount;
+	return TraceEndCall(aOutTrace, FT_OK);
 }
 
 FT_Result
@@ -658,11 +660,15 @@ FT_GetRecordingPath(
 	FT_PersonId aPerson,
 	const char** aOutPath,
 	FT_Trace* aOutTrace) {
-	(void)aContext;
-	(void)aPerson;
-	(void)aOutPath;
-	(void)aOutTrace;
-	return FT_ERROR_NOT_SUPPORTED;
+	TraceOpen(aOutTrace, "FT_GetRecordingPath", "%lld", aPerson);
+	if (aContext == NULL || aOutPath == NULL) {
+		TraceError(aOutTrace, "the Context or the path is NULL");
+		return TraceEndCall(aOutTrace, FT_ERROR_INVALID_ARGUMENT);
+	}
+	const ContextPerson* person = PrivFindForView(aContext, aPerson, aOutTrace);
+	if (person == NULL) {
+		return TraceEndCall(aOutTrace, FT_ERROR_UNKNOWN_PERSON);
+	}
+	*aOutPath = person->recording;
+	return TraceEndCall(aOutTrace, FT_OK);
 }
-
-// NOLINTEND(readability-non-const-parameter)

@@ -28,6 +28,7 @@ typedef enum {
 	BUILDER_LIST_FOLDERS,
 	BUILDER_READ_PERSON_FILE,
 	BUILDER_PARSE_PERSON_FILE,
+	BUILDER_CHECK_MEDIA,
 	BUILDER_READ_RELATIONS_FILE,
 	BUILDER_PARSE_RELATIONS_FILE,
 } BuilderStep;
@@ -40,9 +41,13 @@ typedef struct {
 	size_t folderIndex;
 	ContextPerson* persons; // one for each folder at most, in the scratch Arena
 	size_t personCount;
-	bool warned;		  // during the whole creation
-	const char* original; // the unchanged content of the file a parsing Question is about
-	size_t length;		  // of the content, without its terminating zero
+	// The Media of the Person accepted last, whose files are checked (docs/decisions/adr_0034.md).
+	size_t pictureNames;	   // the number of Pictures in its Person File
+	const char* recordingName; // the name of its Recording in its Person File, or NULL
+	size_t mediaIndex;		   // of the Media file asked for; pictureNames for the Recording
+	bool warned;			   // during the whole creation
+	const char* original;	   // the unchanged content of the file a parsing Question is about
+	size_t length;			   // of the content, without its terminating zero
 } BuilderState;
 
 // The Arenas of a creation, each with a lifetime of its own (docs/decisions/adr_0019.md).
@@ -626,15 +631,59 @@ PrivAcceptPerson(Call* aCall, const FT_PersonRecord* aRecord, const char* aFile)
 	}
 	TraceStep(aCall->trace, "%s: taking over Person Id %lld", aFile, aRecord->person.id);
 	BuilderState* next = &aCall->next;
-	// The Relations of each Person are collected when the Context is created.
+	// The Relations of each Person are collected when the Context is created. The paths of the
+	// Pictures replace the names in the array of the record once their files turn out to exist
+	// (docs/decisions/adr_0034.md).
 	const ContextPerson person = {
 		.person = CompletePerson(&aRecord->person),
 		.folder = next->folders[next->folderIndex],
+		.pictures = WritableTexts(aRecord->pictures),
 	};
 	next->persons[next->personCount] = person;
+	next->pictureNames = aRecord->pictures != NULL ? aRecord->pictureCount : 0;
+	next->recordingName = aRecord->recording;
+	next->mediaIndex = 0;
 	aCall->pending = PENDING_KEEP;
 	++next->personCount;
 	return FT_OK;
+}
+
+// The name of a Media file of the Person accepted last: a Picture, or its Recording after the last
+// Picture. The names of the Pictures from aIndex on are still in place, as each path replaces an
+// entry before them.
+static const char*
+PrivMediaName(const BuilderState* aState, size_t aIndex) {
+	if (aIndex < aState->pictureNames) {
+		return aState->persons[aState->personCount - 1].pictures[aIndex];
+	}
+	return aState->recordingName;
+}
+
+// Asks whether the next Media file of the Person accepted last exists, from the one at mediaIndex
+// on, or for the next Person File after the last Media file. A missing or empty name is no Media
+// file, so nothing is asked for it.
+static FT_Result
+PrivAskMedia(Call* aCall) {
+	BuilderState* next = &aCall->next;
+	const char* folder = next->persons[next->personCount - 1].folder;
+	for (; next->mediaIndex <= next->pictureNames; ++next->mediaIndex) {
+		const char* name = PrivMediaName(next, next->mediaIndex);
+		if (name == NULL || name[0] == '\0') {
+			continue;
+		}
+		// The Context keeps the path if the file exists (docs/decisions/adr_0034.md).
+		const char* path =
+			JoinPath(&aCall->builder->kept, aCall->builder->dataFolder, folder, name);
+		if (path == NULL) {
+			return FT_ERROR_OUT_OF_MEMORY;
+		}
+		next->step = BUILDER_CHECK_MEDIA;
+		next->question.type = FT_QUESTION_FILE_EXISTS;
+		next->question.path = path;
+		next->question.text = NULL;
+		return FT_OK;
+	}
+	return PrivAskNext(aCall);
 }
 
 static FT_Result
@@ -644,7 +693,38 @@ PrivHandleParsePersonFile(Call* aCall, const FT_Answer* aAnswer) {
 		return result;
 	}
 	++aCall->next.folderIndex;
-	return PrivCombine(result, PrivAskNext(aCall));
+	if (aCall->pending != PENDING_KEEP) {
+		return PrivCombine(result, PrivAskNext(aCall)); // the file was skipped
+	}
+	return PrivCombine(result, PrivAskMedia(aCall));
+}
+
+// Keeps the path of a Media file that exists, and leaves out one that does not.
+static FT_Result
+PrivHandleCheckMedia(Call* aCall, const FT_Answer* aAnswer) {
+	BuilderState* next = &aCall->next;
+	const char* path = next->question.path;
+	const bool isPicture = next->mediaIndex < next->pictureNames;
+	FT_Result result = FT_OK;
+	if (!aAnswer->exists) {
+		TraceWarning(aCall->trace, "%s: missing, left out", PrivFile(aCall));
+		result = FT_OK_WITH_WARNINGS;
+	}
+	++next->mediaIndex;
+	result = PrivCombine(result, PrivAskMedia(aCall));
+	if (!PrivIsSuccess(result) || !aAnswer->exists) {
+		return result;
+	}
+	// The Person lies outside the copy of the state that a failed call drops, so it is changed only
+	// once nothing can fail any more.
+	ContextPerson* person = &next->persons[next->personCount - 1];
+	if (isPicture) {
+		person->pictures[person->pictureCount] = path;
+		++person->pictureCount;
+	} else {
+		person->recording = path;
+	}
+	return result;
 }
 
 // Creates the Context from everything read; the creation is over afterwards.
@@ -717,6 +797,8 @@ PrivHandleAnswer(Call* aCall, const FT_Answer* aAnswer) {
 		return PrivHandleReadPersonFile(aCall, aAnswer);
 	case BUILDER_PARSE_PERSON_FILE:
 		return PrivHandleParsePersonFile(aCall, aAnswer);
+	case BUILDER_CHECK_MEDIA:
+		return PrivHandleCheckMedia(aCall, aAnswer);
 	case BUILDER_READ_RELATIONS_FILE:
 		return PrivHandleReadRelationsFile(aCall, aAnswer);
 	case BUILDER_PARSE_RELATIONS_FILE:

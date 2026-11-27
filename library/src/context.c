@@ -39,22 +39,19 @@ PrivComplete(const char* aText) {
 	return aText != NULL ? aText : theDefaultString;
 }
 
-// Every array of a parsed record lies in the Arenas of the Builder, which allocated it without
-// const, also when an Application gave the record (docs/decisions/adr_0019.md); so its missing
-// texts are completed where they are. The static arrays of an empty list are never written, as they
-// have no items.
-static const char**
-PrivWritableTexts(const char* const* aItems) {
+const char**
+WritableTexts(const char* const* aItems) {
 	return (const char**)(uintptr_t)aItems;
 }
 
+// The Places of Residence of a parsed record, writable, for the reason WritableTexts gives.
 static FT_Residence*
 PrivWritableResidences(const FT_Residence* aItems) {
 	return (FT_Residence*)(uintptr_t)aItems;
 }
 
 // A missing list gets the static array of a missing list, an empty one that of an empty list;
-// otherwise each missing text in it becomes the Default String.
+// otherwise each missing text in it becomes the Default String, in place.
 static void
 PrivCompleteList(FT_TextList* aList) {
 	if (aList->items == NULL) {
@@ -66,7 +63,7 @@ PrivCompleteList(FT_TextList* aList) {
 		aList->items = theEmptyList;
 		return;
 	}
-	const char** items = PrivWritableTexts(aList->items);
+	const char** items = WritableTexts(aList->items);
 	for (size_t i = 0; i < aList->count; ++i) {
 		items[i] = PrivComplete(items[i]);
 	}

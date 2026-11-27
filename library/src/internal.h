@@ -119,6 +119,11 @@ Result ParseRelationsFile(
 typedef struct ContextPerson {
 	FT_Person person;
 	const char* folder;
+	// The paths of the Media whose files exist (docs/decisions/adr_0034.md). The array is the one
+	// of the parsed record, compacted in place, so it may hold further entries after the count.
+	const char** pictures;
+	size_t pictureCount;
+	const char* recording; // NULL if there is none
 	const FT_Relation* relations;
 	size_t relationCount;
 	struct ContextPerson** parents;	 // sorted by Person Id
@@ -146,6 +151,12 @@ struct FT_Context {
 // lie in the Arenas of the Builder (docs/decisions/adr_0020.md), so the missing texts within its
 // arrays are completed in place.
 FT_Person CompletePerson(const FT_Person* aPerson);
+
+// The array of texts of a parsed record, writable. Every such array lies in the Arenas of the
+// Builder, which allocated it without const, also when an Application gave the record
+// (docs/decisions/adr_0019.md), so its texts can be changed where they are. The static arrays of
+// an empty list are never written, as they have no items.
+const char** WritableTexts(const char* const* aItems);
 
 // Creates the Context from the Persons and Relations in aArena; the caller hands the Arena over to
 // the Context. aScratch is working memory. Each Relation is copied to its Persons, with the
