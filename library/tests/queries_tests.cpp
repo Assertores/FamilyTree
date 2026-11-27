@@ -322,6 +322,43 @@ SearchMatchesAPlaceOfResidence() {
 	return true;
 }
 
+// docs/requirements/req_0016.md: a Place of Residence is one value of its Detail, so its given
+// texts must all match within the same Place of Residence of the Person, and count once.
+bool
+SearchMatchesAPlaceOfResidenceAsAWhole() {
+	const std::string residences =
+		R"("PlaceOfResidence": [{"Name": "Bamberg", "StartDate": "1946"},)"
+		R"( {"Name": "Fürth", "StartDate": "1950"}])";
+	const Data data({{1, residences}}, {});
+	auto prototype = EmptyPrototype();
+	const FT_Residence bambergIn1946{"Bamberg", "1946", ""};
+	prototype.placesOfResidence = {&bambergIn1946, 1};
+	CHECK(data.Search(prototype, 1), Ids({1}));
+	CHECK(data.Search(prototype, 2), Ids());
+	const FT_Residence bambergIn1950{"Bamberg", "1950", nullptr};
+	prototype.placesOfResidence = {&bambergIn1950, 1};
+	CHECK(data.Search(prototype, 1), Ids());
+	const FT_Residence separately[] = {{"Bamberg", nullptr, nullptr}, {nullptr, "1950", nullptr}};
+	prototype.placesOfResidence = {separately, 2};
+	CHECK(data.Search(prototype, 2), Ids({1}));
+	return true;
+}
+
+// docs/requirements/req_0016.md: NULL means not given at every level of the prototype.
+bool
+SearchTreatsAListWithoutItemsAsNotGiven() {
+	const Data data({{1, R"("FirstNames": ["Anna"])"}, {2, ""}}, {});
+	auto prototype = EmptyPrototype();
+	prototype.firstNames = {nullptr, 3};
+	prototype.placesOfResidence = {nullptr, 2};
+	CHECK(data.Search(prototype, 0), Ids({1, 2}));
+	CHECK(data.Search(prototype, 1), Ids());
+	const char* withNull[] = {nullptr, "Anna"};
+	prototype.firstNames = {withNull, 2};
+	CHECK(data.Search(prototype, 1), Ids({1}));
+	return true;
+}
+
 // docs/decisions/adr_0025.md
 bool
 SearchFailsWithATooSmallBuffer() {
@@ -445,6 +482,8 @@ QueriesSuite() {
 	result &= RUN(AnEmptySearchWithMinimumZeroFindsEveryPerson);
 	result &= RUN(SearchMatchesAnyLineOfTheRemarks);
 	result &= RUN(SearchMatchesAPlaceOfResidence);
+	result &= RUN(SearchMatchesAPlaceOfResidenceAsAWhole);
+	result &= RUN(SearchTreatsAListWithoutItemsAsNotGiven);
 	result &= RUN(SearchFailsWithATooSmallBuffer);
 	result &= RUN(FamilyTreeAtDistanceZeroHoldsTheOwnFamilies);
 	result &= RUN(FamilyTreeOneStepFurtherAddsTheNextFamily);

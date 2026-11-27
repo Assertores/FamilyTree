@@ -551,11 +551,13 @@ FT_API FT_Result FT_GetRelativeGeneration(
 
 /// @brief Searches for the Persons whose Details match a prototype.
 ///
-/// A given Detail is a text of the prototype that is neither NULL nor "". Every value of a list,
-/// and every name or date of a Place of Residence, counts as one given Detail. It matches if its
-/// text is contained in the Person's Detail, or in any one of its values; a Detail missing in the
-/// Person File never matches. The id of the prototype is ignored. An empty prototype with a
-/// minimum of 0 returns every Person.
+/// A given Detail is a text of the prototype that is neither NULL nor "". Every value of a list
+/// counts as one given Detail; a list whose items are NULL has none. It matches if its text is
+/// contained in the Person's Detail, or in any one of its values; a Detail missing in the Person
+/// File never matches. A Place of Residence with at least one given name or date counts as one
+/// given Detail, and matches if one Place of Residence of the Person contains each of its given
+/// texts in the same field. The id of the prototype is ignored. An empty prototype with a minimum
+/// of 0 returns every Person.
 /// @param aContext The Context.
 /// @param aPrototype The Details to search for.
 /// @param aMinimumMatches How many given Details must match at least.

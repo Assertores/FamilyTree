@@ -86,6 +86,7 @@ Family Tree is a small C library that reads a family's data from plain files, on
 - Run on macOS.
 - A tool that migrates data files from an older format version to the current one.
 - Resolve conflicting relations, e.g. a person who is their own ancestor, instead of refusing to open the data set.
+- A search that forgives how a detail was written, e.g. ignoring upper and lower case, or matching similar spellings such as "v" and "f" or "f" and "ph".
 
 ## Non-Goals
 <!-- What the project deliberately does NOT do, not even as a stretch goal. Prevents scope creep. -->
