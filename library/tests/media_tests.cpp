@@ -128,6 +128,49 @@ AMissingRecordingFileHasNoPathAndIsReported() {
 	return true;
 }
 
+// docs/decisions/adr_0034.md
+bool
+ChecksTheMediaRightAfterTheirPersonFile() {
+	const Media media(
+		R"("Images": ["b.png", "a.png"], "Audio": "r.mp3")",
+		{"a.png", "b.png", "r.mp3"});
+	CHECK(media.result, FT_OK);
+	const std::string root = std::string(theRoot) + "/";
+	std::vector<std::string> asked;
+	for (const auto& question : media.folder.Asked()) {
+		const bool inRoot = question.path.compare(0, root.size(), root) == 0;
+		const std::string path = inRoot ? question.path.substr(root.size()) : question.path;
+		asked.push_back(std::to_string(question.type) + " " + path);
+	}
+	const std::vector<std::string> expected = {
+		std::to_string(FT_QUESTION_LIST_FOLDERS) + " " + theRoot,
+		std::to_string(FT_QUESTION_READ_FILE) + " 1_Anna/data.json",
+		std::to_string(FT_QUESTION_PARSE_PERSON_FILE) + " 1_Anna/data.json",
+		std::to_string(FT_QUESTION_FILE_EXISTS) + " 1_Anna/b.png",
+		std::to_string(FT_QUESTION_FILE_EXISTS) + " 1_Anna/a.png",
+		std::to_string(FT_QUESTION_FILE_EXISTS) + " 1_Anna/r.mp3",
+		std::to_string(FT_QUESTION_READ_FILE) + " relations.csv",
+		std::to_string(FT_QUESTION_PARSE_RELATIONS_FILE) + " relations.csv",
+	};
+	CHECK(asked, expected);
+	return true;
+}
+
+// docs/decisions/adr_0034.md
+bool
+AnEmptyMediaNameIsNoMediaFile() {
+	const Media media(R"("Images": [""], "Audio": "")", {});
+	CHECK(media.result, FT_OK);
+	CHECK(media.Pictures().size(), 0U);
+	CHECK(media.Recording(), "<null>");
+	bool checkedAFile = false;
+	for (const auto& question : media.folder.Asked()) {
+		checkedAFile |= question.type == FT_QUESTION_FILE_EXISTS;
+	}
+	CHECK(checkedAFile, false);
+	return true;
+}
+
 // docs/requirements/req_0023.md, docs/requirements/req_0024.md
 bool
 TheDefaultsNeedAPath() {
@@ -165,6 +208,8 @@ MediaSuite() {
 	result &= RUN(TheRecordingPathIsResolvedInThePersonFolder);
 	result &= RUN(APersonWithoutRecordingHasNoPath);
 	result &= RUN(AMissingRecordingFileHasNoPathAndIsReported);
+	result &= RUN(ChecksTheMediaRightAfterTheirPersonFile);
+	result &= RUN(AnEmptyMediaNameIsNoMediaFile);
 	result &= RUN(TheDefaultsNeedAPath);
 	result &= RUN(TheConvenienceFunctionsNeedAKnownPerson);
 	result &= RUN(PlayingThePersonWithoutRecordingDoesNothing);

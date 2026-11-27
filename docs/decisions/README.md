@@ -34,6 +34,8 @@
 - [ADR 0030](adr_0030.md) Report of conflicting Generations
 - [ADR 0031](adr_0031.md) Search in the Library
 - [ADR 0032](adr_0032.md) Walk of the Family Tree
+- [ADR 0033](adr_0033.md) Default Platform as one source file per operating system
+- [ADR 0034](adr_0034.md) Media check in the Builder
 
 ## Applications
 - [ADR 0010](adr_0010.md) Applications in C++ with Qt
