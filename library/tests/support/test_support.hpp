@@ -1,7 +1,7 @@
 #pragma once
 
-// Helpers shared by the unit tests of the Library and the Data Entry Tool; test code only, see
-// docs/conventions.md.
+// Helpers shared by the unit tests of the Library, the tests of the Data Entry Tool and the
+// end-to-end tests; test code only, see docs/conventions.md.
 
 #include <family_tree/api.h>
 

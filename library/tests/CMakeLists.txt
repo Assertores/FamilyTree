@@ -1,6 +1,7 @@
 # Unit tests of the Library (docs/conventions.md).
 
-# Helpers shared with the tests of the Data Entry Tool, included as <support/test_support.hpp>.
+# Helpers shared with the tests of the Data Entry Tool and the end-to-end tests, included as
+# <support/test_support.hpp>.
 add_library(TestSupport INTERFACE)
 add_library(FamilyTree::TestSupport ALIAS TestSupport)
 target_include_directories(TestSupport INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}")

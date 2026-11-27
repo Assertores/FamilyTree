@@ -60,6 +60,9 @@ Notes from writing the documentation that matter for implementing the source cod
 | `18_Lee_Snyder` | hyphens and apostrophes in names; every Detail filled in |
 | `relations.csv` | Strictly Higher Relations among the Strictly Lower ones; a row with only three columns, and one with an empty Relationship ([REQ 0007](../requirements/req_0007.md)); quoted fields with a comma and with doubled quotation marks; the Relation Types `Patenschaft` and an empty one, warnings ([REQ 0008](../requirements/req_0008.md)); a Relation to the unknown Person Id 99, a warning; an Unrestricted Relation across seven Generations; the row `3,4,Unrestricted,Marriage,…` twice, a duplicate left out with a warning ([REQ 0055](../requirements/req_0055.md)) |
 
+- The other Data Folders in `tests/data/` belong to the end-to-end tests. Each is small on purpose and holds only what its scenarios need, so a test that needs more gets a Data Folder of its own instead of extending one. `family_tree/` is shared by the four scenarios of [FTR 0004](../features/ftr_0004.md); its test names the Persons by the letters of the scenarios. The Pictures and the Recording in `media/` are real files, a PNG and a second of silence as WAV, so that the Qt tests of the carousel and the story player can show and play them.
+- Piping the output of `EndToEndTests` loses its end, as with the unit tests, because LeakSanitizer ends the process without flushing; use `stdbuf -oL` to see every result.
+
 ## Other
 <!-- Anything else worth knowing before starting the implementation. -->
 <!-- TEMPLATE

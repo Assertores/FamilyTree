@@ -53,6 +53,8 @@ Before the first package, all 110 tests of the Library fail, and 10 of the 12 te
 
 Since the package Media and Default Platform, all of `FamilyTreeTests` passes. `DataEntryTests` is disabled in CTest until the package [Person File Document](#person-file-document), so that `ctest` and continuous integration fail only on regressions; it still builds, and runs when started directly.
 
+`EndToEndTests` in [tests/end_to_end/](../../tests/end_to_end/) covers the scenarios of [FTR 0001](../features/ftr_0001.md) to [FTR 0006](../features/ftr_0006.md) on the Library side, and all of [FTR 0009](../features/ftr_0009.md); all 23 pass. The scenarios about the user interface alone, pausing a Recording and switching between Pictures, have no end-to-end test; they are left to Qt Test in their packages.
+
 ### Entry Points
 | Part | Where |
 | ---: | :--- |

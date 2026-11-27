@@ -1,0 +1,19 @@
+{
+	"Version": "1F10B769-08DE-442F-85BA-737B7F2B4803",
+	"Id": 1,
+	"Title": "Dr.",
+	"FirstNames": ["Johanna", "Maria"],
+	"TitleOfNobility": "von",
+	"LastNames": ["Weber"],
+	"Gender": "weiblich",
+	"DateOfBirth": "12.03.1851",
+	"PlaceOfBirth": "Nürnberg",
+	"DateOfDeath": "07.09.1923",
+	"PlaceOfDeath": "Fürth",
+	"Profession": ["Lehrerin", "Organistin"],
+	"PlaceOfResidence": [
+		{"Name": "Nürnberg", "StartDate": "12.03.1851", "EndDate": "1875"},
+		{"Name": "Fürth", "StartDate": "1875", "EndDate": "07.09.1923"}
+	],
+	"Remarks": ["Spielte jeden Sonntag die Orgel."]
+}
