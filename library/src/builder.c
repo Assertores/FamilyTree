@@ -11,6 +11,7 @@
 // (docs/decisions/adr_0020.md).
 
 #include "internal.h"
+#include "platform.h"
 
 #include <assert.h>
 #include <family_tree/api.h>
@@ -868,11 +869,35 @@ PrivCommit(Call* aCall, FT_Result aResult, FT_Question* aOutQuestion, FT_Context
 
 FT_Result
 FT_Create(const char* aDataFolder, FT_Context** aOutContext, FT_Trace* aOutTrace) {
-	// Stub until the work package Media and Default Platform.
 	TraceOpen(aOutTrace, "FT_Create", "%s", aDataFolder != NULL ? aDataFolder : "");
-	(void)aOutContext;
-	TraceError(aOutTrace, "not supported yet");
-	return TraceEndCall(aOutTrace, FT_ERROR_NOT_SUPPORTED);
+	if (aDataFolder == NULL || aOutContext == NULL) {
+		TraceError(aOutTrace, "the Data Folder or the Context is NULL");
+		return TraceEndCall(aOutTrace, FT_ERROR_INVALID_ARGUMENT);
+	}
+	*aOutContext = NULL;
+	// The question loop an Application would write, leaving every Question to the default; the
+	// Subtraces of its public calls lie within the one of FT_Create.
+	FT_Builder* builder = NULL;
+	FT_Question question;
+	(void)memset(&question, 0, sizeof(question));
+	FT_Result result = FT_StartCreate(aDataFolder, &builder, &question, aOutTrace);
+	// Every successful FT_Continue ends the creation or asks a Question it has not asked before,
+	// and a Data Folder has finitely many; their number is not known in advance.
+	for (size_t pass = 0; pass < SIZE_MAX; ++pass) {
+		if (!PrivIsSuccess(result) || question.type == FT_QUESTION_NONE) {
+			break;
+		}
+		FT_Answer answer;
+		(void)memset(&answer, 0, sizeof(answer));
+		answer.useDefault = true;
+		result = FT_Continue(builder, &answer, &question, aOutContext, aOutTrace);
+	}
+	if (question.type != FT_QUESTION_NONE) {
+		// Only an error leaves a Question open; FT_Continue keeps the Builder for another answer.
+		assert(!PrivIsSuccess(result) && "every creation ends within SIZE_MAX Questions");
+		(void)FT_CancelCreate(builder, aOutTrace); // fails only for a NULL Builder
+	}
+	return TraceEndCall(aOutTrace, result);
 }
 
 FT_Result
