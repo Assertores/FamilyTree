@@ -554,7 +554,9 @@ PrivAppendFamily(FamilyBuffer* aBuffer, const FT_Family* aFamily) {
 	// Each Family is appended once, and there are never more Families than Persons, which the
 	// capacity was checked against (docs/decisions/adr_0026.md).
 	assert(aBuffer->size < aBuffer->capacity);
-	aBuffer->families[aBuffer->size] = aFamily;
+	// Without the assert, i.e. with NDEBUG, the analyzer cannot see that a buffer of capacity 0
+	// means a Context without Persons, which has no Family to append.
+	aBuffer->families[aBuffer->size] = aFamily; // NOLINT(clang-analyzer-core.NullDereference)
 	++aBuffer->size;
 }
 

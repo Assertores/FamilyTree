@@ -1,6 +1,7 @@
 # The Family Tree Library, pure C99 (docs/requirements/req_0035.md). It also builds without CMake,
 # with a single call of any C99 compiler (docs/decisions/adr_0002.md), so this file must not
-# add anything the code depends on.
+# add anything the code depends on. Such a call compiles every source file except the platform
+# files of the other operating systems (docs/decisions/adr_0033.md), and links shell32 on Windows.
 
 add_library(FamilyTree)
 add_library(FamilyTree::FamilyTree ALIAS FamilyTree)
@@ -21,7 +22,16 @@ target_sources(
 			"src/text.c"
 			"src/trace.c")
 
+# The Default Platform: exactly one file, for the operating system the Library is built for.
+if(WIN32)
+	target_sources(FamilyTree PRIVATE "src/platform_windows.c")
+	target_link_libraries(FamilyTree PRIVATE shell32)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+	target_sources(FamilyTree PRIVATE "src/platform_linux.c")
+else()
 	target_sources(FamilyTree PRIVATE "src/platform_none.c")
+endif()
+
 target_include_directories(FamilyTree PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 
 set_target_properties(
