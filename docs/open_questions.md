@@ -20,7 +20,7 @@ Questions about the project that are not answered yet. Once a question is answer
 -->
 - **OQ 0001** In which language do the Applications talk to their users? Answered in [REQ 0046](requirements/req_0046.md) and [REQ 0004](requirements/req_0004.md).
 - **OQ 0002** Is the "Geschichtenstammbaum" a feature of its own? Answered in the [Vision](vision.md#should-have-target) and [REQ 0012](requirements/req_0012.md).
-- **OQ 0003** Is the command line interface still a goal? Answered in the [Handover](workspace/handover.md#testing-notes).
+- **OQ 0003** Is the command line interface still a goal? Answered in [ADR 0035](decisions/adr_0035.md).
 - **OQ 0004** Is the viewer for recorded Traces part of the product? Answered in the [Handover](workspace/handover.md#other).
 - **OQ 0005** How many Persons will the real Data Set hold? Answered in the [Vision](vision.md#assumptions).
 - **OQ 0008** (stretch goal) The same Person Id in two Person Folders of one Data Folder is an error in the data. What does the Library do with it? Answered in [REQ 0053](requirements/req_0053.md).

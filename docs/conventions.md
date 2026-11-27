@@ -32,7 +32,6 @@ library/
 applications/
     browsing/               Browsing Application
     data_entry/             Data Entry Tool
-    command_line/           Command Line Application
     translations/           Qt Linguist files shared by the Applications
 cmake/                      CMake modules: warnings, clang-tidy, clang-format, Doxygen
 tests/
@@ -102,9 +101,9 @@ Every warning names the file it is about, e.g. the Person Folder `3_Clara` or `r
 
 ## Tests
 <!-- How test files and test functions are named, where test data lives, and how tests reference the scenarios they cover. -->
-- Tests are written in C++ with the project's own test framework `tests/framework/check.hpp`, see [ADR 0014](decisions/adr_0014.md). Qt Test is only used for the parts of the graphical Applications that need simulated input.
+- Tests are written in C++ with the project's own test framework `tests/framework/check.hpp`, see [ADR 0036](decisions/adr_0036.md). Qt Test is only used for the parts of the graphical Applications that need simulated input.
 - Unit tests of the Library live in `library/tests/`, one file per component or topic, e.g. `media_tests.cpp`. They call the public API only, and read their data from an in-memory Data Folder that answers the Questions (`library/tests/support/test_support.hpp`, the CMake target `FamilyTree::TestSupport`), so they stay valid however the Library is built inside. Every module has a suite function `bool <Module>Suite()` that runs its tests with `RUN(...)`; every test is a function `bool <Behavior>()` named after the behavior it checks, e.g. `MatchesAnyOfSeveralFirstNames`.
 - Every test references the requirement it checks by the path of the record, e.g. `docs/requirements/req_0016.md`, in a comment above the test.
-- End-to-end tests live in `tests/end_to_end/`, run the Command Line Application, and reference the scenario they cover by path and anchor, e.g. `docs/features/ftr_0004.md#the-closest-family`.
+- End-to-end tests live in `tests/end_to_end/`, call the public API on the Data Folders of `tests/data/` on disk, see [ADR 0035](decisions/adr_0035.md), and reference the scenario they cover by path and anchor, e.g. `docs/features/ftr_0004.md#the-closest-family`.
 - Test data lives in `tests/data/`, one Data Folder per situation, named after what it contains, e.g. `conflicting_generations/`.
 - The tests of the Library run with AddressSanitizer and LeakSanitizer on Linux, and fail on any leak.

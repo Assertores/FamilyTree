@@ -39,19 +39,15 @@ flowchart TB
 flowchart TB
     member(["Family member"])
     collector(["Data collector"])
-    developer(["Developer, end-to-end tests"])
     subgraph system [Family Tree]
         browsing["Browsing Application<br>C++, Qt"]
         entry["Data Entry Tool<br>C++, Qt"]
-        cli["Command Line Application<br>C++"]
         lib["Library<br>C99"]
     end
     data[("Data Folder<br>JSON, CSV, Media")]:::external
     member -->|explores| browsing
     collector -->|enters Persons| entry
-    developer -->|runs scripts| cli
     browsing -->|C API| lib
-    cli -->|C API| lib
     lib -->|reads through Questions| data
     entry -->|reads and writes Person Files| data
     collector -->|writes relations.csv by hand| data
@@ -64,7 +60,6 @@ flowchart TB
 | Library | C99, no dependencies | reads a Data Set into an immutable Context and answers every question about it, see [ADR 0002](decisions/adr_0002.md) and [ADR 0003](decisions/adr_0003.md) |
 | Browsing Application | C++, Qt | search, Details, Family Tree, picture carousel and story player for family members, see [ADR 0010](decisions/adr_0010.md) |
 | Data Entry Tool | C++, Qt | form to enter and correct Person Files, in German; works on the Person Files directly, without the Library |
-| Command Line Application | C++ | runs scripts of commands against the Library; for development and end-to-end tests, see [ADR 0012](decisions/adr_0012.md) |
 | Data Folder | JSON, CSV, image and audio files | the family's data, see [ADR 0001](decisions/adr_0001.md) |
 
 ## Components
@@ -189,7 +184,6 @@ flowchart TB
 | Trace | Library | Applications | text buffer | lines of level, function and message, see [ADR 0018](decisions/adr_0018.md) |
 | Person File | Data Entry Tool, data collector | Library | JSON file, UTF-8 | see [REQ 0002](requirements/req_0002.md) and [REQ 0003](requirements/req_0003.md) |
 | Relations File | data collector | Library | CSV file, UTF-8 | see [REQ 0006](requirements/req_0006.md) and [REQ 0007](requirements/req_0007.md) |
-| Commands | Command Line Application | end-to-end tests | text on the standard input and output | see [ADR 0012](decisions/adr_0012.md) |
 
 ### Public API of the Library
 The functions of the Library, by group. The full signatures are in the public header [api.h](../library/include/family_tree/api.h), see [ADR 0020](decisions/adr_0020.md).

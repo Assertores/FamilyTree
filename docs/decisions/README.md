@@ -42,9 +42,11 @@
 
 ## Quality
 - [ADR 0011](adr_0011.md) Power of Ten rules for the Library
-- [ADR 0012](adr_0012.md) Command line application for end-to-end tests
-- [ADR 0014](adr_0014.md) Own test framework
+- [ADR 0012](adr_0012.md) Command line application for end-to-end tests (replaced by [ADR 0035](adr_0035.md))
+- [ADR 0014](adr_0014.md) Own test framework (replaced by [ADR 0036](adr_0036.md))
 - [ADR 0015](adr_0015.md) Continuous integration with GitHub Actions
+- [ADR 0035](adr_0035.md) End-to-end tests call the Public API
+- [ADR 0036](adr_0036.md) Own test framework
 
 <!-- TEMPLATE
 ## TOPIC

@@ -12,9 +12,8 @@ Notes from writing the documentation that matter for implementing the source cod
 4. Builder with its Questions and the Default Platform, because it is the only way into a Context ([ADR 0005](../decisions/adr_0005.md)). The question loop of the partial rewrite, `AskNextQuestion`, was a working model of it; it is described in the [Implementer's Notes](implementers_notes.md#library-skeleton).
 5. Resolver: Parents, Children, Siblings, Partners, Families and Generations, including the detection of conflicting Generations ([REQ 0045](../requirements/req_0045.md), [REQ 0047](../requirements/req_0047.md)).
 6. Queries, including the search and the Family Tree query ([ADR 0025](../decisions/adr_0025.md), [ADR 0024](../decisions/adr_0024.md)).
-7. Command Line Application, because the end-to-end tests of every feature need it ([ADR 0012](../decisions/adr_0012.md)).
-8. Data Entry Tool, before the Browsing Application, because the data collector can start recording the family with it while the rest is built.
-9. Browsing Application, after [SPK 0001](../spikes/spk_0001.md) has settled the layout of the Family Tree.
+7. Data Entry Tool, before the Browsing Application, because the data collector can start recording the family with it while the rest is built.
+8. Browsing Application, after [SPK 0001](../spikes/spk_0001.md) has settled the layout of the Family Tree.
 
 ## Pitfalls
 <!-- Things that are easy to get wrong when implementing, e.g. subtle edge cases, misleading names, or behavior that looks like a bug but is intended. -->
