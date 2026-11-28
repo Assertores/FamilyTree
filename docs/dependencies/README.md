@@ -3,6 +3,7 @@
 
 ## Runtime
 - [DEP 0001](dep_0001.md) Qt
+- [DEP 0010](dep_0010.md) Microsoft Visual C++ Runtime
 <!-- TEMPLATE
 - [DEP 0000](dep_0000.md) TITLE
 -->

@@ -51,9 +51,9 @@ TheMenuHelpShowsAbout() {
 	return true;
 }
 
-// docs/requirements/req_0059.md, docs/dependencies/dep_0001.md
+// docs/requirements/req_0059.md, docs/dependencies/dep_0001.md, docs/dependencies/dep_0010.md
 bool
-AboutNamesQtAndItsLicense() {
+AboutNamesEveryRuntimeDependencyAndItsLicense() {
 	QString text;
 	// Reads the message box and closes it, as it waits for the user.
 	QTimer closer;
@@ -69,6 +69,8 @@ AboutNamesQtAndItsLicense() {
 	questions.ShowAbout();
 	CHECK(text.contains(QStringLiteral("Qt ") + QLibraryInfo::version().toString()), true);
 	CHECK(text.contains(QStringLiteral("GNU Lesser General Public License, version 3")), true);
+	CHECK(text.contains(QStringLiteral("Microsoft Visual C++ Runtime")), true);
+	CHECK(text.contains(QStringLiteral("Microsoft Software License Terms")), true);
 	return true;
 }
 
@@ -78,6 +80,6 @@ bool
 RuntimeDependenciesSuite() {
 	auto result = SUITE("RuntimeDependencies");
 	result &= RUN(TheMenuHelpShowsAbout);
-	result &= RUN(AboutNamesQtAndItsLicense);
+	result &= RUN(AboutNamesEveryRuntimeDependencyAndItsLicense);
 	return result;
 }

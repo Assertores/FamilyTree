@@ -10,7 +10,7 @@ At its heart is a small C library that reads these files and answers questions a
 1. Copy the folder `FamilyTree-Windows`, which you get from the person who looks after the program, to a place of your choice.
 2. Start `DataEntryTool.exe` in it.
 
-Keep all files of the folder together; the program needs them.
+Keep all files of the folder together; the program needs them. Nothing else has to be installed.
 
 ### Building it yourself
 You need clang, CMake 3.20 or newer, Ninja, and Qt 6.12 with its Linguist tools. From the root of the repository:

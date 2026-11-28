@@ -171,8 +171,10 @@ DialogQuestions::ShowMediaOutsidePersonFolder(
 void
 DialogQuestions::ShowAbout() {
 	PrivShow(
-		tr("This program uses Qt %1 under the GNU Lesser General Public License, version 3. The "
-		   "license texts are in the folder \"licenses\" next to the program.")
+		tr("This program uses Qt %1 under the GNU Lesser General Public License, version 3, and on "
+		   "Windows the Microsoft Visual C++ Runtime under the Microsoft Software License Terms. "
+		   "The "
+		   "folder \"licenses\" next to the program holds more about both.")
 			.arg(QLibraryInfo::version().toString()),
 		QMessageBox::Information);
 }

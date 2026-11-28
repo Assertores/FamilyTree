@@ -43,6 +43,7 @@ public:
 	std::filesystem::path operator/(const std::string& aRelativePath) const;
 	// Writes a file, and the folders it is in.
 	void Write(const std::string& aRelativePath, const std::string& aContent) const;
+	[[nodiscard]] bool IsEmpty() const;
 	[[nodiscard]] std::string Read(const std::string& aRelativePath) const;
 
 private:

@@ -121,7 +121,7 @@ Tag::mousePressEvent(QMouseEvent* aEvent) {
 
 void
 Tag::mouseMoveEvent(QMouseEvent* aEvent) {
-	const bool isPressed = (aEvent->buttons() & Qt::LeftButton) != 0;
+	const bool isPressed = aEvent->buttons().testFlag(Qt::LeftButton);
 	const int distance = (aEvent->position().toPoint() - myPressedAt).manhattanLength();
 	if (!isPressed || distance < QApplication::startDragDistance()) {
 		return;

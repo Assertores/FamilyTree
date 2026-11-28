@@ -16,6 +16,7 @@
 #include <QAction>
 #include <QChar>
 #include <QComboBox>
+#include <QFlags>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
@@ -275,7 +276,7 @@ TabReachesEveryFieldAndButton() {
 	CHECK(fields.empty(), false);
 	Strings unreachable;
 	for (const QWidget* field : fields) {
-		if ((field->focusPolicy() & Qt::TabFocus) == 0) {
+		if (!QFlags(field->focusPolicy()).testFlag(Qt::TabFocus)) {
 			unreachable.push_back(
 				field->metaObject()->className() + std::string(" ")
 				+ field->objectName().toStdString());

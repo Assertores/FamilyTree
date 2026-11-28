@@ -93,6 +93,12 @@ DiskFolder::Write(const std::string& aRelativePath, const std::string& aContent)
 	std::ofstream(path, std::ios::binary) << aContent;
 }
 
+// Not std::filesystem::is_empty: clang-tidy reports the flags in the header of Microsoft behind it.
+bool
+DiskFolder::IsEmpty() const {
+	return std::filesystem::directory_iterator(myPath) == std::filesystem::directory_iterator();
+}
+
 std::string
 DiskFolder::Read(const std::string& aRelativePath) const {
 	const std::ifstream file(*this / aRelativePath, std::ios::binary);

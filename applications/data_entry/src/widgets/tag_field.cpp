@@ -12,6 +12,7 @@
 #include <QDragLeaveEvent>
 #include <QDragMoveEvent>
 #include <QDropEvent>
+#include <QFlags>
 #include <QHBoxLayout>
 #include <QLayoutItem>
 #include <QLineEdit>
@@ -241,7 +242,7 @@ TagField::PrivOrderTabs() {
 	// The last one in front of this field. Ends, as the chain leads back to the input.
 	QWidget* before = myInput->previousInFocusChain();
 	while (before != myInput
-		   && (isAncestorOf(before) || (before->focusPolicy() & Qt::TabFocus) == 0)) {
+		   && (isAncestorOf(before) || !QFlags(before->focusPolicy()).testFlag(Qt::TabFocus))) {
 		before = before->previousInFocusChain();
 	}
 	for (Tag* tag : myTags) {

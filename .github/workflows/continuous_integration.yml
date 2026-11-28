@@ -148,8 +148,9 @@ jobs:
       id: test
       run: ctest --test-dir build --output-on-failure
 
-    # Bundles every installed executable with Qt, the German Qt translations and the license texts
-    # of the project and of Qt.
+    # Bundles every installed executable with Qt, the German Qt translations, the Visual C++ runtime
+    # and the license texts. Left out are the software renderer and the shader compiler of Direct3D,
+    # as the Applications draw without OpenGL and Direct3D.
     - name: Bundle
       id: bundle
       if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -160,8 +161,19 @@ jobs:
         Copy-Item licenses deploy/licenses -Recurse
         $windeployqt = Join-Path $env:QT_ROOT_DIR "bin/windeployqt.exe"
         foreach ($executable in Get-ChildItem deploy -Recurse -Filter *.exe) {
-          & $windeployqt --release --translations de $executable.FullName
+          & $windeployqt --release --translations de --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler $executable.FullName
           if ($LASTEXITCODE -ne 0) { throw "windeployqt failed for $($executable.Name)" }
+        }
+        # The runtime of the newest toolset, as it has to be at least as new as the one that built
+        # the Applications and Qt (docs/dependencies/dep_0010.md).
+        $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio/Installer/vswhere.exe"
+        $visualStudio = & $vswhere -latest -products * -property installationPath
+        $runtime = Get-ChildItem (Join-Path $visualStudio "VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT") -Directory |
+          Sort-Object { [version]$_.Parent.Parent.Name } | Select-Object -Last 1
+        if (-not $runtime) { throw "no Visual C++ runtime found in $visualStudio" }
+        Write-Output "Visual C++ runtime: $($runtime.FullName)"
+        foreach ($name in "vcruntime140", "vcruntime140_1", "msvcp140", "msvcp140_1", "msvcp140_2") {
+          Copy-Item (Join-Path $runtime.FullName "$name.dll") deploy -ErrorAction Stop
         }
         Get-ChildItem deploy -Recurse | Select-Object -ExpandProperty FullName
 

@@ -75,8 +75,8 @@
         <translation>„%1“ liegt nicht im Ordner „%2“. Kopieren Sie die Datei zuerst in diesen Ordner und wählen Sie sie dann dort aus.</translation>
     </message>
     <message>
-        <source>This program uses Qt %1 under the GNU Lesser General Public License, version 3. The license texts are in the folder &quot;licenses&quot; next to the program.</source>
-        <translation>Dieses Programm verwendet Qt %1 unter der GNU Lesser General Public License, Version 3. Die Lizenztexte liegen im Ordner „licenses“ neben dem Programm.</translation>
+        <source>This program uses Qt %1 under the GNU Lesser General Public License, version 3, and on Windows the Microsoft Visual C++ Runtime under the Microsoft Software License Terms. The folder &quot;licenses&quot; next to the program holds more about both.</source>
+        <translation>Dieses Programm verwendet Qt %1 unter der GNU Lesser General Public License, Version 3, und unter Windows die Microsoft Visual C++ Runtime unter den Microsoft-Software-Lizenzbedingungen. Der Ordner „licenses“ neben dem Programm enthält mehr zu beiden.</translation>
     </message>
 </context>
 <context>

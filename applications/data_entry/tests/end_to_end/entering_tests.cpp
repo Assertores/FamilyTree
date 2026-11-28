@@ -275,13 +275,15 @@ AltAndALetterLeadToAField() {
 
 // docs/features/ftr_0007.md#the-runtime-dependencies
 bool
-AboutShowsQtAndItsLicense() {
+AboutShowsTheRuntimeDependenciesAndTheirLicenses() {
 	DataEntryTool tool;
 	tool.ChooseInMenu(QStringLiteral("Hilfe"), QStringLiteral("Über …"));
 	CHECK(tool.Messages().size(), 1U);
 	const std::string& message = tool.Messages().front();
 	CHECK(message.find("Qt") != std::string::npos, true);
 	CHECK(message.find("GNU Lesser General Public License, Version 3") != std::string::npos, true);
+	CHECK(message.find("Microsoft Visual C++ Runtime") != std::string::npos, true);
+	CHECK(message.find("Microsoft-Software-Lizenzbedingungen") != std::string::npos, true);
 	return true;
 }
 
@@ -296,7 +298,7 @@ SavingWithoutAPersonIdAsksForOne() {
 		tool.Messages(),
 		Strings{"Bitte geben Sie eine Personen-ID ein. Ohne sie kann die Person nicht gespeichert "
 				"werden."});
-	CHECK(std::filesystem::is_empty(disk.Path()), true);
+	CHECK(disk.IsEmpty(), true);
 	return true;
 }
 
@@ -389,7 +391,7 @@ CancellingTheFolderDialogKeepsTheForm() {
 	tool.Choose(std::nullopt);
 	tool.Save();
 	CHECK(tool.FileDialogCount(), 1);
-	CHECK(std::filesystem::is_empty(disk.Path()), true);
+	CHECK(disk.IsEmpty(), true);
 	CHECK(tool.TextOf(QStringLiteral("Personen-ID:")), "19");
 	CHECK(tool.Tags(QStringLiteral("Vornamen:")), Strings{"Anna"});
 	return true;
@@ -413,7 +415,7 @@ EnteringSuite() {
 	result &= RUN(AMarkTakenBackLeavesTheDetailOut);
 	result &= RUN(SavingAgainAsksForNoFolder);
 	result &= RUN(AltAndALetterLeadToAField);
-	result &= RUN(AboutShowsQtAndItsLicense);
+	result &= RUN(AboutShowsTheRuntimeDependenciesAndTheirLicenses);
 	result &= RUN(SavingWithoutAPersonIdAsksForOne);
 	result &= RUN(AUsedPersonIdIsSavedOnlyIfTheUserChoosesTo);
 	result &= RUN(APersonFileIsReplacedOnlyIfTheUserChoosesTo);
