@@ -40,6 +40,8 @@
 ## Applications
 - [ADR 0010](adr_0010.md) Applications in C++ with Qt
 - [ADR 0037](adr_0037.md) Person File document changed entry by entry
+- [ADR 0038](adr_0038.md) Data Entry Form as Mediator and Commands
+- [ADR 0039](adr_0039.md) Translations of the Applications
 
 ## Quality
 - [ADR 0011](adr_0011.md) Power of Ten rules for the Library

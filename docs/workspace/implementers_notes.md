@@ -221,6 +221,7 @@ Since the package Media and Default Platform, all of `FamilyTreeTests` passes, a
     | The new person has not been saved yet. | Die neue Person ist noch nicht gespeichert. |
     | "FILE" was written by another version of the program and cannot be opened. | „FILE“ wurde mit einer anderen Version des Programms geschrieben und kann nicht geöffnet werden. |
     | "FILE" is not a person file and cannot be opened. | „FILE“ ist keine Personendatei und kann nicht geöffnet werden. |
+    | "FILE" could not be read. Check that you may open it. | „FILE“ konnte nicht gelesen werden. Prüfen Sie, ob Sie die Datei öffnen dürfen. |
     | Please enter a person ID. Without it, the person cannot be saved. | Bitte geben Sie eine Personen-ID ein. Ohne sie kann die Person nicht gespeichert werden. |
     | The person ID ID is already used by "FILE". Every person needs a person ID of their own. | Die Personen-ID ID wird schon von „FILE“ verwendet. Jede Person braucht eine eigene Personen-ID. |
     | "MEDIA" is not in the folder "FOLDER". Copy the file into this folder first, then choose it there. | „MEDIA“ liegt nicht im Ordner „FOLDER“. Kopieren Sie die Datei zuerst in diesen Ordner und wählen Sie sie dann dort aus. |

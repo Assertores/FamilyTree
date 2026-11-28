@@ -153,16 +153,21 @@ flowchart TB
     collector(["Data collector"])
     subgraph entry [Data Entry Tool]
         form["Form<br>Qt Widgets"]
-        dialogs["File dialogs<br>QFileDialog"]
+        mediator["Mediator<br>C++"]
+        commands["Commands and their factories<br>C++"]
+        questions["User questions<br>QFileDialog, QMessageBox"]
         file["Person File reader and writer<br>QJsonDocument"]
         translations["Translations<br>Qt Linguist files"]
     end
     data[("Data Folder")]:::external
     collector -->|fills in, corrects| form
-    collector -->|chooses files| dialogs
-    dialogs -->|path to open or save| file
-    file -->|Details of a reopened Person| form
-    form -->|changes, entry by entry| file
+    collector -->|chooses files, answers| questions
+    form -->|commands from its factories| mediator
+    mediator -->|runs on the current document| commands
+    mediator -->|fills again after New and Open| form
+    commands -->|changes, entry by entry| file
+    commands -->|asks| questions
+    commands -->|opens, writes, ends the application| mediator
     file -->|reads and writes Person Files| data
     translations -.->|German text| entry
     classDef external fill:#999,color:#fff
@@ -170,10 +175,12 @@ flowchart TB
 
 | Name | Technology | Description |
 | ---: | :--- | :--- |
-| Form | Qt Widgets | every Detail, the Person Id and the Media references of a Person |
-| Person File reader and writer | QJsonDocument | the class `PersonFileDocument`: reads a Person File into the form, and writes it in the current Format Version; keeps the keys it does not know, which the structs of the Library would drop, and changes only the entry the form names, see [ADR 0037](decisions/adr_0037.md). Its interface uses standard C++ types only, so it is tested without the form |
-| File dialogs | QFileDialog | choose the Person File to open, and where to save it |
-| Translations | Qt Linguist files | all text of the user interface, German first |
+| Form | Qt Widgets | every Detail, the Person Id and the Media references of a Person; turns each action of the user into a command, see [ADR 0038](decisions/adr_0038.md) |
+| Mediator | C++ | owns the Person File document and the windows, runs every command, and is the only part that replaces the document, see [ADR 0038](decisions/adr_0038.md) |
+| Commands and their factories | C++ | one command per action of the user and field; the file commands run New, Open, Save, Save As and closing, and check the Person Id and the Media, see [ADR 0038](decisions/adr_0038.md) |
+| User questions | QFileDialog, QMessageBox | the file dialogs of the operating system and the message boxes, replaced by a fake in the tests, see [ADR 0038](decisions/adr_0038.md) |
+| Person File reader and writer | QJsonDocument | the class `PersonFileDocument`: reads a Person File, and writes it in the current Format Version; keeps the keys it does not know, which the structs of the Library would drop, and changes only the entry a command names, see [ADR 0037](decisions/adr_0037.md). Its interface uses standard C++ types only, so it is tested without the form |
+| Translations | Qt Linguist files | all text of the user interface, German first, embedded in the executable, see [ADR 0039](decisions/adr_0039.md) |
 
 ## Interfaces
 <!-- The most important high-level interfaces between containers or components, or to external systems. -->

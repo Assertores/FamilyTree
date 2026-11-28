@@ -68,6 +68,9 @@ Anyone in the family who explores its history, today or generations from now, us
 ### Family Tree
 The selected [Person](#person), and all [Families](#family) within a given [Distance](#distance) of them together with all their members, ordered by [Generation](#generation). The Family Tree always contains the selected Person, also if they are a member of no Family.
 
+### Field
+An element of a window of an [Application](#application) in which the user enters, chooses or changes a value, e.g. a text field, a check box or a list of tags.
+
 ### Format Version
 A UUID in every data file that states which version of the file format the file is written in. Every version of the format has a UUID of its own, so that versions can develop separately from each other without conflicting version numbers. The [Person File](#person-file) and the [Relations File](#relations-file) are different formats, each with UUIDs of its own.
 

@@ -11,6 +11,7 @@ Last reviewed: 2026-11-28
 - **TOPIC:** RULE ([REQ 0000](requirements/req_0000.md))
 -->
 - **Language:** every text is shown in German ([REQ 0046](requirements/req_0046.md)). It is written in English in the code, as the source text of the Qt Linguist files, whose German translation is the first ([REQ 0004](requirements/req_0004.md)); the wireframes and Messages show the English source texts.
+- **Keyboard:** every field that holds a value, e.g. a text, a list of tags or a table, has a label that names it as its buddy and marks one letter, so that Alt and that letter move the focus into the field; Tab moves through all fields, check boxes and buttons included, in the order they are shown. The letters are chosen in each translation, and no two labels of a window share one ([REQ 0057](requirements/req_0057.md)).
 - **Unknown Details:** every window that shows or edits a Detail tells an unknown Detail apart from one known not to exist; an unknown Detail is never shown as if it did not exist ([REQ 0028](requirements/req_0028.md), [REQ 0052](requirements/req_0052.md)).
 
 ## Data Entry Tool
@@ -122,6 +123,7 @@ In the texts, FILE is the Person File with its Person Folder, e.g. "7_Karl_Huber
 | Unsaved New Person | the same, for a Person never saved | The new person has not been saved yet. | Save, Discard, Cancel | [Leaving unsaved changes](features/ftr_0008.md#leaving-unsaved-changes) |
 | Other Format Version | Open … chooses a Person File of another Format Version | "FILE" was written by another version of the program and cannot be opened. | OK | [A Person File of an unsupported Format Version](features/ftr_0008.md#a-person-file-of-an-unsupported-format-version) |
 | No Person File | Open … chooses a file that is no Person File | "FILE" is not a person file and cannot be opened. | OK | [Opening a file that is no Person File](features/ftr_0008.md#opening-a-file-that-is-no-person-file) |
+| File Not Readable | Open … chooses a file that cannot be read, e.g. one the user may not read | "FILE" could not be read. Check that you may open it. | OK | [Opening a file that cannot be read](features/ftr_0008.md#opening-a-file-that-cannot-be-read) |
 | Person Id Missing | Save or Save As … with an empty Person Id | Please enter a person ID. Without it, the person cannot be saved. | OK | [Saving without a Person Id](features/ftr_0007.md#saving-without-a-person-id) |
 | Person Id Already Used | saving, when another Person File of the Data Folder has the same Person Id | The person ID ID is already used by "FILE". Every person needs a person ID of their own. | Save Anyway, Cancel | [Saving with a Person Id already in use](features/ftr_0007.md#saving-with-a-person-id-already-in-use) |
 | Media Outside the Person Folder | a Picture or the Recording is chosen from outside the Person Folder | "MEDIA" is not in the folder "FOLDER". Copy the file into this folder first, then choose it there. | OK | [Choosing Media outside the Person Folder](features/ftr_0007.md#choosing-media-outside-the-person-folder) |
