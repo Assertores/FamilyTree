@@ -78,7 +78,7 @@ Since the package Media and Default Platform, all of `FamilyTreeTests` passes. `
 | Search and Family Tree | `FT_Search` ([REQ 0016](../requirements/req_0016.md), [ADR 0031](../decisions/adr_0031.md)) and `FT_GetFamilyTree` ([ADR 0024](../decisions/adr_0024.md), [ADR 0032](../decisions/adr_0032.md), [REQ 0022](../requirements/req_0022.md)); [FTR 0002](../features/ftr_0002.md), [FTR 0004](../features/ftr_0004.md), [FTR 0009](../features/ftr_0009.md) on the Library side | the rest of `queries_tests.cpp`; `TwoContextsDoNotInfluenceEachOther`, `FreeingOneContextLeavesTheOtherUsable` | Resolver | Done |
 | Media and Default Platform | Media paths and their check at creation ([ADR 0006](../decisions/adr_0006.md), [ADR 0034](../decisions/adr_0034.md), [REQ 0011](../requirements/req_0011.md), [REQ 0023](../requirements/req_0023.md) to [REQ 0025](../requirements/req_0025.md)), `FT_GetPicturePaths`, `FT_GetRecordingPath`, the Default Platform on Windows and Linux ([REQ 0037](../requirements/req_0037.md), [ADR 0033](../decisions/adr_0033.md)), `FT_Create`, the Media defaults and convenience functions; [FTR 0005](../features/ftr_0005.md), [FTR 0006](../features/ftr_0006.md), [FTR 0009](../features/ftr_0009.md) on the Library side | `media_tests.cpp`, `default_platform_tests.cpp`, `FreeingAContextReleasesEverythingItReturned`; afterwards all of `FamilyTreeTests` passes | Search and Family Tree | Done |
 | Person File Document | `PersonFileDocument` with QJsonDocument ([REQ 0032](../requirements/req_0032.md), [REQ 0033](../requirements/req_0033.md), [REQ 0034](../requirements/req_0034.md), [REQ 0052](../requirements/req_0052.md)); [FTR 0007](../features/ftr_0007.md), [FTR 0008](../features/ftr_0008.md) without the form | `applications/data_entry/tests/` | Media and Default Platform | Open |
-| Data Entry Form | the form, the file dialogs and the translations of the Data Entry Tool ([REQ 0031](../requirements/req_0031.md), [REQ 0034](../requirements/req_0034.md), [REQ 0004](../requirements/req_0004.md), [REQ 0046](../requirements/req_0046.md), [REQ 0052](../requirements/req_0052.md)); [FTR 0007](../features/ftr_0007.md), [FTR 0008](../features/ftr_0008.md) | none yet; Qt Test for the German labels ([ADR 0035](../decisions/adr_0035.md)) | Person File Document | Open |
+| Data Entry Form | the windows and messages of the Data Entry Tool as the [user interface](../user_interface.md#data-entry-tool) describes them, the file dialogs, the check of the Person Id against the Data Folder, the check that Media lie in the Person Folder, and the translations ([REQ 0031](../requirements/req_0031.md), [REQ 0034](../requirements/req_0034.md), [REQ 0004](../requirements/req_0004.md), [REQ 0046](../requirements/req_0046.md), [REQ 0052](../requirements/req_0052.md), [REQ 0056](../requirements/req_0056.md)); [FTR 0007](../features/ftr_0007.md), [FTR 0008](../features/ftr_0008.md); [TDR 0003](../issues/tdr_0003.md) stays as it is | none yet; Qt Test for the German labels ([ADR 0035](../decisions/adr_0035.md)) and for [REQ 0056](../requirements/req_0056.md), written in the design of the package | Person File Document | Open |
 | Browsing Basics | the Browsing Application: choosing the Data Folder, warnings and errors in German, search and Details ([REQ 0026](../requirements/req_0026.md) to [REQ 0028](../requirements/req_0028.md), [REQ 0004](../requirements/req_0004.md), [REQ 0046](../requirements/req_0046.md)); [FTR 0001](../features/ftr_0001.md), [FTR 0002](../features/ftr_0002.md), [FTR 0003](../features/ftr_0003.md) | none yet; Qt Test | Media and Default Platform | Open |
 | Family Tree View | the Family Tree in a `QGraphicsScene` ([REQ 0029](../requirements/req_0029.md), [ADR 0010](../decisions/adr_0010.md)), with the layout from [SPK 0001](../spikes/spk_0001.md); [FTR 0004](../features/ftr_0004.md) | none yet; Qt Test | Browsing Basics, SPK 0001 concluded | Open |
 | Stories and Pictures | the story player and the picture carousel ([REQ 0012](../requirements/req_0012.md), [REQ 0030](../requirements/req_0030.md), [REQ 0048](../requirements/req_0048.md)); [FTR 0005](../features/ftr_0005.md), [FTR 0006](../features/ftr_0006.md) | none yet; Qt Test | Family Tree View | Open |
@@ -167,12 +167,60 @@ Since the package Media and Default Platform, all of `FamilyTreeTests` passes. `
 - Keep the unknown keys of an opened file, and write them back unchanged ([REQ 0033](../requirements/req_0033.md), `ReopeningAndSavingKeepsUnknownKeys`). `QJsonObject` sorts keys alphabetically when it writes; that is allowed, as no requirement fixes the order.
 - `std::nullopt` leaves a key out, an empty text or list writes it empty ([REQ 0052](../requirements/req_0052.md)). Remarks are stored as lines; `SplitIntoLines` and `JoinLines` convert between the text of the form and the lines.
 - `DataEntryDocument` links Qt Core privately, so the interface keeps to standard types only ([architecture](../architecture.md#data-entry-tool)). The tests write into `family_tree_data_entry_test` in the temporary folder.
+- The name, start date and end date of a Place of Residence are plain strings in `PersonFileDetails`, so a missing part and an empty one cannot be told apart, and a reopened Person File with `{"Name": ""}` would not be saved unchanged ([REQ 0033](../requirements/req_0033.md)). Make the three parts optional like the other Details, with a test that such a Place of Residence comes back unchanged. Whether the parts should be told apart further is [OQ 0028](../open_questions.md).
 - The Format Version is hard coded in the Data Entry Tool, and has to change together with the Library ([ADR 0016](../decisions/adr_0016.md)).
 
 ### Data Entry Form
-- Every text in German, kept apart from the code in Qt Linguist files ([REQ 0004](../requirements/req_0004.md), [REQ 0046](../requirements/req_0046.md)); `applications/translations/` is the place shared with the Browsing Application ([conventions](../conventions.md#folder-structure)).
-- Each Detail needs a way to mark it as known not to exist ([REQ 0052](../requirements/req_0052.md)), next to leaving it empty.
-- The remark field of the old tool did not wrap long lines (TDR 0005 of the original implementation): use a multi-line editor that wraps.
+- Every text is written in English in the code and translated into German in Qt Linguist files ([conventions](../conventions.md#naming), [REQ 0004](../requirements/req_0004.md), [REQ 0046](../requirements/req_0046.md)); `applications/translations/` is the place shared with the Browsing Application ([conventions](../conventions.md#folder-structure)).
+- The German translation of the texts of the [user interface](../user_interface.md#data-entry-tool), as first settled with the user:
+
+    | English | German |
+    | ---: | :--- |
+    | File | Datei |
+    | New | Neu |
+    | Open … | Öffnen … |
+    | Save | Speichern |
+    | Save As … | Speichern unter … |
+    | Person | Person |
+    | Person ID: | Personen-ID: |
+    | Name | Name |
+    | Title: | Titel: |
+    | First Names: | Vornamen: |
+    | Title of Nobility: | Adelstitel: |
+    | Last Names: | Nachnamen: |
+    | Birth and Death | Geburt und Tod |
+    | Gender: | Geschlecht: |
+    | Date of Birth: | Geburtsdatum: |
+    | Place of Birth: | Geburtsort: |
+    | Date of Death: | Sterbedatum: |
+    | Place of Death: | Sterbeort: |
+    | Life | Leben |
+    | Professions: | Berufe: |
+    | Places of Residence: | Wohnorte: |
+    | Place | Ort |
+    | From | von |
+    | To | bis |
+    | Remarks: | Bemerkungen: |
+    | Media | Medien |
+    | Recording: | Aufnahme: |
+    | Pictures: | Bilder: |
+    | unknown | unbekannt |
+    | does not exist | gibt es nicht |
+    | female | weiblich |
+    | male | männlich |
+    | diverse | divers |
+    | Discard | Verwerfen |
+    | Cancel | Abbrechen |
+    | Save Anyway | Trotzdem speichern |
+    | The changes to "FILE" have not been saved yet. | Die Änderungen an „FILE“ sind noch nicht gespeichert. |
+    | The new person has not been saved yet. | Die neue Person ist noch nicht gespeichert. |
+    | "FILE" was written by another version of the program and cannot be opened. | „FILE“ wurde mit einer anderen Version des Programms geschrieben und kann nicht geöffnet werden. |
+    | "FILE" is not a person file and cannot be opened. | „FILE“ ist keine Personendatei und kann nicht geöffnet werden. |
+    | Please enter a person ID. Without it, the person cannot be saved. | Bitte geben Sie eine Personen-ID ein. Ohne sie kann die Person nicht gespeichert werden. |
+    | The person ID ID is already used by "FILE". Every person needs a person ID of their own. | Die Personen-ID ID wird schon von „FILE“ verwendet. Jede Person braucht eine eigene Personen-ID. |
+    | "MEDIA" is not in the folder "FOLDER". Copy the file into this folder first, then choose it there. | „MEDIA“ liegt nicht im Ordner „FOLDER“. Kopieren Sie die Datei zuerst in diesen Ordner und wählen Sie sie dann dort aus. |
+    | "FILE" could not be saved. Check that the folder is writable and the disk is not full. Your entries are still in the form. | „FILE“ konnte nicht gespeichert werden. Prüfen Sie, ob der Ordner beschreibbar ist und der Datenträger nicht voll ist. Ihre Eingaben sind noch im Formular. |
+- The windows and messages were settled with the user on 2026-11-28 in the [user interface](../user_interface.md#data-entry-tool); the structure of the code and the tests of [REQ 0056](../requirements/req_0056.md) are still to be designed, after the package [Person File Document](#person-file-document), whose interface the form builds on.
 - Finish the Windows artifact of [Continuous Integration](#continuous-integration) here, and check it on a computer without Qt. The step `Bundle` of the Windows job runs `windeployqt` on every executable that `cmake --install` puts into the folder, so the Data Entry Tool needs an `install(TARGETS …)` rule, with its DLLs next to it. The artifact is only uploaded when all tests pass.
 - Warnings and errors name the file concerned, in words a data collector understands ([conventions](../conventions.md#error-handling)).
 
@@ -271,3 +319,7 @@ Since the package Media and Default Platform, all of `FamilyTreeTests` passes. `
 ### 2026-11-27 Media and Default Platform
 - **Implemented:** A review of `platform_linux.c` and `platform_windows.c`, and their simplification at the user's request: each Platform operation is one function, and listing the folders walks a folder once instead of twice, adding each name through `PrivAddName`, which doubles the array of names in the Arena when it is full. `platform_windows.c` keeps `PrivWidePath`, and got `PrivSubfolderName`, which decides whether an entry is a subfolder and converts its name into a buffer of `3 * MAX_PATH` bytes on the stack; the search pattern is the path joined with `*` by `JoinPath`. Reading a file has no helper any more, and closes the file once. `PrivSpawnArguments` and `PrivShellSucceeded` stay, as the conventions ask for a function of its own when removing `const` or turning a pointer into a number. Fixed: on Linux, a folder in place of a file to read, e.g. a folder named `relations.csv`, was opened by `fopen`, and its size read as the largest long on ext4, so the creation failed with `FT_ERROR_OUT_OF_MEMORY`, or with `FT_ERROR_PLATFORM` on tmpfs; `PlatformReadFile` now checks `PlatformFileExists` first, so it is "not found", as on Windows. Continuous integration: `queries.c` turns off `clang-analyzer-core.NullDereference` on the line of `PrivAppendFamily` that writes into the buffer, because without its `assert`, in the Release build of the Windows job, the analyzer cannot see that a buffer of capacity 0 means a Context without Persons; Doxygen is downloaded from its GitHub release with `curl --fail`, as doxygen.nl served the Linux runner something that was no archive; `DataEntryTests` is disabled in CTest until [Person File Document](#person-file-document). All 158 tests of `FamilyTreeTests` pass, the sanitizers report nothing, the Debug and the Release build with clang-tidy have no warnings, `Formatting` passes, and `DataEntryTests` is not run. A throwaway check with AddressSanitizer read a Data Folder of 40 Person Folders through `FT_Create`, so the array of names grew twice, skipped a file and found a hidden folder among the folders, and read a folder named `relations.csv` as a missing Relations File.
 - **Quirks:** `platform_windows.c` was compiled by a real Windows compiler for the first time in this session; its first run reported only that `PlatformListFolders` was longer than 60 lines, which `PrivSubfolderName` fixed. Both jobs of continuous integration are green since, with all tests passing on Windows too, so the Windows job uploads the folder for the data collector for the first time. The Arena keeps the smaller arrays of names that a larger one replaced, as it frees only back to a mark: at most as much again as the final array. The search pattern on Windows relies on Windows collapsing the `//` of a Data Folder that ends in `/`, which was not tried. Running clang-tidy in Release on Linux too would catch warnings that only appear without the asserts before the Windows job does; not done, see OQ 0025 in the [open questions](../open_questions.md). No tests are deferred.
+
+### 2026-11-28 Data Entry Form
+- **Implemented:** A design session for the windows only. The Data Entry Tool section of the [user interface](../user_interface.md#data-entry-tool) holds the main window, its Window Map and its Messages, with the English source texts; the German texts are in the notes of this package until the translation file exists. The source language of the texts is English ([conventions](../conventions.md#naming)). New: [REQ 0056](../requirements/req_0056.md) Keeping entered data, checked against the other requirements without findings; [TDR 0003](../issues/tdr_0003.md) Saving a Person Id that is already used, `Analyzed`; six scenarios, checked against the requirements: four in [FTR 0007](../features/ftr_0007.md) and two in [FTR 0008](../features/ftr_0008.md), whose Requirements tables got REQ 0002, REQ 0003, REQ 0010, REQ 0011, REQ 0053 and REQ 0056 where they were missing; [OQ 0028](../open_questions.md) about the parts of a Place of Residence, and [OQ 0029](../open_questions.md) about a log file of the Applications. The package [Person File Document](#person-file-document) got a note to make the parts of a Place of Residence optional. The scope of this package now names the Person Id check, the Media check and REQ 0056. No tests exist for this package yet, so none were run.
+- **Quirks:** Not designed yet: the structure of the code, and the tests of REQ 0056; both wait until the package Person File Document is done, as the form builds on its interface. Creating the Person Folder and copying Media stay a stretch goal of the vision, so Media from outside the Person Folder are refused, and the Media buttons are disabled until the first save. Saving a Person Id that is already used is allowed after a warning on purpose, and violates REQ 0002 (TDR 0003). The data collector uses own ranges of Person Ids per branch of the family, so the tool suggests no Person Id. Salt reads a line that starts with "Title" as the title of the diagram; such labels are wrapped in `<color:black>`. Mermaid could not be rendered locally, so the Window Map was only checked in the user's preview.

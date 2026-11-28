@@ -56,6 +56,7 @@
 - [REQ 0033](req_0033.md) Reopening a Person File
 - [REQ 0034](req_0034.md) Choosing where to save
 - [REQ 0052](req_0052.md) Entering that a Detail does not exist
+- [REQ 0056](req_0056.md) Keeping entered data
 
 ## Applications
 - [REQ 0004](req_0004.md) Translatable user interface

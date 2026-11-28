@@ -62,6 +62,8 @@ spikes/
 | C++ member variable | `my` and CamelCase | `myPlayer` |
 | words of the domain | the terms of the [glossary](glossary.md) | `Partner`, not `Spouse` |
 
+Texts of the user interface are written in English in the code, as the source texts of the Qt Linguist files; German is their first translation ([REQ 0004](requirements/req_0004.md), [REQ 0046](requirements/req_0046.md)).
+
 ## Control Flow
 <!-- Rules for loops and branches beyond what the formatter and the linters enforce. -->
 - A loop whose step is a single statement that ends every pass, e.g. `++i` or `start = end`, is a `for` loop with that step in its head, so that the step cannot be lost or skipped when the body changes; the variables the step needs are declared in the head, e.g. `for (size_t start = 0, end = 0; start < count; start = end)`, or before the loop if the code after it needs them. A loop whose step differs between branches, or is followed by other statements, stays a `while` loop.

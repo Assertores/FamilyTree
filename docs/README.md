@@ -1,6 +1,7 @@
 # Documentation
 - [Vision](vision.md) why the project exists and what it aims to achieve
 - [Architecture](architecture.md) how the system is structured
+- [User Interface](user_interface.md) what the windows of the Applications look like, and how they behave
 - [Coding Conventions](conventions.md) how the code is written
 - [Glossary](glossary.md) terms with a specific meaning in this project
 - [Open Questions](open_questions.md) questions that are not answered yet
