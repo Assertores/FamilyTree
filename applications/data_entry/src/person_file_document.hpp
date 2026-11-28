@@ -1,9 +1,12 @@
 #pragma once
 
-// The Person File reader and writer of the Data Entry Tool (docs/architecture.md). The
-// implementation uses QJsonDocument, but the interface uses standard types only, so that it can
-// be tested without the form.
+// The Person File reader and writer of the Data Entry Tool (docs/architecture.md). It holds the
+// JSON object of the Person File and changes it entry by entry, as the form asks for it
+// (docs/decisions/adr_0037.md). The implementation uses QJsonDocument, but the interface uses
+// standard types only, so that it can be tested without the form.
 
+#include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -35,7 +38,8 @@ struct PersonFileDetails {
 	Text placeOfDeath;
 	TextList professions;
 	std::optional<std::vector<ResidenceEntry>> placesOfResidence;
-	TextList remarkLines;
+	// The lines joined with line breaks.
+	Text remarks;
 	// References to the Media; empty means none.
 	std::string recording;
 	std::vector<std::string> pictures;
@@ -44,29 +48,81 @@ struct PersonFileDetails {
 bool operator==(const ResidenceEntry& aLeft, const ResidenceEntry& aRight);
 bool operator==(const PersonFileDetails& aLeft, const PersonFileDetails& aRight);
 
+// The fields a method of PersonFileDocument names. The Remarks are a text that may hold line
+// breaks; the Places of Residence are a list of objects, the other lists hold texts.
+enum class TextField : std::uint8_t {
+	Title,
+	TitleOfNobility,
+	Gender,
+	DateOfBirth,
+	PlaceOfBirth,
+	DateOfDeath,
+	PlaceOfDeath,
+	Remarks,
+	Recording,
+};
+enum class ListField : std::uint8_t {
+	FirstNames,
+	LastNames,
+	Professions,
+	PlacesOfResidence,
+	Pictures,
+};
+enum class ResidencePart : std::uint8_t { Name, StartDate, EndDate };
+
+// The state of a whole Detail that holds no value: not entered removes its key, known not to
+// exist writes it as an empty text or list.
+enum class DetailState : std::uint8_t { NotEntered, KnownNotToExist };
+
 class PersonFileDocument {
 public:
 	// The Format Version the Data Entry Tool writes, and the only one it opens.
 	static const char* CurrentFormatVersion();
 
-	// Splits the text of a multi line field into lines, and joins them again.
-	static std::vector<std::string> SplitIntoLines(const std::string& aText);
-	static std::string JoinLines(const std::vector<std::string>& aLines);
-
-	// An empty document, for a new Person.
+	// An empty document, for a new Person: only the current Format Version.
 	PersonFileDocument();
+	PersonFileDocument(const PersonFileDocument&) = delete;
+	PersonFileDocument& operator=(const PersonFileDocument&) = delete;
+	PersonFileDocument(PersonFileDocument&& aOther) noexcept;
+	PersonFileDocument& operator=(PersonFileDocument&& aOther) noexcept;
+	~PersonFileDocument();
 
-	// Opens a Person File. Fails if it is malformed, or has another Format Version.
+	// Opens a Person File, and keeps it as it is. Fails if it holds no JSON object, no integer
+	// "Id", or another Format Version, compared ignoring case.
 	static std::optional<PersonFileDocument> Open(const std::filesystem::path& aPath);
 
-	[[nodiscard]] const PersonFileDetails& Details() const;
-	void SetDetails(const PersonFileDetails& aDetails);
+	// Writes the Person File, creating missing folders, so that a failed save leaves the old file
+	// as it was. Clears the dirty flag on success. Returns false if writing failed.
+	[[nodiscard]] bool Save(const std::filesystem::path& aPath);
 
-	// Writes the Person File in the current Format Version, with every key of the opened file
-	// the Data Entry Tool does not know. Creates missing folders. Returns false if writing failed.
-	[[nodiscard]] bool Save(const std::filesystem::path& aPath) const;
+	// What the form shows. A value it cannot show, e.g. of the wrong type, reads as not entered,
+	// and stays in the Person File until a method replaces it.
+	[[nodiscard]] PersonFileDetails Details() const;
+
+	// Whether a method changed the Person File since it was opened or last saved.
+	[[nodiscard]] bool IsDirty() const;
+
+	// Each method changes only what it names. A method that writes the value a key already has
+	// changes nothing.
+	void SetId(std::optional<long long> aId);
+	// An empty text removes the key.
+	void SetText(TextField aField, const std::string& aText);
+	void SetState(TextField aField, DetailState aState);
+	void SetState(ListField aField, DetailState aState);
+
+	// Appends an empty entry, a text or a Place of Residence, and creates a missing list.
+	void AppendEntry(ListField aField);
+	// Only for a list of texts.
+	void SetEntry(ListField aField, std::size_t aIndex, const std::string& aText);
+	// Removing the last entry removes the key.
+	void RemoveEntry(ListField aField, std::size_t aIndex);
+	// Moves an entry with its whole value.
+	void MoveEntry(ListField aField, std::size_t aFrom, std::size_t aTo);
+
+	// An empty text removes the part.
+	void SetResidencePart(std::size_t aIndex, ResidencePart aPart, const std::string& aText);
 
 private:
 	struct Content;
-	std::shared_ptr<Content> myContent;
+	std::unique_ptr<Content> myContent;
 };

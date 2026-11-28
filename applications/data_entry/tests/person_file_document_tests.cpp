@@ -8,9 +8,12 @@
 #include <person_file_document.hpp>
 #include <support/test_support.hpp>
 
+#include <cctype>
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <ios>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <system_error>
@@ -75,8 +78,81 @@ Anna() {
 	details.placeOfBirth = "Würzburg";
 	details.professions = Strings{};
 	details.placesOfResidence = std::vector<ResidenceEntry>{{"Würzburg", "1850", "1870"}};
-	details.remarkLines = Strings{"Er wurde nur „der Bäcker“ genannt.", "", "Danach zog sie fort."};
+	details.remarks = "Er wurde nur „der Bäcker“ genannt.\n\nDanach zog sie fort.";
 	return details;
+}
+
+// Fills a text the way the form does: an empty text by marking it known not to exist.
+void
+FillText(PersonFileDocument& aDocument, TextField aField, const Text& aText) {
+	if (!aText.has_value()) {
+		return;
+	}
+	if (aText->empty()) {
+		aDocument.SetState(aField, DetailState::KnownNotToExist);
+		return;
+	}
+	aDocument.SetText(aField, *aText);
+}
+
+// Fills a list of texts the way the form does: one entry after the other.
+void
+FillList(PersonFileDocument& aDocument, ListField aField, const TextList& aList) {
+	if (!aList.has_value()) {
+		return;
+	}
+	if (aList->empty()) {
+		aDocument.SetState(aField, DetailState::KnownNotToExist);
+		return;
+	}
+	for (std::size_t index = 0; index < aList->size(); ++index) {
+		aDocument.AppendEntry(aField);
+		aDocument.SetEntry(aField, index, (*aList)[index]);
+	}
+}
+
+void
+FillResidences(
+	PersonFileDocument& aDocument,
+	const std::optional<std::vector<ResidenceEntry>>& aResidences) {
+	if (!aResidences.has_value()) {
+		return;
+	}
+	if (aResidences->empty()) {
+		aDocument.SetState(ListField::PlacesOfResidence, DetailState::KnownNotToExist);
+		return;
+	}
+	for (std::size_t index = 0; index < aResidences->size(); ++index) {
+		const auto& residence = (*aResidences)[index];
+		aDocument.AppendEntry(ListField::PlacesOfResidence);
+		aDocument.SetResidencePart(index, ResidencePart::Name, residence.name);
+		aDocument.SetResidencePart(index, ResidencePart::StartDate, residence.startDate);
+		aDocument.SetResidencePart(index, ResidencePart::EndDate, residence.endDate);
+	}
+}
+
+// Enters every Detail into the document through its methods, as the form would.
+void
+Fill(PersonFileDocument& aDocument, const PersonFileDetails& aDetails) {
+	aDocument.SetId(aDetails.id);
+	FillText(aDocument, TextField::Title, aDetails.title);
+	FillList(aDocument, ListField::FirstNames, aDetails.firstNames);
+	FillText(aDocument, TextField::TitleOfNobility, aDetails.titleOfNobility);
+	FillList(aDocument, ListField::LastNames, aDetails.lastNames);
+	FillText(aDocument, TextField::Gender, aDetails.gender);
+	FillText(aDocument, TextField::DateOfBirth, aDetails.dateOfBirth);
+	FillText(aDocument, TextField::PlaceOfBirth, aDetails.placeOfBirth);
+	FillText(aDocument, TextField::DateOfDeath, aDetails.dateOfDeath);
+	FillText(aDocument, TextField::PlaceOfDeath, aDetails.placeOfDeath);
+	FillList(aDocument, ListField::Professions, aDetails.professions);
+	FillResidences(aDocument, aDetails.placesOfResidence);
+	FillText(aDocument, TextField::Remarks, aDetails.remarks);
+	if (!aDetails.recording.empty()) {
+		aDocument.SetText(TextField::Recording, aDetails.recording);
+	}
+	if (!aDetails.pictures.empty()) {
+		FillList(aDocument, ListField::Pictures, aDetails.pictures);
+	}
 }
 
 // docs/requirements/req_0032.md
@@ -84,7 +160,7 @@ bool
 SavesTheCurrentFormatVersion() {
 	const DiskFolder disk;
 	PersonFileDocument document;
-	document.SetDetails(Anna());
+	Fill(document, Anna());
 	CHECK(document.Save(disk / "19_Anna/data.json"), true);
 	const auto text = disk.Read("19_Anna/data.json");
 	CHECK(text.find("\"Version\"") != std::string::npos, true);
@@ -100,7 +176,7 @@ bool
 TheLibraryReadsEverythingThatWasEntered() {
 	const DiskFolder disk;
 	PersonFileDocument document;
-	document.SetDetails(Anna());
+	Fill(document, Anna());
 	CHECK(document.Save(disk / "19_Anna/data.json"), true);
 	test::ContextGuard context;
 	test::TraceBuffer trace;
@@ -119,17 +195,20 @@ TheLibraryReadsEverythingThatWasEntered() {
 // docs/requirements/req_0003.md, docs/features/ftr_0007.md#remarks-with-several-lines
 bool
 WritesRemarksAsOneStringPerLine() {
-	CHECK(PersonFileDocument::SplitIntoLines("erste\n\ndritte"), Strings({"erste", "", "dritte"}));
-	CHECK(PersonFileDocument::JoinLines({"erste", "", "dritte"}), std::string("erste\n\ndritte"));
 	const DiskFolder disk;
 	PersonFileDocument document;
-	document.SetDetails(Anna());
+	Fill(document, Anna());
 	CHECK(document.Save(disk / "19_Anna/data.json"), true);
 	test::ContextGuard context;
 	CHECK(FT_Create(disk.Path().c_str(), &context, nullptr), FT_OK);
 	const FT_Person* person = nullptr;
 	CHECK(FT_GetPerson(context.Get(), 19, &person, nullptr), FT_OK);
-	CHECK(test::Texts(person->remarks), *Anna().remarkLines);
+	CHECK(
+		test::Texts(person->remarks),
+		Strings({"Er wurde nur „der Bäcker“ genannt.", "", "Danach zog sie fort."}));
+	auto reopened = PersonFileDocument::Open(disk / "19_Anna/data.json");
+	CHECK(reopened.has_value(), true);
+	CHECK(reopened->Details().remarks, Anna().remarks);
 	return true;
 }
 
@@ -138,7 +217,7 @@ bool
 LeavesOutWhatWasNotEntered() {
 	const DiskFolder disk;
 	PersonFileDocument document;
-	document.SetDetails(Anna());
+	Fill(document, Anna());
 	CHECK(document.Save(disk / "19_Anna/data.json"), true);
 	const auto text = disk.Read("19_Anna/data.json");
 	CHECK(text.find("\"Title\""), std::string::npos);
@@ -151,7 +230,7 @@ bool
 WritesADetailKnownNotToExist() {
 	const DiskFolder disk;
 	PersonFileDocument document;
-	document.SetDetails(Anna());
+	Fill(document, Anna());
 	CHECK(document.Save(disk / "19_Anna/data.json"), true);
 	const auto text = disk.Read("19_Anna/data.json");
 	CHECK(text.find("\"TitleOfNobility\"") != std::string::npos, true);
@@ -195,7 +274,7 @@ bool
 ReopeningAndSavingKeepsEveryDetail() {
 	const DiskFolder disk;
 	PersonFileDocument document;
-	document.SetDetails(Anna());
+	Fill(document, Anna());
 	CHECK(document.Save(disk / "19_Anna/data.json"), true);
 	auto reopened = PersonFileDocument::Open(disk / "19_Anna/data.json");
 	CHECK(reopened.has_value(), true);
@@ -228,13 +307,11 @@ bool
 AddingADetailKeepsTheOthers() {
 	const DiskFolder disk;
 	PersonFileDocument document;
-	document.SetDetails(Anna());
+	Fill(document, Anna());
 	CHECK(document.Save(disk / "19_Anna/data.json"), true);
 	auto reopened = PersonFileDocument::Open(disk / "19_Anna/data.json");
 	CHECK(reopened.has_value(), true);
-	auto details = reopened->Details();
-	details.dateOfDeath = "1921";
-	reopened->SetDetails(details);
+	reopened->SetText(TextField::DateOfDeath, "1921");
 	CHECK(reopened->Save(disk / "19_Anna/data.json"), true);
 	auto changed = PersonFileDocument::Open(disk / "19_Anna/data.json");
 	CHECK(changed.has_value(), true);
@@ -271,9 +348,179 @@ bool
 SavesWhereTheUserChose() {
 	const DiskFolder disk;
 	PersonFileDocument document;
-	document.SetDetails(Anna());
+	Fill(document, Anna());
 	CHECK(document.Save(disk / "anywhere/deeper/data.json"), true);
 	CHECK(std::filesystem::exists(disk / "anywhere/deeper/data.json"), true);
+	return true;
+}
+
+// docs/decisions/adr_0037.md, docs/requirements/req_0033.md
+bool
+KeepsAValueOfTheWrongTypeUntilItIsEntered() {
+	const DiskFolder disk;
+	disk.Write(
+		"1_Anna/data.json",
+		test::PersonFile(1, R"("Title": 5, "FirstNames": ["Anna", 3], "LastNames": ["Huber"])"));
+	auto document = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	CHECK(document.has_value(), true);
+	CHECK(document->Details().title.has_value(), false);
+	CHECK(document->Details().firstNames.has_value(), false);
+	document->SetText(TextField::Gender, "female");
+	CHECK(document->Save(disk / "1_Anna/data.json"), true);
+	const auto text = disk.Read("1_Anna/data.json");
+	CHECK(text.find("\"Title\": 5") != std::string::npos, true);
+	auto reopened = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	CHECK(reopened.has_value(), true);
+	CHECK(reopened->Details().firstNames.has_value(), false);
+	CHECK(reopened->Details().gender, Text("female"));
+	document->SetText(TextField::Title, "Dr.");
+	document->AppendEntry(ListField::FirstNames);
+	document->SetEntry(ListField::FirstNames, 0, "Maria");
+	CHECK(document->Details().title, Text("Dr."));
+	CHECK(document->Details().firstNames, TextList(Strings{"Maria"}));
+	CHECK(document->Details().lastNames, TextList(Strings{"Huber"}));
+	return true;
+}
+
+// docs/decisions/adr_0037.md, docs/requirements/req_0033.md
+bool
+KeepsUnknownKeysOfAPlaceOfResidence() {
+	const DiskFolder disk;
+	disk.Write(
+		"1_Anna/data.json",
+		test::PersonFile(
+			1,
+			R"("PlaceOfResidence": [{"Name": "Ulm", "unknownResidenceKey": "x"}, {"Name": "Bonn"}])"));
+	auto document = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	CHECK(document.has_value(), true);
+	document->SetResidencePart(0, ResidencePart::EndDate, "1900");
+	document->MoveEntry(ListField::PlacesOfResidence, 0, 1);
+	CHECK(document->Save(disk / "1_Anna/data.json"), true);
+	CHECK(disk.Read("1_Anna/data.json").find("\"unknownResidenceKey\"") != std::string::npos, true);
+	auto reopened = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	CHECK(reopened.has_value(), true);
+	CHECK(
+		reopened->Details().placesOfResidence
+			== std::vector<ResidenceEntry>{{"Bonn", "", ""}, {"Ulm", "", "1900"}},
+		true);
+	reopened->SetResidencePart(1, ResidencePart::EndDate, "");
+	CHECK(reopened->Save(disk / "1_Anna/data.json"), true);
+	CHECK(disk.Read("1_Anna/data.json").find("\"EndDate\""), std::string::npos);
+	return true;
+}
+
+// docs/decisions/adr_0037.md, docs/requirements/req_0052.md
+bool
+RemovingTheLastEntryLeavesTheDetailNotEntered() {
+	const DiskFolder disk;
+	PersonFileDocument document;
+	document.SetId(19);
+	document.AppendEntry(ListField::Professions);
+	document.SetEntry(ListField::Professions, 0, "Bäcker");
+	document.AppendEntry(ListField::Professions);
+	document.SetEntry(ListField::Professions, 1, "Müller");
+	document.RemoveEntry(ListField::Professions, 0);
+	CHECK(document.Details().professions, TextList(Strings{"Müller"}));
+	document.RemoveEntry(ListField::Professions, 0);
+	CHECK(document.Details().professions.has_value(), false);
+	CHECK(document.Save(disk / "19_Anna/data.json"), true);
+	CHECK(disk.Read("19_Anna/data.json").find("\"Profession\""), std::string::npos);
+	return true;
+}
+
+// docs/decisions/adr_0037.md, docs/requirements/req_0052.md
+bool
+AnEmptyTextIsNotEntered() {
+	PersonFileDocument document;
+	document.SetText(TextField::Title, "Dr.");
+	document.SetText(TextField::Title, "");
+	CHECK(document.Details().title.has_value(), false);
+	document.SetState(TextField::Title, DetailState::KnownNotToExist);
+	CHECK(document.Details().title, Text(""));
+	document.SetState(TextField::Title, DetailState::NotEntered);
+	CHECK(document.Details().title.has_value(), false);
+	return true;
+}
+
+// docs/decisions/adr_0037.md, docs/requirements/req_0052.md, docs/requirements/req_0050.md
+bool
+WritesTheRemarksAndPlacesOfResidenceKnownNotToExistAsEmptyLists() {
+	const DiskFolder disk;
+	PersonFileDocument document;
+	document.SetId(19);
+	document.SetState(TextField::Remarks, DetailState::KnownNotToExist);
+	document.SetState(ListField::PlacesOfResidence, DetailState::KnownNotToExist);
+	CHECK(document.Details().remarks, Text(""));
+	CHECK(document.Details().placesOfResidence == std::vector<ResidenceEntry>{}, true);
+	CHECK(document.Save(disk / "19_Anna/data.json"), true);
+	test::ContextGuard context;
+	CHECK(FT_Create(disk.Path().c_str(), &context, nullptr), FT_OK);
+	const FT_Person* person = nullptr;
+	CHECK(FT_GetPerson(context.Get(), 19, &person, nullptr), FT_OK);
+	CHECK(person->remarks.count, 0U);
+	bool missing = true;
+	CHECK(FT_IsDefaultString(context.Get(), person->remarks.items[0], &missing, nullptr), FT_OK);
+	CHECK(missing, false);
+	CHECK(person->placesOfResidence.count, 0U);
+	return true;
+}
+
+// docs/decisions/adr_0037.md, docs/requirements/req_0056.md
+bool
+TheDirtyFlagTellsWhetherSomethingChanged() {
+	const DiskFolder disk;
+	PersonFileDocument document;
+	CHECK(document.IsDirty(), false);
+	document.SetId(19);
+	document.SetText(TextField::Title, "Dr.");
+	CHECK(document.IsDirty(), true);
+	CHECK(document.Save(disk / "19_Anna/data.json"), true);
+	CHECK(document.IsDirty(), false);
+	document.SetText(TextField::Title, "Dr.");
+	CHECK(document.IsDirty(), false);
+	document.SetText(TextField::Gender, "female");
+	CHECK(document.IsDirty(), true);
+	disk.Write("blocker", "a file where a folder would have to be");
+	CHECK(document.Save(disk / "blocker/data.json"), false);
+	CHECK(document.IsDirty(), true);
+	auto reopened = PersonFileDocument::Open(disk / "19_Anna/data.json");
+	CHECK(reopened.has_value(), true);
+	CHECK(reopened->IsDirty(), false);
+	return true;
+}
+
+// docs/decisions/adr_0037.md, docs/requirements/req_0033.md
+bool
+OpensAFormatVersionInLowerCase() {
+	std::string version = test::thePersonFileVersion;
+	for (char& character : version) {
+		character = static_cast<char>(std::tolower(static_cast<unsigned char>(character)));
+	}
+	const DiskFolder disk;
+	disk.Write(
+		"1_Anna/data.json",
+		std::string(R"({"Version": ")") + version + R"(", "Id": 1, "Title": "Dr."})");
+	auto document = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	CHECK(document.has_value(), true);
+	CHECK(document->Details().title, Text("Dr."));
+	document->SetText(TextField::Gender, "female");
+	CHECK(document->Save(disk / "1_Anna/data.json"), true);
+	CHECK(disk.Read("1_Anna/data.json").find(version) != std::string::npos, true);
+	return true;
+}
+
+// docs/decisions/adr_0037.md, docs/requirements/req_0002.md,
+// docs/features/ftr_0008.md#opening-a-file-that-is-no-person-file
+bool
+RefusesAFileWithoutAnIntegerPersonId() {
+	const DiskFolder disk;
+	const std::string version = test::thePersonFileVersion;
+	disk.Write("a/data.json", R"({"Version": ")" + version + R"("})");
+	disk.Write("b/data.json", R"({"Version": ")" + version + R"(", "Id": "1"})");
+	disk.Write("c/data.json", "[1, 2]");
+	CHECK(PersonFileDocument::Open(disk / "a/data.json").has_value(), false);
+	CHECK(PersonFileDocument::Open(disk / "b/data.json").has_value(), false);
+	CHECK(PersonFileDocument::Open(disk / "c/data.json").has_value(), false);
 	return true;
 }
 
@@ -294,5 +541,13 @@ PersonFileDocumentSuite() {
 	result &= RUN(RefusesAPersonFileOfAnotherFormatVersion);
 	result &= RUN(RefusesAMalformedPersonFile);
 	result &= RUN(SavesWhereTheUserChose);
+	result &= RUN(KeepsAValueOfTheWrongTypeUntilItIsEntered);
+	result &= RUN(KeepsUnknownKeysOfAPlaceOfResidence);
+	result &= RUN(RemovingTheLastEntryLeavesTheDetailNotEntered);
+	result &= RUN(AnEmptyTextIsNotEntered);
+	result &= RUN(WritesTheRemarksAndPlacesOfResidenceKnownNotToExistAsEmptyLists);
+	result &= RUN(TheDirtyFlagTellsWhetherSomethingChanged);
+	result &= RUN(OpensAFormatVersionInLowerCase);
+	result &= RUN(RefusesAFileWithoutAnIntegerPersonId);
 	return result;
 }
