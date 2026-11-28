@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-What this project is and why it exists is described in [docs/vision.md](docs/vision.md); its structure in [docs/architecture.md](docs/architecture.md); how the code is written in [docs/conventions.md](docs/conventions.md). The index of all documentation is [docs/README.md](docs/README.md). If [docs/workspace/status.md](docs/workspace/status.md) is filled, read it first: it says where the project stands and where to continue.
+What this project is and why it exists is described in [docs/vision.md](docs/vision.md); its structure in [docs/architecture.md](docs/architecture.md); how the code is written in [docs/conventions.md](docs/conventions.md); how its graphical user interface looks and is operated in [docs/user_interface.md](docs/user_interface.md). The index of all documentation is [docs/README.md](docs/README.md). If [docs/workspace/status.md](docs/workspace/status.md) is filled, read it first: it says where the project stands and where to continue.
 
 ## Workflow
 Each step builds on the documents of the previous ones. Dependencies (DEP) are recorded whenever they become clear, open questions are collected throughout: every question that comes up and is not answered right away goes under Open in [docs/open_questions.md](docs/open_questions.md), and a spike (SPK) is run whenever an open question, a TDR or an FTR needs an answer that only an experiment can give, most often before step 2 and during step 3.
@@ -12,7 +12,7 @@ Steps 2 to 6 infer as many requirements as possible from the vision, and write a
 | ---: | :--- | :--- |
 | 1 | Vision | |
 | 2 | Glossary, as many requirements as can be inferred from the vision, including one for each measurable success criterion, open questions, and a feature for each goal of the vision. Only the features of the tier to be implemented first get their Scenarios; the others stay `Proposed` with their User Story | `/new-record`, `/check-requirements`, `/check-scenarios` |
-| 3 | Architecture and ADRs | `/new-record` |
+| 3 | Architecture, ADRs, and the Principles of the user interface | `/new-record` |
 | 4 | Handover: review and complete [docs/workspace/handover.md](docs/workspace/handover.md) | |
 | 5 | Unit tests from the requirements. The interfaces invented for them are collected in `docs/workspace/interface_draft.md` | `/requirements-to-tests` |
 | 6 | Consolidation: the interface draft becomes new ADRs and stubs, then the draft is deleted. Open questions are addressed | `/new-record` |
@@ -35,6 +35,10 @@ Spike code lives in `spikes/spk_<number>/`. It is never part of the product, and
 The tests are derived from the documentation. If a test looks wrong, do not change it to make the code pass: point it out, and fix the documentation first if that is where the error is.
 
 When a document turns out to be out of date, point it out and suggest the update; do not quietly work around it.
+
+## User Interface
+- [docs/user_interface.md](docs/user_interface.md) is edited directly. Its Principles are written with the architecture; a window is designed with the user in the design of the first work package that builds it.
+- It holds how the windows look and how they are operated. A rule for one window that the user can observe is a scenario of its feature, a rule for every window is a Principle that follows a REQ, and a rule about the data is a REQ.
 
 ## Records
 | Prefix | Folder | Content |

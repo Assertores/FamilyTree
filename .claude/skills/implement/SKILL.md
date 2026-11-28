@@ -18,7 +18,7 @@ The design of the package is assumed to be done: the ADRs, the requirements, the
 
 - The package's row in the Work Packages table, its notes, and the General Notes.
 - The Work Log entries of the packages it depends on, and earlier entries of this package.
-- Every document in the package's scope, and the records under their `Extended by` and `Investigated in`; the architecture, the glossary and the conventions.
+- Every document in the package's scope, and the records under their `Extended by` and `Investigated in`; the architecture, the glossary, the conventions and the user interface.
 - The package's tests, and the source code it builds on.
 - Whether the package's tests already pass. If they all do, say so before anything else and ask whether the work was done by another package, then run `/log-session` for this package, naming that package in the entry, or whether tests or scope are missing, then suggest `/design-package`.
 - Skipped tests, in this package and in packages that are `Done`, whose open question is listed under Answered in `docs/open_questions.md`: their question was answered, so they are part of this session's work. Ask the user whether to bring them back.
@@ -31,7 +31,7 @@ Summarize in a few lines how the package will be implemented: the ADRs it follow
 
 ## 4. Implement
 
-- Follow `docs/conventions.md` and the ADRs.
+- Follow `docs/conventions.md` and the ADRs, and build windows as `docs/user_interface.md` describes them.
 - Work in small steps and run the package's tests after each one.
 - Before finishing, run the whole test suite. If tests of other packages fail, point them out: either this package broke them, or a new requirement changed behavior they rely on. Either way, decide with the user how to resolve it.
 - If a test turns out to be wrong, stop and point it out. Change it only once the user agrees, and fix the documentation first if that is where the error is.

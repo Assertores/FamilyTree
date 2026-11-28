@@ -9,7 +9,7 @@ Prepare the implementation: everyone who later implements a part of the source c
 
 ## 1. Read everything
 
-- All of `docs/`: vision, architecture, conventions, glossary, open questions, and all records. Skip the templates and the `0000` examples.
+- All of `docs/`: vision, architecture, conventions, user interface, glossary, open questions, and all records. Skip the templates and the `0000` examples.
 - `docs/workspace/handover.md`: implementation order, pitfalls and testing notes from the documentation phase.
 - All tests, and the source code if any exists.
 - `docs/workspace/interface_draft.md`, if it still exists. If it does, tell the user that the interfaces were not consolidated yet and ask whether to continue.

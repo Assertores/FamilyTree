@@ -28,4 +28,4 @@ In the Work Packages table, set the package's state:
 
 If the session found something that belongs in the documentation (a wrong requirement, a missing scenario, a design change, new technical debt), list it for the user and suggest the matching record, e.g. a new TDR with `/new-record`. Do not create it without asking. Questions that came up and stayed unanswered go under Open in `docs/open_questions.md`; list them too.
 
-Also check whether the session changed something that `docs/architecture.md`, `docs/conventions.md` or `docs/glossary.md` describes, e.g. a new component, a new naming rule, or a new term. If so, suggest the edit, and make it only once the user agrees.
+Also check whether the session changed something that `docs/architecture.md`, `docs/conventions.md`, `docs/user_interface.md` or `docs/glossary.md` describes, e.g. a new component, a new naming rule, a window built differently from its wireframe, or a new term. If so, suggest the edit, and make it only once the user agrees.

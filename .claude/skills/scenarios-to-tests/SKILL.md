@@ -10,8 +10,9 @@ argument-hint: "[FTR IDs or a README topic, and 'coverage' for the report only]"
 
 1. Read `docs/conventions.md`, especially the Tooling and Tests sections: test framework, file naming, folder, test data. If the test framework or folder is not defined there, ask the user and suggest adding it to the conventions.
 2. Read `docs/architecture.md`, especially the Interfaces section: end-to-end tests only use the system from the outside, through these interfaces (CLI, API, UI, files, ...).
-3. Read `docs/workspace/handover.md` for testing notes.
-4. Read the existing tests, to follow their structure and reuse their helpers.
+3. Read `docs/user_interface.md`, if it exists: the labels, menu entries and message texts through which the tests drive the windows and observe their results.
+4. Read `docs/workspace/handover.md` for testing notes.
+5. Read the existing tests, to follow their structure and reuse their helpers.
 
 ## 2. Find the scenarios
 
