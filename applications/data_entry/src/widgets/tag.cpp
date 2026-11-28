@@ -4,6 +4,7 @@
 
 #include <QApplication>
 #include <QByteArray>
+#include <QColor>
 #include <QDrag>
 #include <QEvent>
 #include <QFrame>
@@ -14,10 +15,16 @@
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QObject>
+#include <QPaintEvent>
+#include <QPainter>
+#include <QPalette>
+#include <QRectF>
+#include <QSizePolicy>
 #include <QString>
 #include <QToolButton>
 #include <QWidget>
 #include <Qt>
+#include <QtTypes>
 #include <functional>
 #include <utility>
 
@@ -29,9 +36,7 @@ Tag::Tag(
 	, myLabel(new QLabel(aText))
 	, myEditor(new QLineEdit)
 	, myRemoveButton(NewRemoveButton(this)) {
-	setFrameShape(QFrame::StyledPanel);
-	setFrameShadow(QFrame::Raised);
-	setAutoFillBackground(true);
+	setForegroundRole(QPalette::ButtonText);
 	// Entered texts are never formatted, e.g. one that looks like HTML.
 	myLabel->setTextFormat(Qt::PlainText);
 	// The whole tag is dragged and double clicked.
@@ -39,14 +44,21 @@ Tag::Tag(
 	// A text longer than the field is cut off.
 	myLabel->setMinimumWidth(1);
 	myEditor->hide();
+	myEditor->setFrame(false);
 	myEditor->installEventFilter(this);
 	auto* layout = new QHBoxLayout(this);
 	constexpr int margin = 2;
-	layout->setContentsMargins(margin * 2, 0, 0, 0);
+	// Leaves the outline visible.
+	layout->setContentsMargins(margin * 2, 1, 1, 1);
 	layout->setSpacing(margin);
 	layout->addWidget(myLabel);
 	layout->addWidget(myEditor);
 	layout->addWidget(myRemoveButton);
+	// Fills the tag, so that the height of the tag alone decides.
+	for (QWidget* part : {static_cast<QWidget*>(myEditor), static_cast<QWidget*>(myRemoveButton)}) {
+		part->setMinimumHeight(0);
+		part->setSizePolicy(part->sizePolicy().horizontalPolicy(), QSizePolicy::Ignored);
+	}
 	connect(myEditor, &QLineEdit::editingFinished, this, [this] { CommitPendingInput(); });
 	connect(myRemoveButton, &QToolButton::clicked, this, [this, onRemove = std::move(aOnRemove)] {
 		onRemove(this);
@@ -81,6 +93,25 @@ Tag::RemoveButton() {
 QString
 Tag::MimeType() {
 	return QStringLiteral("application/x-family-tree-tag");
+}
+
+// Draws the outline itself, as some styles draw none around a frame, and the tags then look like
+// one text.
+void
+Tag::paintEvent(QPaintEvent* /*aEvent*/) {
+	constexpr float outlineOpacity = 0.4F;
+	constexpr qreal radius = 4;
+	constexpr qreal halfALine = 0.5;
+	QColor outline = palette().color(QPalette::ButtonText);
+	outline.setAlphaF(outlineOpacity);
+	QPainter painter(this);
+	painter.setRenderHint(QPainter::Antialiasing);
+	painter.setPen(outline);
+	painter.setBrush(palette().color(QPalette::Button));
+	painter.drawRoundedRect(
+		QRectF(rect()).adjusted(halfALine, halfALine, -halfALine, -halfALine),
+		radius,
+		radius);
 }
 
 void

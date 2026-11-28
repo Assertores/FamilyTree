@@ -13,6 +13,7 @@
 class QEvent;
 class QMouseEvent;
 class QObject;
+class QPaintEvent;
 class QToolButton;
 class QWidget;
 
@@ -34,6 +35,7 @@ public:
 	bool eventFilter(QObject* aObject, QEvent* aEvent) override;
 
 protected:
+	void paintEvent(QPaintEvent* aEvent) override;
 	void mousePressEvent(QMouseEvent* aEvent) override;
 	void mouseMoveEvent(QMouseEvent* aEvent) override;
 	void mouseDoubleClickEvent(QMouseEvent* aEvent) override;

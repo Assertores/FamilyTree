@@ -16,10 +16,12 @@
 #include <vector>
 
 class FlowLayout;
+class LinePanel;
 class Mediator;
 class QDragEnterEvent;
+class QDragLeaveEvent;
+class QDragMoveEvent;
 class QDropEvent;
-class QFrame;
 class QWidget;
 class Tag;
 
@@ -37,14 +39,18 @@ protected:
 	void ShowWhenEmpty(const QString& aText) override;
 
 	void dragEnterEvent(QDragEnterEvent* aEvent) override;
+	void dragMoveEvent(QDragMoveEvent* aEvent) override;
+	void dragLeaveEvent(QDragLeaveEvent* aEvent) override;
 	void dropEvent(QDropEvent* aEvent) override;
 
 private:
 	void PrivAddTag(const std::string& aText);
 	void PrivRemoveTag(Tag* aTag);
 	[[nodiscard]] std::size_t PrivIndex(const Tag* aTag) const;
-	// The index in front of which an entry dropped at aPosition goes.
+	// The index of the tag under aPosition, or the nearest one, whose place a dropped tag takes.
 	[[nodiscard]] std::size_t PrivDropIndex(const QPoint& aPosition) const;
+	// Marks where a tag dragged from aFrom will be, if it takes the place of the one at aTarget.
+	void PrivMarkTarget(std::size_t aFrom, std::size_t aTarget);
 	// Lays out the tags, with the input after them.
 	void PrivArrange();
 	// Lets Tab reach them in the order they are shown.
@@ -52,9 +58,11 @@ private:
 	void PrivUpdate();
 
 	std::unique_ptr<TagsFactory> myFactory;
-	QFrame* myFrame;
+	LinePanel* myFrame;
 	FlowLayout* myLayout;
 	QLineEdit* myInput;
+	// The height of the input and of every tag.
+	int myLineHeight = 0;
 	std::vector<Tag*> myTags;
 	QString myTextWhenEmpty;
 };

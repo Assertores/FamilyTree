@@ -27,6 +27,7 @@
 
 EntryTable::EntryTable(const QStringList& aTitles, const QString& aAddText, Actions aActions)
 	: myActions(std::move(aActions))
+	, myHasHeader(!aTitles.join(QString()).isEmpty())
 	, myTable(new RowTable([this](int aFrom, int aTo) { PrivMoveRow(aFrom, aTo); }))
 	, myMargin(new QWidget)
 	, myAddButton(new QPushButton(aAddText))
@@ -35,7 +36,8 @@ EntryTable::EntryTable(const QStringList& aTitles, const QString& aAddText, Acti
 	myTable->setHorizontalHeaderLabels(aTitles);
 	myTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 	myTable->horizontalHeader()->setHighlightSections(false);
-	myTable->horizontalHeader()->setVisible(!aTitles.join(QString()).isEmpty());
+	// A click on it does nothing, so it does not react to the mouse either.
+	myTable->horizontalHeader()->setSectionsClickable(false);
 	myTable->verticalHeader()->hide();
 	// The table is as high as its rows; the window scrolls.
 	myTable->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -163,9 +165,11 @@ EntryTable::PrivMoveRow(int aFrom, int aTo) {
 void
 EntryTable::PrivArrange() {
 	const int rows = Count();
-	const int header = myTable->horizontalHeader()->isVisibleTo(myTable)
-						   ? myTable->horizontalHeader()->sizeHint().height()
-						   : 0;
+	// Without rows, it looks like any other empty field: a header would make the text in it look
+	// like a row.
+	const bool showsHeader = myHasHeader && rows > 0;
+	myTable->horizontalHeader()->setVisible(showsHeader);
+	const int header = showsHeader ? myTable->horizontalHeader()->sizeHint().height() : 0;
 	const int rowHeight = myTable->verticalHeader()->defaultSectionSize();
 	const int frame = myTable->frameWidth();
 	// An empty table keeps the height of one row, for the text in it.

@@ -34,6 +34,8 @@ add_library(
 	"src/widgets/field.hpp"
 	"src/widgets/flow_layout.cpp"
 	"src/widgets/flow_layout.hpp"
+	"src/widgets/line_panel.cpp"
+	"src/widgets/line_panel.hpp"
 	"src/widgets/person_id_field.cpp"
 	"src/widgets/person_id_field.hpp"
 	"src/widgets/pictures_field.cpp"

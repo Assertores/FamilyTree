@@ -3,18 +3,19 @@
 #include "command_factories.hpp"
 #include "detail_field.hpp"
 #include "flow_layout.hpp"
+#include "line_panel.hpp"
 #include "mediator.hpp"
 #include "qt_conversions.hpp"
 #include "tag.hpp"
 
 #include <QDragEnterEvent>
+#include <QDragLeaveEvent>
+#include <QDragMoveEvent>
 #include <QDropEvent>
-#include <QFrame>
 #include <QHBoxLayout>
 #include <QLayoutItem>
 #include <QLineEdit>
 #include <QMimeData>
-#include <QPalette>
 #include <QPoint>
 #include <QRect>
 #include <QSizePolicy>
@@ -24,6 +25,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <iterator>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -33,18 +35,20 @@
 TagField::TagField(Mediator& aMediator, std::unique_ptr<TagsFactory> aFactory)
 	: DetailField(aMediator)
 	, myFactory(std::move(aFactory))
-	, myFrame(new QFrame)
+	, myFrame(new LinePanel)
 	, myLayout(new FlowLayout(myFrame))
 	, myInput(new QLineEdit) {
-	// Looks like one field that holds the tags and the input.
-	myFrame->setFrameShape(QFrame::StyledPanel);
-	myFrame->setFrameShadow(QFrame::Sunken);
-	myFrame->setBackgroundRole(QPalette::Base);
-	myFrame->setAutoFillBackground(true);
-	myInput->setFrame(false);
-	constexpr int margin = 2;
+	// As high as a field of one line, and stays so when a tag is added.
+	const QLineEdit example;
+	const int fieldHeight = example.sizeHint().height();
+	constexpr int lineMargin = 3;
+	myLineHeight = std::max(fieldHeight - (2 * lineMargin), example.fontMetrics().height() + 2);
+	const int margin = std::max((fieldHeight - myLineHeight) / 2, 1);
 	myLayout->setContentsMargins(margin, margin, margin, margin);
-	myLayout->setSpacing(margin * 2);
+	constexpr int space = 4;
+	myLayout->setSpacing(space);
+	myInput->setFrame(false);
+	myInput->setFixedHeight(myLineHeight);
 	auto* layout = new QHBoxLayout(this);
 	layout->setContentsMargins({});
 	layout->addWidget(myFrame);
@@ -110,15 +114,30 @@ TagField::dragEnterEvent(QDragEnterEvent* aEvent) {
 }
 
 void
+TagField::dragMoveEvent(QDragMoveEvent* aEvent) {
+	const std::size_t from = PrivIndex(dynamic_cast<const Tag*>(aEvent->source()));
+	if (from == myTags.size()) {
+		aEvent->ignore();
+		return;
+	}
+	aEvent->acceptProposedAction();
+	PrivMarkTarget(from, PrivDropIndex(aEvent->position().toPoint()));
+}
+
+void
+TagField::dragLeaveEvent(QDragLeaveEvent* /*aEvent*/) {
+	myFrame->Mark({});
+}
+
+void
 TagField::dropEvent(QDropEvent* aEvent) {
+	myFrame->Mark({});
 	auto* tag = dynamic_cast<Tag*>(aEvent->source());
 	const std::size_t from = PrivIndex(tag);
 	if (from == myTags.size()) {
 		return;
 	}
-	const std::size_t before = PrivDropIndex(aEvent->position().toPoint());
-	// Taking the tag out moves everything after it one place forward.
-	const std::size_t newIndex = before > from ? before - 1 : before;
+	const std::size_t newIndex = PrivDropIndex(aEvent->position().toPoint());
 	aEvent->acceptProposedAction();
 	if (newIndex == from) {
 		return;
@@ -168,15 +187,34 @@ TagField::PrivIndex(const Tag* aTag) const {
 std::size_t
 TagField::PrivDropIndex(const QPoint& aPosition) const {
 	const QPoint position = myFrame->mapFrom(this, aPosition);
+	std::size_t nearest = 0;
+	int nearestDistance = std::numeric_limits<int>::max();
 	for (std::size_t index = 0; index < myTags.size(); ++index) {
 		const QRect place = myTags.at(index)->geometry();
-		const bool isAbove = position.y() < place.top();
-		const bool isLeft = position.y() <= place.bottom() && position.x() < place.center().x();
-		if (isAbove || isLeft) {
-			return index;
+		// None within the tag. Another line is always further away than the same one.
+		constexpr int lineWeight = 10000;
+		const int across = std::max({place.left() - position.x(), position.x() - place.right(), 0});
+		const int down = std::max({place.top() - position.y(), position.y() - place.bottom(), 0});
+		const int distance = across + (lineWeight * down);
+		if (distance < nearestDistance) {
+			nearest = index;
+			nearestDistance = distance;
 		}
 	}
-	return myTags.size();
+	return nearest;
+}
+
+void
+TagField::PrivMarkTarget(std::size_t aFrom, std::size_t aTarget) {
+	if (aFrom == aTarget) {
+		myFrame->Mark({});
+		return;
+	}
+	// In the space beside the tag, on the side where the dragged one will be.
+	constexpr int lineWidth = 2;
+	const QRect place = myTags.at(aTarget)->geometry();
+	const int left = aTarget > aFrom ? place.right() + 1 : place.left() - lineWidth;
+	myFrame->Mark(QRect(left, place.top(), lineWidth, place.height()));
 }
 
 void
@@ -186,6 +224,7 @@ TagField::PrivArrange() {
 		const std::unique_ptr<QLayoutItem> item(myLayout->takeAt(0));
 	}
 	for (Tag* tag : myTags) {
+		tag->setFixedHeight(myLineHeight);
 		myLayout->addWidget(tag);
 		tag->show();
 	}

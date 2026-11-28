@@ -51,6 +51,7 @@ private:
 	void PrivArrange();
 
 	Actions myActions;
+	bool myHasHeader;
 	RowTable* myTable;
 	QWidget* myMargin;
 	QPushButton* myAddButton;
