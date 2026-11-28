@@ -74,6 +74,17 @@ enum class ResidencePart : std::uint8_t { Name, StartDate, EndDate };
 // exist writes it as an empty text or list.
 enum class DetailState : std::uint8_t { NotEntered, KnownNotToExist };
 
+// Why opening a Person File failed, so that the form shows the message that fits.
+enum class OpenResult : std::uint8_t {
+	Opened,
+	// The file cannot be read, e.g. it is missing or may not be read.
+	Unreadable,
+	// No JSON object, no "Version" with a text, or no integer "Id".
+	NoPersonFile,
+	// A "Version" other than the current Format Version, ignoring case.
+	OtherFormatVersion,
+};
+
 class PersonFileDocument {
 public:
 	// The Format Version the Data Entry Tool writes, and the only one it opens.
@@ -87,9 +98,11 @@ public:
 	PersonFileDocument& operator=(PersonFileDocument&& aOther) noexcept;
 	~PersonFileDocument();
 
-	// Opens a Person File, and keeps it as it is. Fails if it holds no JSON object, no integer
-	// "Id", or another Format Version, compared ignoring case.
-	static std::optional<PersonFileDocument> Open(const std::filesystem::path& aPath);
+	// Opens a Person File into aOutDocument, and keeps it as it is. aOutDocument stays as it was
+	// unless the result is Opened.
+	[[nodiscard]] static OpenResult Open(
+		const std::filesystem::path& aPath,
+		PersonFileDocument& aOutDocument);
 
 	// Writes the Person File, creating missing folders, so that a failed save leaves the old file
 	// as it was. Clears the dirty flag on success. Returns false if writing failed.

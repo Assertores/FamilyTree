@@ -317,32 +317,33 @@ PersonFileDocument& PersonFileDocument::operator=(PersonFileDocument&& aOther) n
 
 PersonFileDocument::~PersonFileDocument() = default;
 
-std::optional<PersonFileDocument>
-PersonFileDocument::Open(const std::filesystem::path& aPath) {
+OpenResult
+PersonFileDocument::Open(const std::filesystem::path& aPath, PersonFileDocument& aOutDocument) {
 	QFile file(PrivQtPath(aPath));
 	if (!file.open(QIODevice::ReadOnly)) {
-		return std::nullopt;
+		return OpenResult::Unreadable;
 	}
 	QJsonParseError error{};
 	const QJsonDocument json = QJsonDocument::fromJson(file.readAll(), &error);
 	if (error.error != QJsonParseError::NoError || !json.isObject()) {
-		return std::nullopt;
+		return OpenResult::NoPersonFile;
 	}
 	const QJsonObject object = json.object();
 	const QJsonValue version = object.value(PrivVersionKey());
-	if (!version.isString()
-		|| version.toString().compare(
-			   QString::fromLatin1(CurrentFormatVersion()),
-			   Qt::CaseInsensitive)
-			   != 0) {
-		return std::nullopt;
+	if (!version.isString()) {
+		return OpenResult::NoPersonFile;
+	}
+	// Before the "Id", as another Format Version need not have one.
+	if (version.toString().compare(QString::fromLatin1(CurrentFormatVersion()), Qt::CaseInsensitive)
+		!= 0) {
+		return OpenResult::OtherFormatVersion;
 	}
 	if (!PrivInteger(object.value(PrivIdKey())).has_value()) {
-		return std::nullopt;
+		return OpenResult::NoPersonFile;
 	}
-	PersonFileDocument document;
-	document.myContent->object = object;
-	return document;
+	aOutDocument.myContent->object = object;
+	aOutDocument.myContent->dirty = false;
+	return OpenResult::Opened;
 }
 
 bool

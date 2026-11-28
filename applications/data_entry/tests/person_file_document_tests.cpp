@@ -14,14 +14,44 @@
 #include <fstream>
 #include <ios>
 #include <optional>
+#include <ostream>
 #include <sstream>
 #include <string>
 #include <system_error>
 #include <vector>
 
+// For check.hpp, which prints the values that differ. It finds this operator by argument-dependent
+// lookup in the namespace of OpenResult, which an anonymous namespace would hide.
+// NOLINTBEGIN(misc-use-anonymous-namespace)
+static std::ostream&
+operator<<(std::ostream& aStream, OpenResult aResult) {
+	// NOLINTEND(misc-use-anonymous-namespace)
+	switch (aResult) {
+	case OpenResult::Opened:
+		return aStream << "Opened";
+	case OpenResult::Unreadable:
+		return aStream << "Unreadable";
+	case OpenResult::NoPersonFile:
+		return aStream << "NoPersonFile";
+	case OpenResult::OtherFormatVersion:
+		return aStream << "OtherFormatVersion";
+	}
+	return aStream << "OpenResult " << static_cast<int>(aResult);
+}
+
 namespace {
 
 using Strings = std::vector<std::string>;
+
+// Opens a Person File that the test expects to open.
+std::optional<PersonFileDocument>
+Reopen(const std::filesystem::path& aPath) {
+	PersonFileDocument document;
+	if (PersonFileDocument::Open(aPath, document) != OpenResult::Opened) {
+		return std::nullopt;
+	}
+	return document;
+}
 
 // A Data Folder in the temporary folder of the operating system, removed again afterwards.
 class DiskFolder {
@@ -206,7 +236,7 @@ WritesRemarksAsOneStringPerLine() {
 	CHECK(
 		test::Texts(person->remarks),
 		Strings({"Er wurde nur „der Bäcker“ genannt.", "", "Danach zog sie fort."}));
-	auto reopened = PersonFileDocument::Open(disk / "19_Anna/data.json");
+	auto reopened = Reopen(disk / "19_Anna/data.json");
 	CHECK(reopened.has_value(), true);
 	CHECK(reopened->Details().remarks, Anna().remarks);
 	return true;
@@ -261,7 +291,7 @@ ShowsAnEmptyDetailOfAReopenedFileAsKnownNotToExist() {
 	disk.Write(
 		"1_Anna/data.json",
 		test::PersonFile(1, R"("TitleOfNobility": "", "Profession": [])"));
-	auto document = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	auto document = Reopen(disk / "1_Anna/data.json");
 	CHECK(document.has_value(), true);
 	CHECK(document->Details().titleOfNobility, Text(""));
 	CHECK(document->Details().professions, TextList(Strings{}));
@@ -276,11 +306,11 @@ ReopeningAndSavingKeepsEveryDetail() {
 	PersonFileDocument document;
 	Fill(document, Anna());
 	CHECK(document.Save(disk / "19_Anna/data.json"), true);
-	auto reopened = PersonFileDocument::Open(disk / "19_Anna/data.json");
+	auto reopened = Reopen(disk / "19_Anna/data.json");
 	CHECK(reopened.has_value(), true);
 	CHECK(reopened->Details() == Anna(), true);
 	CHECK(reopened->Save(disk / "copy/data.json"), true);
-	auto again = PersonFileDocument::Open(disk / "copy/data.json");
+	auto again = Reopen(disk / "copy/data.json");
 	CHECK(again.has_value(), true);
 	CHECK(again->Details() == Anna(), true);
 	return true;
@@ -293,7 +323,7 @@ ReopeningAndSavingKeepsUnknownKeys() {
 	disk.Write(
 		"1_Anna/data.json",
 		test::PersonFile(1, R"("death": "11.11.2021", "FirstNames": ["Anna"])"));
-	auto document = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	auto document = Reopen(disk / "1_Anna/data.json");
 	CHECK(document.has_value(), true);
 	CHECK(document->Save(disk / "1_Anna/data.json"), true);
 	const auto text = disk.Read("1_Anna/data.json");
@@ -309,11 +339,11 @@ AddingADetailKeepsTheOthers() {
 	PersonFileDocument document;
 	Fill(document, Anna());
 	CHECK(document.Save(disk / "19_Anna/data.json"), true);
-	auto reopened = PersonFileDocument::Open(disk / "19_Anna/data.json");
+	auto reopened = Reopen(disk / "19_Anna/data.json");
 	CHECK(reopened.has_value(), true);
 	reopened->SetText(TextField::DateOfDeath, "1921");
 	CHECK(reopened->Save(disk / "19_Anna/data.json"), true);
-	auto changed = PersonFileDocument::Open(disk / "19_Anna/data.json");
+	auto changed = Reopen(disk / "19_Anna/data.json");
 	CHECK(changed.has_value(), true);
 	auto expected = Anna();
 	expected.dateOfDeath = "1921";
@@ -329,17 +359,59 @@ RefusesAPersonFileOfAnotherFormatVersion() {
 	disk.Write(
 		"1_Anna/data.json",
 		std::string(R"({"Version": ")") + test::theOldPersonFileVersion + R"(", "Id": 1})");
-	CHECK(PersonFileDocument::Open(disk / "1_Anna/data.json").has_value(), false);
+	PersonFileDocument document;
+	CHECK(
+		PersonFileDocument::Open(disk / "1_Anna/data.json", document),
+		OpenResult::OtherFormatVersion);
 	return true;
 }
 
-// docs/requirements/req_0033.md
+// docs/requirements/req_0033.md, docs/decisions/adr_0037.md
 bool
 RefusesAMalformedPersonFile() {
 	const DiskFolder disk;
 	disk.Write("1_Anna/data.json", "{\"Version\": ");
-	CHECK(PersonFileDocument::Open(disk / "1_Anna/data.json").has_value(), false);
-	CHECK(PersonFileDocument::Open(disk / "missing/data.json").has_value(), false);
+	PersonFileDocument document;
+	CHECK(PersonFileDocument::Open(disk / "1_Anna/data.json", document), OpenResult::NoPersonFile);
+	return true;
+}
+
+// docs/decisions/adr_0037.md
+bool
+RefusesAFileThatCannotBeRead() {
+	const DiskFolder disk;
+	PersonFileDocument document;
+	CHECK(PersonFileDocument::Open(disk / "missing/data.json", document), OpenResult::Unreadable);
+	CHECK(PersonFileDocument::Open(disk.Path(), document), OpenResult::Unreadable);
+	return true;
+}
+
+// docs/decisions/adr_0037.md, docs/requirements/req_0056.md
+bool
+AFailedOpenLeavesTheDocumentAsItWas() {
+	const DiskFolder disk;
+	disk.Write("1_Anna/data.json", "[1, 2]");
+	PersonFileDocument document;
+	document.SetText(TextField::Title, "Dr.");
+	CHECK(PersonFileDocument::Open(disk / "1_Anna/data.json", document), OpenResult::NoPersonFile);
+	CHECK(document.Details().title, Text("Dr."));
+	CHECK(document.IsDirty(), true);
+	return true;
+}
+
+// docs/decisions/adr_0037.md
+bool
+ChecksTheFormatVersionBeforeThePersonId() {
+	const DiskFolder disk;
+	disk.Write(
+		"1_Anna/data.json",
+		std::string(R"({"Version": ")") + test::theOldPersonFileVersion + R"("})");
+	disk.Write("2_Anna/data.json", R"({"Id": 2})");
+	PersonFileDocument document;
+	CHECK(
+		PersonFileDocument::Open(disk / "1_Anna/data.json", document),
+		OpenResult::OtherFormatVersion);
+	CHECK(PersonFileDocument::Open(disk / "2_Anna/data.json", document), OpenResult::NoPersonFile);
 	return true;
 }
 
@@ -361,7 +433,7 @@ KeepsAValueOfTheWrongTypeUntilItIsEntered() {
 	disk.Write(
 		"1_Anna/data.json",
 		test::PersonFile(1, R"("Title": 5, "FirstNames": ["Anna", 3], "LastNames": ["Huber"])"));
-	auto document = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	auto document = Reopen(disk / "1_Anna/data.json");
 	CHECK(document.has_value(), true);
 	CHECK(document->Details().title.has_value(), false);
 	CHECK(document->Details().firstNames.has_value(), false);
@@ -369,7 +441,7 @@ KeepsAValueOfTheWrongTypeUntilItIsEntered() {
 	CHECK(document->Save(disk / "1_Anna/data.json"), true);
 	const auto text = disk.Read("1_Anna/data.json");
 	CHECK(text.find("\"Title\": 5") != std::string::npos, true);
-	auto reopened = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	auto reopened = Reopen(disk / "1_Anna/data.json");
 	CHECK(reopened.has_value(), true);
 	CHECK(reopened->Details().firstNames.has_value(), false);
 	CHECK(reopened->Details().gender, Text("female"));
@@ -391,13 +463,13 @@ KeepsUnknownKeysOfAPlaceOfResidence() {
 		test::PersonFile(
 			1,
 			R"("PlaceOfResidence": [{"Name": "Ulm", "unknownResidenceKey": "x"}, {"Name": "Bonn"}])"));
-	auto document = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	auto document = Reopen(disk / "1_Anna/data.json");
 	CHECK(document.has_value(), true);
 	document->SetResidencePart(0, ResidencePart::EndDate, "1900");
 	document->MoveEntry(ListField::PlacesOfResidence, 0, 1);
 	CHECK(document->Save(disk / "1_Anna/data.json"), true);
 	CHECK(disk.Read("1_Anna/data.json").find("\"unknownResidenceKey\"") != std::string::npos, true);
-	auto reopened = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	auto reopened = Reopen(disk / "1_Anna/data.json");
 	CHECK(reopened.has_value(), true);
 	CHECK(
 		reopened->Details().placesOfResidence
@@ -483,7 +555,7 @@ TheDirtyFlagTellsWhetherSomethingChanged() {
 	disk.Write("blocker", "a file where a folder would have to be");
 	CHECK(document.Save(disk / "blocker/data.json"), false);
 	CHECK(document.IsDirty(), true);
-	auto reopened = PersonFileDocument::Open(disk / "19_Anna/data.json");
+	auto reopened = Reopen(disk / "19_Anna/data.json");
 	CHECK(reopened.has_value(), true);
 	CHECK(reopened->IsDirty(), false);
 	return true;
@@ -500,7 +572,7 @@ OpensAFormatVersionInLowerCase() {
 	disk.Write(
 		"1_Anna/data.json",
 		std::string(R"({"Version": ")") + version + R"(", "Id": 1, "Title": "Dr."})");
-	auto document = PersonFileDocument::Open(disk / "1_Anna/data.json");
+	auto document = Reopen(disk / "1_Anna/data.json");
 	CHECK(document.has_value(), true);
 	CHECK(document->Details().title, Text("Dr."));
 	document->SetText(TextField::Gender, "female");
@@ -518,9 +590,10 @@ RefusesAFileWithoutAnIntegerPersonId() {
 	disk.Write("a/data.json", R"({"Version": ")" + version + R"("})");
 	disk.Write("b/data.json", R"({"Version": ")" + version + R"(", "Id": "1"})");
 	disk.Write("c/data.json", "[1, 2]");
-	CHECK(PersonFileDocument::Open(disk / "a/data.json").has_value(), false);
-	CHECK(PersonFileDocument::Open(disk / "b/data.json").has_value(), false);
-	CHECK(PersonFileDocument::Open(disk / "c/data.json").has_value(), false);
+	PersonFileDocument document;
+	CHECK(PersonFileDocument::Open(disk / "a/data.json", document), OpenResult::NoPersonFile);
+	CHECK(PersonFileDocument::Open(disk / "b/data.json", document), OpenResult::NoPersonFile);
+	CHECK(PersonFileDocument::Open(disk / "c/data.json", document), OpenResult::NoPersonFile);
 	return true;
 }
 
@@ -540,6 +613,9 @@ PersonFileDocumentSuite() {
 	result &= RUN(AddingADetailKeepsTheOthers);
 	result &= RUN(RefusesAPersonFileOfAnotherFormatVersion);
 	result &= RUN(RefusesAMalformedPersonFile);
+	result &= RUN(RefusesAFileThatCannotBeRead);
+	result &= RUN(AFailedOpenLeavesTheDocumentAsItWas);
+	result &= RUN(ChecksTheFormatVersionBeforeThePersonId);
 	result &= RUN(SavesWhereTheUserChose);
 	result &= RUN(KeepsAValueOfTheWrongTypeUntilItIsEntered);
 	result &= RUN(KeepsUnknownKeysOfAPlaceOfResidence);

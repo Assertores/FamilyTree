@@ -1,0 +1,279 @@
+// Unit tests of the texts and the keyboard access of the main window of the Data Entry Tool. They
+// build the window with the German translations installed, and read what it shows.
+
+#include "main_window_tests.hpp"
+
+#include "form_test_support.hpp"
+
+#include <check.hpp>
+#include <german_translations.hpp>
+
+#include <QAbstractButton>
+#include <QAbstractItemModel>
+#include <QAbstractItemView>
+#include <QAction>
+#include <QChar>
+#include <QComboBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QList>
+#include <QMenu>
+#include <QObject>
+#include <QPlainTextEdit>
+#include <QString>
+#include <QWidget>
+#include <Qt>
+#include <QtTypes>
+#include <set>
+#include <string>
+#include <vector>
+
+namespace {
+
+using Strings = std::vector<std::string>;
+
+// The German texts of the main window, docs/workspace/implementers_notes.md#data-entry-form.
+const std::set<QString>&
+GermanTexts() {
+	static const std::set<QString> texts{
+		QStringLiteral("Datei"),
+		QStringLiteral("Neu"),
+		QStringLiteral("Öffnen …"),
+		QStringLiteral("Speichern"),
+		QStringLiteral("Speichern unter …"),
+		QStringLiteral("Person"),
+		QStringLiteral("Personen-ID:"),
+		QStringLiteral("Name"),
+		QStringLiteral("Titel:"),
+		QStringLiteral("Vornamen:"),
+		QStringLiteral("Adelstitel:"),
+		QStringLiteral("Nachnamen:"),
+		QStringLiteral("Geburt und Tod"),
+		QStringLiteral("Geschlecht:"),
+		QStringLiteral("Geburtsdatum:"),
+		QStringLiteral("Geburtsort:"),
+		QStringLiteral("Sterbedatum:"),
+		QStringLiteral("Sterbeort:"),
+		QStringLiteral("Leben"),
+		QStringLiteral("Berufe:"),
+		QStringLiteral("Wohnorte:"),
+		QStringLiteral("Ort"),
+		QStringLiteral("von"),
+		QStringLiteral("bis"),
+		QStringLiteral("Bemerkungen:"),
+		QStringLiteral("Medien"),
+		QStringLiteral("Aufnahme:"),
+		QStringLiteral("Bilder:"),
+		QStringLiteral("unbekannt"),
+		QStringLiteral("gibt es nicht"),
+		QStringLiteral("weiblich"),
+		QStringLiteral("männlich"),
+		QStringLiteral("divers"),
+	};
+	return texts;
+}
+
+// Symbols that are no words of any language, docs/user_interface.md#data-entry-tool.
+bool
+IsSymbol(const QString& aText) {
+	static const std::set<QString> symbols{
+		QStringLiteral("+"),
+		QStringLiteral("×"),
+		QStringLiteral("…"),
+		QStringLiteral("+ …"),
+	};
+	return symbols.count(aText.trimmed()) > 0;
+}
+
+// A text as shown, without the & that marks the letter of its shortcut.
+QString
+Shown(QString aText) {
+	return aText.replace(QStringLiteral("&&"), QStringLiteral("\x01"))
+		.remove(QChar('&'))
+		.replace(QStringLiteral("\x01"), QStringLiteral("&"));
+}
+
+// The letter of the shortcut of a text, or nothing.
+QChar
+ShortcutLetter(const QString& aText) {
+	for (qsizetype index = 0; index + 1 < aText.size(); ++index) {
+		if (aText.at(index) != QChar('&')) {
+			continue;
+		}
+		if (aText.at(index + 1) == QChar('&')) {
+			++index;
+			continue;
+		}
+		return aText.at(index + 1).toLower();
+	}
+	return {};
+}
+
+bool
+IsWithinComboBox(const QWidget& aWidget) {
+	for (const QWidget* parent = aWidget.parentWidget(); parent != nullptr;
+		 parent = parent->parentWidget()) {
+		if (qobject_cast<const QComboBox*>(parent) != nullptr) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// Every text the window shows, as shown.
+std::set<QString>
+VisibleTexts(const QWidget& aWindow) {
+	std::set<QString> texts;
+	const auto add = [&texts](const QString& aText) {
+		if (!aText.isEmpty()) {
+			texts.insert(Shown(aText));
+		}
+	};
+	for (const QLabel* label : aWindow.findChildren<QLabel*>()) {
+		add(label->text());
+	}
+	for (const QAbstractButton* button : aWindow.findChildren<QAbstractButton*>()) {
+		add(button->text());
+	}
+	for (const QLineEdit* field : aWindow.findChildren<QLineEdit*>()) {
+		add(field->placeholderText());
+	}
+	for (const QPlainTextEdit* field : aWindow.findChildren<QPlainTextEdit*>()) {
+		add(field->placeholderText());
+	}
+	for (const QComboBox* box : aWindow.findChildren<QComboBox*>()) {
+		for (int index = 0; index < box->count(); ++index) {
+			add(box->itemText(index));
+		}
+	}
+	for (const QAbstractItemView* view : aWindow.findChildren<QAbstractItemView*>()) {
+		const QAbstractItemModel* model = view->model();
+		if (model == nullptr || IsWithinComboBox(*view)) {
+			continue;
+		}
+		for (int column = 0; column < model->columnCount(); ++column) {
+			add(model->headerData(column, Qt::Horizontal).toString());
+		}
+	}
+	for (const QMenu* menu : aWindow.findChildren<QMenu*>()) {
+		add(menu->title());
+		for (const QAction* action : menu->actions()) {
+			add(action->text());
+		}
+	}
+	return texts;
+}
+
+Strings
+ToStrings(const std::set<QString>& aTexts) {
+	Strings result;
+	for (const QString& text : aTexts) {
+		result.push_back(text.toStdString());
+	}
+	return result;
+}
+
+// The labels of the window by their text as shown.
+const QLabel*
+LabelShowing(const QWidget& aWindow, const QString& aText) {
+	for (const QLabel* label : aWindow.findChildren<QLabel*>()) {
+		if (Shown(label->text()) == aText) {
+			return label;
+		}
+	}
+	return nullptr;
+}
+
+// docs/requirements/req_0046.md, docs/requirements/req_0004.md,
+// docs/features/ftr_0007.md#german-user-interface
+bool
+ShowsEveryTextOfTheMainWindowInGerman() {
+	const GermanTranslations translations;
+	CHECK(translations.Installed(), true);
+	Form form;
+	const std::set<QString> shown = VisibleTexts(form.mediator.Window());
+	std::set<QString> missing;
+	for (const QString& text : GermanTexts()) {
+		if (shown.count(text) == 0) {
+			missing.insert(text);
+		}
+	}
+	CHECK(ToStrings(missing), Strings{});
+	std::set<QString> notGerman;
+	for (const QString& text : shown) {
+		if (GermanTexts().count(text) == 0 && !IsSymbol(text)) {
+			notGerman.insert(text);
+		}
+	}
+	CHECK(ToStrings(notGerman), Strings{});
+	return true;
+}
+
+// docs/requirements/req_0057.md, docs/user_interface.md#principles
+bool
+EveryLabelOfAFieldLeadsToItWithALetterOfItsOwn() {
+	const GermanTranslations translations;
+	Form form;
+	const QWidget& window = form.mediator.Window();
+	Strings withoutShortcut;
+	std::set<QChar> letters;
+	Strings sharedLetter;
+	for (const QString& text : GermanTexts()) {
+		if (!text.endsWith(QChar(':'))) {
+			continue;
+		}
+		const QLabel* label = LabelShowing(window, text);
+		if (label == nullptr || label->buddy() == nullptr
+			|| ShortcutLetter(label->text()).isNull()) {
+			withoutShortcut.push_back(text.toStdString());
+			continue;
+		}
+		if (!letters.insert(ShortcutLetter(label->text())).second) {
+			sharedLetter.push_back(text.toStdString());
+		}
+	}
+	CHECK(withoutShortcut, Strings{});
+	CHECK(sharedLetter, Strings{});
+	return true;
+}
+
+// docs/requirements/req_0057.md, docs/user_interface.md#principles
+bool
+TabReachesEveryFieldAndButton() {
+	Form form;
+	const QWidget& window = form.mediator.Window();
+	std::vector<const QWidget*> fields;
+	for (const QWidget* widget : window.findChildren<QWidget*>()) {
+		const bool isField = qobject_cast<const QLineEdit*>(widget) != nullptr
+							 || qobject_cast<const QComboBox*>(widget) != nullptr
+							 || qobject_cast<const QPlainTextEdit*>(widget) != nullptr
+							 || qobject_cast<const QAbstractItemView*>(widget) != nullptr
+							 || qobject_cast<const QAbstractButton*>(widget) != nullptr;
+		if (isField && !IsWithinComboBox(*widget)) {
+			fields.push_back(widget);
+		}
+	}
+	// The form has fields, so that an empty window does not pass.
+	CHECK(fields.empty(), false);
+	Strings unreachable;
+	for (const QWidget* field : fields) {
+		if ((field->focusPolicy() & Qt::TabFocus) == 0) {
+			unreachable.push_back(
+				field->metaObject()->className() + std::string(" ")
+				+ field->objectName().toStdString());
+		}
+	}
+	CHECK(unreachable, Strings{});
+	return true;
+}
+
+} // namespace
+
+bool
+MainWindowSuite() {
+	auto result = SUITE("MainWindow");
+	result &= RUN(ShowsEveryTextOfTheMainWindowInGerman);
+	result &= RUN(EveryLabelOfAFieldLeadsToItWithALetterOfItsOwn);
+	result &= RUN(TabReachesEveryFieldAndButton);
+	return result;
+}

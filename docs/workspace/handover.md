@@ -28,8 +28,6 @@ Notes from writing the documentation that matter for implementing the source cod
 - The answers to Questions point to memory of the Application. The Library copies what it needs before `FT_Continue` returns ([ADR 0005](../decisions/adr_0005.md)); keeping a pointer into an answer is a use after free waiting to happen.
 - Views are `const` pointers into the Context ([ADR 0025](../decisions/adr_0025.md)). Nothing may write through them, and the Context may not be reallocated after creation, or every view an Application holds becomes invalid.
 - The Library uses the Person Id of the Person File everywhere, and never assigns ids of its own, unlike the original implementation, which gave every Person a new id. Person Ids need not be consecutive, so looking a Person up needs an index built at creation, e.g. the Persons sorted by Person Id and a binary search ([ADR 0020](../decisions/adr_0020.md)).
-- `applications/data_entry/src/person_file_document.cpp` is still the stub from step 6: `PersonFileDocument` reads and writes nothing, until the work package Person File Document replaces it. The Library has no stubs left.
-- Two tests of the Data Entry Tool, `RefusesAPersonFileOfAnotherFormatVersion` and `RefusesAMalformedPersonFile`, already pass against the stubs, because a stub refuses every file. They are no evidence that anything works yet.
 
 ## Testing Notes
 <!-- Details needed for writing tests that the scenarios do not cover, e.g. required test data, hard to reproduce states, or external systems that need to be mocked. -->
