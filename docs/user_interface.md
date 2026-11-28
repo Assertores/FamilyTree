@@ -21,7 +21,7 @@ The data collector fills in one Person at a time in a single form, and saves it 
 - **Removing:** a × at the end of an entry removes it, e.g. a tag or a row. At the end of a row of a table, the × is no column of the table: it floats just outside the table, beside its row; the wireframes draw it as a column only because Salt cannot draw it otherwise.
 - **Adding:** a "+" button attached below a list or a table, as wide as it, adds an entry. A "…" on a button means that it opens a dialog first, e.g. "+ …" opens a file dialog.
 - **Order:** where the Person File keeps the order of entries, the data collector changes it by drag and drop.
-- **Commands:** commands that concern the whole Person File are entries of the menu "File" with the usual shortcuts, not buttons in the window.
+- **Commands:** commands that concern the whole Person File are entries of the menu "File" with the usual shortcuts, not buttons in the window. The menu "Help" holds what concerns the Data Entry Tool itself.
 
 ### Window Map
 <!-- The windows and dialogs of the application as states, and the user actions and events that open and close them. -->
@@ -55,7 +55,7 @@ Scenarios: [Recording a Person](features/ftr_0007.md#recording-a-person), [Umlau
 ```plantuml
 @startsalt
 {+
-  {* File }
+  {* File | Help }
   {
     <b>Person | . | .
     Person ID: | "19     " | .
@@ -104,7 +104,7 @@ Scenarios: [Recording a Person](features/ftr_0007.md#recording-a-person), [Umlau
 
 - **States of a Detail:** every field is always visible, and shows the state of its Detail. An empty field shows "unknown" in grey. Next to an empty field, and only there, is a check box "does not exist"; checked, the field is greyed out and shows "does not exist". Once something is entered, the check box is hidden, and its space stays reserved so that nothing moves ([REQ 0052](requirements/req_0052.md)).
 - **Person Id:** typed in by the data collector, who may follow a numbering of their own, e.g. one range of numbers per branch of the family; the tool suggests none ([REQ 0031](requirements/req_0031.md)).
-- **Tags:** first names, last names and professions are tags. An entry is typed into the empty field after the tags, and becomes a tag with Enter, or when the field loses focus, e.g. on saving; a last name with spaces, e.g. "von der Au", stays one tag.
+- **Tags:** first names, last names and professions are tags. An entry is typed into the empty field after the tags, and becomes a tag with Enter, or when the field loses focus, e.g. on saving; a last name with spaces, e.g. "von der Au", stays one tag. A double click on a tag changes it in its place: Enter or leaving the field commits the new text, Escape keeps the old one, and so does an empty text, as only the × removes a tag.
 - **Gender:** a combo box that suggests "female", "male" and "diverse" but takes any text ([REQ 0009](requirements/req_0009.md)). A suggestion that is picked is saved as the text shown, in the language shown, like any other text entered; gender is not interpreted ([vision](vision.md#non-goals)).
 - **Places of Residence:** a table, because each one has three parts, any of which may stay empty. An empty cell is a part left out of the Person File. The parts get no "does not exist", as only the Place of Residence as a whole is a Detail ([OQ 0030](open_questions.md)).
 - **Remarks:** a multi-line editor that wraps long lines.
@@ -112,10 +112,12 @@ Scenarios: [Recording a Person](features/ftr_0007.md#recording-a-person), [Umlau
 - **Saving:** "Save As …", and "Save" of a Person never saved, open the folder dialog of the operating system, in which the data collector chooses a Person Folder, or creates one with the dialog's own button for a new folder; the Person File is always named "data.json" in it ([REQ 0034](requirements/req_0034.md), [REQ 0001](requirements/req_0001.md)). After that, "Save" writes to the same place without asking.
 - **Long window:** the content scrolls; the menu stays visible.
 - **Menu "File":** "New" (Ctrl+N), "Open …" (Ctrl+O), "Save" (Ctrl+S) and "Save As …" (Ctrl+Shift+S), the standard shortcuts of the operating system. The window is closed with the close button of the operating system.
+- **Menu "Help":** "About …" shows the message About.
+- **Title of the window:** FILE as in the [Messages](#messages), or "New Person" for a Person never saved.
 
 ### Messages
 <!-- The message boxes of the application: warnings, errors and questions to the user, with their text, in the original language if the texts are translated. What happens after the user answers is told by the scenario. -->
-In the texts, FILE is the Person File with its Person Folder, e.g. "7_Karl_Huber/data.json", FOLDER the Person Folder, MEDIA the file name of a Picture or the Recording, and ID the Person Id.
+In the texts, FILE is the Person File with its Person Folder, e.g. "7_Karl_Huber/data.json", FOLDER the Person Folder, MEDIA the file name of a Picture or the Recording, ID the Person Id, and VERSION the version of Qt the Data Entry Tool runs with.
 
 | Message | Shown when | Text | Buttons | Scenario |
 | ---: | :--- | :--- | :--- | :--- |
@@ -125,9 +127,11 @@ In the texts, FILE is the Person File with its Person Folder, e.g. "7_Karl_Huber
 | No Person File | Open … chooses a file that is no Person File | "FILE" is not a person file and cannot be opened. | OK | [Opening a file that is no Person File](features/ftr_0008.md#opening-a-file-that-is-no-person-file) |
 | File Not Readable | Open … chooses a file that cannot be read, e.g. one the user may not read | "FILE" could not be read. Check that you may open it. | OK | [Opening a file that cannot be read](features/ftr_0008.md#opening-a-file-that-cannot-be-read) |
 | Person Id Missing | Save or Save As … with an empty Person Id | Please enter a person ID. Without it, the person cannot be saved. | OK | [Saving without a Person Id](features/ftr_0007.md#saving-without-a-person-id) |
+| Person File Exists | Save As, or the first Save, chooses a Person Folder that already holds a Person File other than the current one | "FILE" already exists. Saving replaces the person in it. | Replace, Cancel | [Saving into a Person Folder that is already used](features/ftr_0007.md#saving-into-a-person-folder-that-is-already-used) |
 | Person Id Already Used | saving, when another Person File of the Data Folder has the same Person Id | The person ID ID is already used by "FILE". Every person needs a person ID of their own. | Save Anyway, Cancel | [Saving with a Person Id already in use](features/ftr_0007.md#saving-with-a-person-id-already-in-use) |
 | Media Outside the Person Folder | a Picture or the Recording is chosen from outside the Person Folder | "MEDIA" is not in the folder "FOLDER". Copy the file into this folder first, then choose it there. | OK | [Choosing Media outside the Person Folder](features/ftr_0007.md#choosing-media-outside-the-person-folder) |
 | Saving Failed | writing the Person File fails | "FILE" could not be saved. Check that the folder is writable and the disk is not full. Your entries are still in the form. | OK | [Saving fails](features/ftr_0007.md#saving-fails) |
+| About | Help, About … | This program uses Qt VERSION under the GNU Lesser General Public License, version 3. The license texts are in the folder "licenses" next to the program. | OK | none; the license of Qt asks for it ([DEP 0001](dependencies/dep_0001.md)) |
 
 ## <!-- APPLICATION --> TEMPLATE
 <!-- One section per container of the architecture that has a graphical user interface, named like the container: what the user does with the application, and the rules that hold for all of its windows, followed by its Window Map, one subsection per window, and its Messages. -->

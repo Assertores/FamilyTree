@@ -24,4 +24,5 @@ public:
 
 private:
 	std::vector<std::unique_ptr<QTranslator>> myTranslators;
+	bool myIsInstalled = false;
 };

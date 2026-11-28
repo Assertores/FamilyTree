@@ -41,6 +41,7 @@ tests/
 templates/
     person/data.json        a Person File to copy and fill in by hand
     relations.csv           a Relations File to copy and fill in by hand
+licenses/                   license texts of the external software that is passed on
 spikes/
     spk_<number>/           spike code, never part of the product
 ```

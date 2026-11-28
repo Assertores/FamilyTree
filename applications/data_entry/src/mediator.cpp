@@ -1,12 +1,19 @@
-// Stub of the work package Data Entry Form: the Mediator and the commands do nothing yet, so that
-// the tests of the form build and fail (docs/workspace/implementers_notes.md).
-
 #include "mediator.hpp"
 
-#include "commands.hpp"
+#include "command.hpp"
+#include "command_factories.hpp"
+#include "main_window.hpp"
 #include "person_file_document.hpp"
 #include "user_questions.hpp"
+#include "widgets/person_id_field.hpp"
+#include "widgets/pictures_field.hpp"
+#include "widgets/recording_field.hpp"
+#include "widgets/remarks_field.hpp"
+#include "widgets/residences_field.hpp"
+#include "widgets/tag_field.hpp"
+#include "widgets/text_detail_field.hpp"
 
+#include <QStringList>
 #include <QWidget>
 #include <filesystem>
 #include <functional>
@@ -16,13 +23,43 @@
 
 Mediator::Mediator(UserQuestions& aQuestions, std::function<void()> aEndApplication)
 	: myQuestions(aQuestions)
-	, myEndApplication(std::move(aEndApplication))
-	, myWindow(std::make_unique<QWidget>()) {}
+	, myEndApplication(std::move(aEndApplication)) {
+	MainWindowFields fields{};
+	fields.personId = new PersonIdField(*this, std::make_unique<PersonIdCommands>());
+	fields.title = new TextDetailField(*this, std::make_unique<TitleCommands>());
+	fields.firstNames = new TagField(*this, std::make_unique<FirstNamesCommands>());
+	fields.titleOfNobility =
+		new TextDetailField(*this, std::make_unique<TitleOfNobilityCommands>());
+	fields.lastNames = new TagField(*this, std::make_unique<LastNamesCommands>());
+	fields.gender = new TextDetailField(
+		*this,
+		std::make_unique<GenderCommands>(),
+		{tr("female"), tr("male"), tr("diverse")});
+	fields.dateOfBirth = new TextDetailField(*this, std::make_unique<DateOfBirthCommands>());
+	fields.placeOfBirth = new TextDetailField(*this, std::make_unique<PlaceOfBirthCommands>());
+	fields.dateOfDeath = new TextDetailField(*this, std::make_unique<DateOfDeathCommands>());
+	fields.placeOfDeath = new TextDetailField(*this, std::make_unique<PlaceOfDeathCommands>());
+	fields.professions = new TagField(*this, std::make_unique<ProfessionsCommands>());
+	fields.placesOfResidence = new ResidencesField(*this, std::make_unique<ResidencesCommands>());
+	fields.remarks = new RemarksField(*this, std::make_unique<RemarksCommands>());
+	fields.recording =
+		new RecordingField(*this, std::make_unique<RecordingCommands>(*this, myQuestions));
+	fields.pictures =
+		new PicturesField(*this, std::make_unique<PicturesCommands>(*this, myQuestions));
+	myWindow = std::make_unique<MainWindow>(
+		*this,
+		std::make_unique<MenuCommands>(*this, myQuestions),
+		fields);
+	PrivShowPerson();
+	myWindow->show();
+}
 
 Mediator::~Mediator() = default;
 
 void
-Mediator::Execute(Command& /*aCommand*/) {}
+Mediator::Execute(Command& aCommand) {
+	aCommand.Execute(myDocument);
+}
 
 const PersonFileDocument&
 Mediator::Document() const {
@@ -40,71 +77,45 @@ Mediator::PersonFile() const {
 }
 
 void
-Mediator::New() {}
+Mediator::New() {
+	myDocument = PersonFileDocument();
+	myPersonFile.reset();
+	PrivShowPerson();
+}
 
 OpenResult
-Mediator::Open(const std::filesystem::path& /*aPersonFile*/) {
-	return OpenResult::Unreadable;
+Mediator::Open(const std::filesystem::path& aPersonFile) {
+	const OpenResult result = PersonFileDocument::Open(aPersonFile, myDocument);
+	if (result == OpenResult::Opened) {
+		myPersonFile = aPersonFile;
+		PrivShowPerson();
+	}
+	return result;
 }
 
 void
-Mediator::SavedTo(const std::filesystem::path& /*aPersonFile*/) {}
-
-void
-Mediator::Close() {}
-
-void
-Mediator::MediaChanged() {}
-
-void
-Mediator::CommitPendingInput() {}
-
-FileCommand::FileCommand(FileActions& aActions, UserQuestions& aQuestions)
-	: myActions(aActions)
-	, myQuestions(aQuestions) {}
-
-bool
-FileCommand::SaveFlow(PersonFileDocument& /*aDocument*/, bool /*aChooseFolder*/) {
-	return false;
+Mediator::SavedTo(const std::filesystem::path& aPersonFile) {
+	myPersonFile = aPersonFile;
+	myWindow->ShowPersonFile(myPersonFile);
 }
 
-bool
-FileCommand::LeaveCurrentPerson(PersonFileDocument& /*aDocument*/) {
-	return false;
+void
+Mediator::Close() {
+	myEndApplication();
 }
 
-NewCommand::NewCommand(FileActions& aActions, UserQuestions& aQuestions)
-	: FileCommand(aActions, aQuestions) {}
+void
+Mediator::MediaChanged() {
+	myWindow->ShowMedia(myDocument.Details());
+}
 
 void
-NewCommand::Execute(PersonFileDocument& /*aDocument*/) {}
-
-OpenCommand::OpenCommand(FileActions& aActions, UserQuestions& aQuestions)
-	: FileCommand(aActions, aQuestions) {}
-
-void
-OpenCommand::Execute(PersonFileDocument& /*aDocument*/) {}
-
-SaveCommand::SaveCommand(FileActions& aActions, UserQuestions& aQuestions)
-	: FileCommand(aActions, aQuestions) {}
+Mediator::CommitPendingInput() {
+	myWindow->CommitPendingInput();
+}
 
 void
-SaveCommand::Execute(PersonFileDocument& /*aDocument*/) {}
-
-SaveAsCommand::SaveAsCommand(FileActions& aActions, UserQuestions& aQuestions)
-	: FileCommand(aActions, aQuestions) {}
-
-void
-SaveAsCommand::Execute(PersonFileDocument& /*aDocument*/) {}
-
-CloseCommand::CloseCommand(FileActions& aActions, UserQuestions& aQuestions)
-	: FileCommand(aActions, aQuestions) {}
-
-void
-CloseCommand::Execute(PersonFileDocument& /*aDocument*/) {}
-
-SetPersonId::SetPersonId(std::optional<long long> aPersonId)
-	: myPersonId(aPersonId) {}
-
-void
-SetPersonId::Execute(PersonFileDocument& /*aDocument*/) {}
+Mediator::PrivShowPerson() {
+	myWindow->Show(myDocument.Details());
+	myWindow->ShowPersonFile(myPersonFile);
+}

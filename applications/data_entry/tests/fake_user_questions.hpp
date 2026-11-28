@@ -20,6 +20,7 @@ public:
 	std::deque<std::optional<std::filesystem::path>> personFolders;
 	std::deque<std::optional<std::filesystem::path>> media;
 	std::deque<UnsavedAnswer> unsavedAnswers;
+	std::deque<bool> personFileExistsAnswers;
 	std::deque<bool> personIdAlreadyUsedAnswers;
 
 	// What the user was asked and shown, in order.
@@ -46,6 +47,11 @@ public:
 		log.push_back(
 			"AskUnsavedChanges " + (aPersonFile ? aPersonFile->u8string() : "new person"));
 		return PrivTake(unsavedAnswers, UnsavedAnswer::Cancel);
+	}
+
+	bool AskPersonFileExists(const std::filesystem::path& aPersonFile) override {
+		log.push_back("AskPersonFileExists " + aPersonFile.u8string());
+		return PrivTake(personFileExistsAnswers, false);
 	}
 
 	bool AskPersonIdAlreadyUsed(long long aPersonId, const std::filesystem::path& aOtherPersonFile)
@@ -80,6 +86,8 @@ public:
 		log.push_back(
 			"ShowMediaOutsidePersonFolder " + aMedia.u8string() + " " + aPersonFolder.u8string());
 	}
+
+	void ShowAbout() override { log.emplace_back("ShowAbout"); }
 
 private:
 	template <class T>

@@ -14,10 +14,12 @@
 #include <QAction>
 #include <QChar>
 #include <QComboBox>
+#include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
 #include <QList>
 #include <QMenu>
+#include <QMenuBar>
 #include <QObject>
 #include <QPlainTextEdit>
 #include <QString>
@@ -41,6 +43,8 @@ GermanTexts() {
 		QStringLiteral("Öffnen …"),
 		QStringLiteral("Speichern"),
 		QStringLiteral("Speichern unter …"),
+		QStringLiteral("Hilfe"),
+		QStringLiteral("Über …"),
 		QStringLiteral("Person"),
 		QStringLiteral("Personen-ID:"),
 		QStringLiteral("Name"),
@@ -118,6 +122,16 @@ IsWithinComboBox(const QWidget& aWidget) {
 		}
 	}
 	return false;
+}
+
+// A part Qt creates for itself, which the user does not operate by keyboard: the header of a table,
+// the button in the corner of its headers, and the button of a menu bar for menus that do not fit.
+bool
+IsInternalToQt(const QWidget& aWidget) {
+	return qobject_cast<const QHeaderView*>(&aWidget) != nullptr
+		   || aWidget.inherits("QTableCornerButton")
+		   || (qobject_cast<const QAbstractButton*>(&aWidget) != nullptr
+			   && qobject_cast<const QMenuBar*>(aWidget.parentWidget()) != nullptr);
 }
 
 // Every text the window shows, as shown.
@@ -249,7 +263,7 @@ TabReachesEveryFieldAndButton() {
 							 || qobject_cast<const QPlainTextEdit*>(widget) != nullptr
 							 || qobject_cast<const QAbstractItemView*>(widget) != nullptr
 							 || qobject_cast<const QAbstractButton*>(widget) != nullptr;
-		if (isField && !IsWithinComboBox(*widget)) {
+		if (isField && !IsWithinComboBox(*widget) && !IsInternalToQt(*widget)) {
 			fields.push_back(widget);
 		}
 	}

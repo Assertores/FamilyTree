@@ -2,20 +2,25 @@
 
 // The Mediator of the Data Entry Tool (docs/decisions/adr_0038.md): owns the Person File document
 // and the windows, runs every command on the current document, and is the only part that replaces
-// the document. Stub: the implementation adds the windows and their widgets.
+// the document.
 
+#include "command.hpp"
 #include "commands.hpp"
 #include "person_file_document.hpp"
 #include "user_questions.hpp"
 
+#include <QCoreApplication>
 #include <filesystem>
 #include <functional>
 #include <memory>
 #include <optional>
 
+class MainWindow;
 class QWidget;
 
 class Mediator : public FileActions {
+	Q_DECLARE_TR_FUNCTIONS(Mediator)
+
 public:
 	// Built with only what differs in the tests: the user questions, and the function that ends
 	// the application.
@@ -44,11 +49,13 @@ protected:
 	[[nodiscard]] QWidget& Window();
 
 private:
+	// Shows the whole document, after it was replaced.
+	void PrivShowPerson();
+
 	// Only ever assigned, never replaced as an object, as a running command holds a reference.
 	PersonFileDocument myDocument;
 	std::optional<std::filesystem::path> myPersonFile;
-	// Handed to the file commands once the factories exist; unused by the stub.
-	[[maybe_unused]] UserQuestions& myQuestions;
+	UserQuestions& myQuestions;
 	std::function<void()> myEndApplication;
-	std::unique_ptr<QWidget> myWindow;
+	std::unique_ptr<MainWindow> myWindow;
 };

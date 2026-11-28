@@ -1,0 +1,14 @@
+Dieses Programm verwendet Qt (https://www.qt.io) unter der GNU Lesser General
+Public License, Version 3. Ihr Text steht in LGPL-3.0.txt, der Text der GNU
+General Public License, auf der sie aufbaut, in GPL-3.0.txt. Welche Version von
+Qt verwendet wird, zeigt das Programm im Menü „Hilfe“ unter „Über …“. Die
+Dateien von Qt liegen unverändert neben dem Programm und können durch eine
+andere Version ersetzt werden. Der Quelltext von Qt steht unter
+https://download.qt.io/archive/qt/.
+
+This program uses Qt (https://www.qt.io) under the GNU Lesser General Public
+License, version 3. Its text is in LGPL-3.0.txt, the text of the GNU General
+Public License it builds on in GPL-3.0.txt. Which version of Qt is used is shown
+by the program in the menu "Hilfe" under "Über …". The files of Qt lie unchanged
+next to the program, and can be replaced by another version. The source code of
+Qt is available at https://download.qt.io/archive/qt/.

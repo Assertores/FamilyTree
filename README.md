@@ -2,13 +2,47 @@
 <!-- What the product is and who it is for, in a few sentences, in the words of its users. -->
 Family Tree keeps the history of your family readable for generations: its people, how they are related, their pictures and their recorded stories. The data lives in plain files that you can open without this program, one folder per person with a JSON file and its images and audio recordings, plus a CSV file of relations.
 
-At its heart is a small C library that reads these files and answers questions about your family: who someone is, who their parents, children, siblings and partners are, and which generation they belong to. On top of it sit applications to browse the family as a list, a search and a tree, to look at the pictures and listen to the stories.
+At its heart is a small C library that reads these files and answers questions about your family: who someone is, who their parents, children, siblings and partners are, and which generation they belong to. With the Data Entry Tool, you record the people of your family in a form, without writing these files by hand.
 
 ## Installation
 <!-- What a user needs before they start, and the steps to install or build the product, as commands they can copy. -->
+### Windows
+1. Copy the folder `FamilyTree-Windows`, which you get from the person who looks after the program, to a place of your choice.
+2. Start `DataEntryTool.exe` in it.
+
+Keep all files of the folder together; the program needs them.
+
+### Building it yourself
+You need clang, CMake 3.20 or newer, Ninja, and Qt 6.12 with its Linguist tools. From the root of the repository:
+```
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DFT_SANITIZERS=OFF -DFT_CLANG_TIDY=OFF -DBUILD_TESTING=OFF
+cmake --build build
+build/applications/data_entry/DataEntryTool
+```
 
 ## Usage
 <!-- What users can do with the product: one subsection per feature that is `Implemented` or `Done`, with a short example. Features that are not implemented yet are left out. -->
+The Data Entry Tool is in German. The names of its menus, fields and buttons below are the ones it shows.
+
+### Entering a new person
+1. Start the Data Entry Tool. It opens with an empty form; "Datei", "Neu" (Ctrl+N) gives you another one.
+2. Enter a "Personen-ID", a whole number that no other person of your family has. Without it, the person cannot be saved.
+3. Fill in what you know, in your own words, e.g. "um 1850" as a date of birth. Leave the rest empty: an empty field means that the Detail is unknown. If you know that there was none, e.g. no title of nobility, check "gibt es nicht" beside the field.
+4. Choose "Datei", "Speichern" (Ctrl+S). The first time, you choose the folder of this person, e.g. `19_Anna_Huber` inside the folder of your family, or create it with the button for a new folder. The person is saved in it as `data.json`.
+5. Once the person is saved, you can add their recording and pictures with "…" and "+ …". Copy these files into the folder of the person first.
+
+How the fields work:
+- **First names, last names and professions:** press Enter after each one. A double click changes one, the × removes it, and dragging changes the order.
+- **Places of residence and pictures:** "+" adds a row, the × beside a row removes it, and dragging changes the order. A double click on a cell of a place of residence changes it. Any part of a place of residence may stay empty.
+- **Keyboard:** Tab moves through the form. Alt and the underlined letter of a label jump to its field.
+
+### Correcting a person
+1. Choose "Datei", "Öffnen …" (Ctrl+O), and the `data.json` in the folder of the person.
+2. Change what you want, e.g. add a date of death.
+3. Choose "Datei", "Speichern". "Speichern unter …" (Ctrl+Shift+S) saves the person into another folder instead.
+
+If you start a new person, open another one or close the window with unsaved changes, the program asks whether to save them ("Speichern"), discard them ("Verwerfen") or go back ("Abbrechen").
+
 <!-- TEMPLATE
 ### FEATURE
 What it does, and an example.
@@ -16,6 +50,53 @@ What it does, and an example.
 
 ## Troubleshooting
 <!-- Problems users run into, e.g. from the error scenarios of the features or from questions users asked: how they recognize the problem, e.g. the exact error message, and what they can do about it themselves. -->
+### The person ID is missing
+```
+Bitte geben Sie eine Personen-ID ein. Ohne sie kann die Person nicht gespeichert werden.
+```
+Enter a whole number in "Personen-ID" and save again.
+
+### The person ID is already used
+```
+Die Personen-ID 7 wird schon von „7_Karl_Huber/data.json“ verwendet. Jede Person braucht eine eigene Personen-ID.
+```
+Another person in the same folder of your family has this ID. Choose "Abbrechen" and enter another one. "Trotzdem speichern" saves the person anyway, e.g. while you renumber several people; until every ID is used only once, only one of the two people is read.
+
+### The folder already holds a person
+```
+„7_Karl_Huber/data.json“ gibt es schon. Beim Speichern wird die Person darin ersetzt.
+```
+Choose "Abbrechen", save again, and choose or create another folder. "Ersetzen" overwrites the person in that folder, who cannot be brought back.
+
+### A picture or recording is not in the folder of the person
+```
+„hochzeit.jpg“ liegt nicht im Ordner „19_Anna_Huber“. Kopieren Sie die Datei zuerst in diesen Ordner und wählen Sie sie dann dort aus.
+```
+Copy the file into the folder of the person, or into a folder inside it, then choose the copy.
+
+### The buttons for the recording and the pictures are grey
+The person has not been saved yet, so there is no folder to look in. Save the person first.
+
+### A file cannot be opened
+```
+„19_Anna_Huber/data.json“ konnte nicht gelesen werden. Prüfen Sie, ob Sie die Datei öffnen dürfen.
+```
+The file is missing, or you may not read it. Check that it still exists, and its permissions.
+```
+„19_Anna_Huber/data.json“ ist keine Personendatei und kann nicht geöffnet werden.
+```
+Either you chose another kind of file, or the file was damaged, e.g. by editing it by hand. A text editor shows its content; it has to be valid JSON in UTF-8, with a "Version" and an "Id".
+```
+„19_Anna_Huber/data.json“ wurde mit einer anderen Version des Programms geschrieben und kann nicht geöffnet werden.
+```
+Open the file with the version of the program it was written with.
+
+### The person cannot be saved
+```
+„19_Anna_Huber/data.json“ konnte nicht gespeichert werden. Prüfen Sie, ob der Ordner beschreibbar ist und der Datenträger nicht voll ist. Ihre Eingaben sind noch im Formular.
+```
+Nothing you entered is lost. Make room on the disk, or choose another folder with "Speichern unter …".
+
 <!-- TEMPLATE
 ### PROBLEM, in a few words as the user sees it
 ```
@@ -26,6 +107,11 @@ What causes it, and the steps to solve it.
 
 ## Limitations
 <!-- What a user might expect and the product does not do: non-goals of the vision, and technical debt that users notice. -->
+- Pictures and recordings are not copied into the folder of the person; you copy them there yourself.
+- Relations between people are not entered in the Data Entry Tool, but in the file `relations.csv`.
+- There is no undo, except in the field you are typing in.
+- A single part of a place of residence, e.g. its end, cannot be marked as "gibt es nicht", only the places of residence as a whole.
+- A `data.json` written by hand gets another layout when it is saved, and if a key appears twice in it, only the last one is kept.
 <!-- TEMPLATE
 - LIMITATION
 -->

@@ -28,6 +28,8 @@ public:
 	// Without a Person File, the message Unsaved New Person.
 	virtual UnsavedAnswer AskUnsavedChanges(
 		const std::optional<std::filesystem::path>& aPersonFile) = 0;
+	// Whether the user chose Replace.
+	virtual bool AskPersonFileExists(const std::filesystem::path& aPersonFile) = 0;
 	// Whether the user chose Save Anyway.
 	virtual bool AskPersonIdAlreadyUsed(
 		long long aPersonId,
@@ -41,4 +43,5 @@ public:
 	virtual void ShowMediaOutsidePersonFolder(
 		const std::filesystem::path& aMedia,
 		const std::filesystem::path& aPersonFolder) = 0;
+	virtual void ShowAbout() = 0;
 };

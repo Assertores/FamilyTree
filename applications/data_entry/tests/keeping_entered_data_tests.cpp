@@ -330,6 +330,62 @@ SavingAnywayWritesThePersonFile() {
 	return true;
 }
 
+// docs/requirements/req_0056.md,
+// docs/features/ftr_0007.md#saving-into-a-person-folder-that-is-already-used
+bool
+CancellingAtAPersonFileThatExistsKeepsIt() {
+	const DiskFolder disk;
+	disk.Write("7_Karl_Huber/data.json", test::PersonFile(7));
+	const std::string before = disk.Read("7_Karl_Huber/data.json");
+	Form form;
+	EnterAnna(form);
+	form.questions.personFolders.emplace_back(disk / "7_Karl_Huber");
+	form.questions.personFileExistsAnswers.push_back(false);
+	form.Run<SaveCommand>();
+	CHECK(
+		form.questions.log,
+		(Strings{
+			"ChoosePersonFolder",
+			"AskPersonFileExists " + (disk / "7_Karl_Huber/data.json").u8string()}));
+	CHECK(disk.Read("7_Karl_Huber/data.json"), before);
+	CHECK(form.Details().firstNames, TextList(Strings{"Anna"}));
+	CHECK(form.IsDirty(), true);
+	CHECK(form.mediator.PersonFile().has_value(), false);
+	return true;
+}
+
+// docs/requirements/req_0056.md,
+// docs/features/ftr_0007.md#saving-into-a-person-folder-that-is-already-used
+bool
+ReplacingWritesThePersonFile() {
+	const DiskFolder disk;
+	disk.Write("7_Karl_Huber/data.json", test::PersonFile(7));
+	Form form;
+	EnterAnna(form);
+	form.questions.personFolders.emplace_back(disk / "7_Karl_Huber");
+	form.questions.personFileExistsAnswers.push_back(true);
+	form.Run<SaveCommand>();
+	const auto saved = Reopen(disk / "7_Karl_Huber/data.json");
+	CHECK(saved.has_value(), true);
+	CHECK(saved->id, std::optional<long long>(19));
+	CHECK(form.IsDirty(), false);
+	return true;
+}
+
+// docs/requirements/req_0056.md, docs/decisions/adr_0038.md
+bool
+SavingIntoItsOwnPersonFolderDoesNotAsk() {
+	const DiskFolder disk;
+	Form form;
+	OpenAnna(disk, form);
+	form.Execute(EnterDateOfDeath("1921"));
+	form.questions.personFolders.emplace_back(disk / "19_Anna");
+	form.Run<SaveAsCommand>();
+	CHECK(form.questions.log, (Strings{"ChoosePersonFolder"}));
+	CHECK(form.IsDirty(), false);
+	return true;
+}
+
 // docs/requirements/req_0056.md, docs/decisions/adr_0038.md
 bool
 ATagTypedWithoutEnterIsSavedWhenClosing() {
@@ -372,6 +428,9 @@ KeepingEnteredDataSuite() {
 	result &= RUN(AFailedSaveKeepsTheForm);
 	result &= RUN(CancellingAtAPersonIdAlreadyUsedKeepsTheForm);
 	result &= RUN(SavingAnywayWritesThePersonFile);
+	result &= RUN(CancellingAtAPersonFileThatExistsKeepsIt);
+	result &= RUN(ReplacingWritesThePersonFile);
+	result &= RUN(SavingIntoItsOwnPersonFolderDoesNotAsk);
 	result &= RUN(ATagTypedWithoutEnterIsSavedWhenClosing);
 	return result;
 }

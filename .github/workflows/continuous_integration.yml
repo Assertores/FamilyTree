@@ -148,9 +148,8 @@ jobs:
       id: test
       run: ctest --test-dir build --output-on-failure
 
-    # Bundles every installed executable with Qt, the German Qt translations and the license. The
-    # Applications add their install rules once they exist; until then the folder holds the license
-    # only.
+    # Bundles every installed executable with Qt, the German Qt translations and the license texts
+    # of the project and of Qt.
     - name: Bundle
       id: bundle
       if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -158,6 +157,7 @@ jobs:
         cmake --install build --prefix deploy
         New-Item -ItemType Directory -Force deploy | Out-Null
         Copy-Item LICENSE deploy/LICENSE.txt
+        Copy-Item licenses deploy/licenses -Recurse
         $windeployqt = Join-Path $env:QT_ROOT_DIR "bin/windeployqt.exe"
         foreach ($executable in Get-ChildItem deploy -Recurse -Filter *.exe) {
           & $windeployqt --release --translations de $executable.FullName
