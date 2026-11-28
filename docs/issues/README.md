@@ -10,6 +10,8 @@
 
 ## Data Entry Tool
 - [TDR 0003](tdr_0003.md) Saving a Person Id that is already used
+- [TDR 0004](tdr_0004.md) Data Entry Tool keeps the last of two equal keys
+- [TDR 0005](tdr_0005.md) Data Entry Tool refuses a Person File with invalid UTF-8
 
 <!-- TEMPLATE
 ## TOPIC

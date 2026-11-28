@@ -162,7 +162,7 @@ flowchart TB
     collector -->|chooses files| dialogs
     dialogs -->|path to open or save| file
     file -->|Details of a reopened Person| form
-    form -->|entered Details| file
+    form -->|changes, entry by entry| file
     file -->|reads and writes Person Files| data
     translations -.->|German text| entry
     classDef external fill:#999,color:#fff
@@ -171,7 +171,7 @@ flowchart TB
 | Name | Technology | Description |
 | ---: | :--- | :--- |
 | Form | Qt Widgets | every Detail, the Person Id and the Media references of a Person |
-| Person File reader and writer | QJsonDocument | the class `PersonFileDocument`: reads a Person File into the form, and writes it in the current Format Version; keeps the keys it does not know, which the structs of the Library would drop. Its interface uses standard C++ types only, so it is tested without the form |
+| Person File reader and writer | QJsonDocument | the class `PersonFileDocument`: reads a Person File into the form, and writes it in the current Format Version; keeps the keys it does not know, which the structs of the Library would drop, and changes only the entry the form names, see [ADR 0037](decisions/adr_0037.md). Its interface uses standard C++ types only, so it is tested without the form |
 | File dialogs | QFileDialog | choose the Person File to open, and where to save it |
 | Translations | Qt Linguist files | all text of the user interface, German first |
 
