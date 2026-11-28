@@ -18,7 +18,11 @@ Questions about the project that are not answered yet. Once a question is answer
 
 - **OQ 0030** A Place of Residence has a name, a start date and an end date, each of which may be missing or an empty text in a Person File. The Data Entry Tool keeps both as they are, but offers no way to mark a single part as known not to exist, e.g. a Place of Residence whose end date is known not to exist because the Person lived there until their death, and the Browsing Application has no way yet to show the difference. Should the parts of a Place of Residence be told apart like Details, and how would the data collector enter that?
 
-- **OQ 0029** Do the Applications write a log file, e.g. so that a data collector who reports a problem can send it along? If so, where is it written, what does it hold besides the version of the Application, e.g. the Trace of the Library, and how long is it kept? The menu "Hilfe" of the Data Entry Tool does not show its version, on the assumption that the log file holds it.
+- **OQ 0029** Do the Applications write a log file, e.g. so that a data collector who reports a problem can send it along? If so, where is it written, what does it look like, what does it hold besides the version of the Application, e.g. the Trace of the Library, and how long is it kept? The menu "Hilfe" of the Data Entry Tool does not show its version, on the assumption that the log file holds it. The Data Entry Tool does not use the Library, so it has no Trace: what would it log, e.g. the commands it ran and the files it opened and saved, without the private Details of the family?
+
+- **OQ 0031** The program in the Windows artifact probably needs the Visual C++ runtime of Microsoft, and `windeployqt` may only add its installer. Does the Data Entry Tool start on a computer without Qt and without this runtime? If not, does the artifact bundle the runtime, or does the [README](../README.md) tell the user to install it?
+
+- **OQ 0032** What does the data collector use Save As of the Data Entry Tool for? Saved into another Person Folder, the references to the Media stay as they are, so the Media are missing there. The old Person File stays too, so within one Data Folder the warning Person Id Already Used always appears. Should Save As go, warn that the Media stay behind, or copy them, as the [vision](vision.md#could-have-stretch) plans it for the Media as a stretch goal?
 
 ## Answered
 <!-- Answered questions with their ID unchanged, and a link to where the answer was recorded. -->

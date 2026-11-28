@@ -62,6 +62,8 @@
 - [REQ 0004](req_0004.md) Translatable user interface
 - [REQ 0046](req_0046.md) German user interface
 - [REQ 0057](req_0057.md) Reaching every field from the keyboard
+- [REQ 0058](req_0058.md) Color scheme of the operating system
+- [REQ 0059](req_0059.md) Naming the Runtime Dependencies
 
 ## Longevity and Portability
 - [REQ 0035](req_0035.md) Programming language of the Library

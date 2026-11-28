@@ -131,6 +131,9 @@ A CSV file in a [Data Folder](#data-folder) that lists the [Relations](#relation
 ### Relationship
 A free text that describes a [Relation](#relation) from the point of view of the first [Person](#person), e.g. "stepfather".
 
+### Runtime Dependency
+External software that an [Application](#application) needs while it runs, and is passed on with, e.g. Qt. Each one has a record with the scope Runtime in the [dependencies](dependencies/README.md); software that is only needed to develop the project is none.
+
 ### Sibling
 Two [Persons](#person) are Siblings if they have at least one [Parent](#parent) in common.
 

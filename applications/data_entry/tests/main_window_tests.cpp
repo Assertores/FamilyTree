@@ -7,6 +7,8 @@
 
 #include <check.hpp>
 #include <german_translations.hpp>
+#include <qtestkeyboard.h>
+#include <qtestsupport_widgets.h>
 
 #include <QAbstractButton>
 #include <QAbstractItemModel>
@@ -22,10 +24,12 @@
 #include <QMenuBar>
 #include <QObject>
 #include <QPlainTextEdit>
+#include <QPoint>
 #include <QString>
 #include <QWidget>
 #include <Qt>
 #include <QtTypes>
+#include <algorithm>
 #include <set>
 #include <string>
 #include <vector>
@@ -281,6 +285,44 @@ TabReachesEveryFieldAndButton() {
 	return true;
 }
 
+// Tab reaches the × of every tag in the order shown, and then the field after the tags, also once
+// tags were added. docs/requirements/req_0057.md, docs/user_interface.md#principles
+bool
+TabReachesTheTagsInTheOrderShown() {
+	Form form;
+	QWidget& window = form.mediator.Window();
+	window.activateWindow();
+	CHECK(QTest::qWaitForWindowActive(&window), true);
+	const QLabel* label = LabelShowing(window, QStringLiteral("First Names:"));
+	CHECK(label != nullptr, true);
+	QWidget* input = label->buddy();
+	const QLabel* before = LabelShowing(window, QStringLiteral("Title:"));
+	const QLabel* after = LabelShowing(window, QStringLiteral("Title of Nobility:"));
+	CHECK(before != nullptr && after != nullptr, true);
+	input->setFocus();
+	for (const char* name : {"Anna", "Maria", "Rosa"}) {
+		QTest::keyClicks(input, QString::fromLatin1(name));
+		QTest::keyClick(input, Qt::Key_Return);
+	}
+	before->buddy()->setFocus();
+	// The check box of the title, then the first names until the title of nobility.
+	QTest::keyClick(window.focusWidget(), Qt::Key_Tab);
+	QTest::keyClick(window.focusWidget(), Qt::Key_Tab);
+	std::vector<int> buttonPositions;
+	for (int count = 0; count < 3; ++count) {
+		const QWidget* focused = window.focusWidget();
+		CHECK(qobject_cast<const QAbstractButton*>(focused) != nullptr, true);
+		CHECK(input->parentWidget()->isAncestorOf(focused), true);
+		buttonPositions.push_back(focused->mapTo(&window, QPoint()).x());
+		QTest::keyClick(window.focusWidget(), Qt::Key_Tab);
+	}
+	CHECK(std::is_sorted(buttonPositions.begin(), buttonPositions.end()), true);
+	CHECK(window.focusWidget() == input, true);
+	QTest::keyClick(window.focusWidget(), Qt::Key_Tab);
+	CHECK(window.focusWidget() == after->buddy(), true);
+	return true;
+}
+
 } // namespace
 
 bool
@@ -289,5 +331,6 @@ MainWindowSuite() {
 	result &= RUN(ShowsEveryTextOfTheMainWindowInGerman);
 	result &= RUN(EveryLabelOfAFieldLeadsToItWithALetterOfItsOwn);
 	result &= RUN(TabReachesEveryFieldAndButton);
+	result &= RUN(TabReachesTheTagsInTheOrderShown);
 	return result;
 }

@@ -16,6 +16,8 @@
 #include <user_questions.hpp>
 
 #include <QLabel>
+#include <QLineEdit>
+#include <QPushButton>
 #include <QString>
 #include <QWidget>
 #include <filesystem>
@@ -410,6 +412,51 @@ ATagTypedWithoutEnterIsSavedWhenClosing() {
 	return true;
 }
 
+// The editor of the cell of the table that is being changed.
+QWidget*
+CellEditor(const QWidget& aTable) {
+	for (QLineEdit* editor : aTable.findChildren<QLineEdit*>()) {
+		if (!editor->isHidden()) {
+			return editor;
+		}
+	}
+	return nullptr;
+}
+
+// Saving must not mistake the closed editor of another cell for the one being changed.
+// docs/requirements/req_0056.md, docs/decisions/adr_0038.md
+bool
+ACellTypedWithoutEnterIsSavedWhenClosing() {
+	const DiskFolder disk;
+	Form form;
+	form.Execute(SetPersonId(19));
+	QWidget& window = form.mediator.Window();
+	window.activateWindow();
+	CHECK(QTest::qWaitForWindowActive(&window), true);
+	const QWidget* table = InputLabelled(window, QStringLiteral("Places of Residence:"));
+	CHECK(table != nullptr, true);
+	auto* add = table->parentWidget()->findChild<QPushButton*>();
+	CHECK(add != nullptr, true);
+	for (const char* place : {"Bonn", "Hamburg"}) {
+		// Leaves the cell typed before, and starts the next one.
+		add->setFocus();
+		add->click();
+		QWidget* editor = CellEditor(*table);
+		CHECK(editor != nullptr, true);
+		QTest::keyClicks(editor, QString::fromLatin1(place));
+	}
+	form.questions.unsavedAnswers.push_back(UnsavedAnswer::Save);
+	form.questions.personFolders.emplace_back(disk / "19_Rosa");
+	form.Run<CloseCommand>();
+	const auto saved = Reopen(disk / "19_Rosa/data.json");
+	CHECK(saved.has_value(), true);
+	CHECK(saved->placesOfResidence.has_value(), true);
+	CHECK(saved->placesOfResidence->size(), 2U);
+	CHECK(saved->placesOfResidence->at(0).name, std::string("Bonn"));
+	CHECK(saved->placesOfResidence->at(1).name, std::string("Hamburg"));
+	return true;
+}
+
 } // namespace
 
 bool
@@ -432,5 +479,6 @@ KeepingEnteredDataSuite() {
 	result &= RUN(ReplacingWritesThePersonFile);
 	result &= RUN(SavingIntoItsOwnPersonFolderDoesNotAsk);
 	result &= RUN(ATagTypedWithoutEnterIsSavedWhenClosing);
+	result &= RUN(ACellTypedWithoutEnterIsSavedWhenClosing);
 	return result;
 }

@@ -102,7 +102,9 @@ if(BUILD_TESTING)
 		"tests/keeping_entered_data_tests.cpp"
 		"tests/keeping_entered_data_tests.hpp"
 		"tests/main_window_tests.cpp"
-		"tests/main_window_tests.hpp")
+		"tests/main_window_tests.hpp"
+		"tests/runtime_dependencies_tests.cpp"
+		"tests/runtime_dependencies_tests.hpp")
 
 	# Qt Test only simulates input (docs/decisions/adr_0036.md).
 	target_link_libraries(
@@ -111,4 +113,25 @@ if(BUILD_TESTING)
 	ft_clang_tidy_for_tests(DataEntryFormTests)
 
 	add_test(NAME DataEntryFormTests COMMAND DataEntryFormTests)
+
+	# End-to-end tests from the scenarios of the features. They are here instead of in
+	# tests/end_to_end/, as those are built without Qt too.
+	add_executable(
+		DataEntryEndToEndTests
+		"tests/end_to_end/correcting_tests.cpp"
+		"tests/end_to_end/correcting_tests.hpp"
+		"tests/end_to_end/data_entry_tool.cpp"
+		"tests/end_to_end/data_entry_tool.hpp"
+		"tests/end_to_end/editing_lists_tests.cpp"
+		"tests/end_to_end/editing_lists_tests.hpp"
+		"tests/end_to_end/entering_tests.cpp"
+		"tests/end_to_end/entering_tests.hpp"
+		"tests/end_to_end/main.cpp"
+		"tests/end_to_end/person_file_support.hpp")
+	target_link_libraries(
+		DataEntryEndToEndTests PRIVATE DataEntryForm Qt6::Test FamilyTree::TestSupport)
+	ft_enable_warnings(DataEntryEndToEndTests)
+	ft_clang_tidy_for_tests(DataEntryEndToEndTests)
+
+	add_test(NAME DataEntryEndToEndTests COMMAND DataEntryEndToEndTests)
 endif()

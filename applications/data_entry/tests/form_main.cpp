@@ -3,6 +3,7 @@
 
 #include "keeping_entered_data_tests.hpp"
 #include "main_window_tests.hpp"
+#include "runtime_dependencies_tests.hpp"
 
 #include <check.hpp>
 
@@ -21,5 +22,6 @@ main(int argc, char** argv) { // NOLINT(misc-const-correctness): main must take 
 	auto result = SETUP(argc, argv);
 	result &= KeepingEnteredDataSuite();
 	result &= MainWindowSuite();
+	result &= RuntimeDependenciesSuite();
 	return result;
 }
