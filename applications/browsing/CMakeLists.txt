@@ -134,4 +134,31 @@ if(BUILD_TESTING)
 	ft_clang_tidy_for_tests(BrowsingWindowTests)
 
 	add_test(NAME BrowsingWindowTests COMMAND BrowsingWindowTests)
+
+	# End-to-end tests from the scenarios of the features, in the window. They are here instead of in
+	# tests/end_to_end/, as those are built without Qt too.
+	add_executable(
+		BrowsingEndToEndTests
+		"tests/disk_folder.hpp"
+		"tests/end_to_end/browsing_application.cpp"
+		"tests/end_to_end/browsing_application.hpp"
+		"tests/end_to_end/details_tests.cpp"
+		"tests/end_to_end/details_tests.hpp"
+		"tests/end_to_end/main.cpp"
+		"tests/end_to_end/opening_tests.cpp"
+		"tests/end_to_end/opening_tests.hpp"
+		"tests/end_to_end/relations_tests.cpp"
+		"tests/end_to_end/relations_tests.hpp"
+		"tests/end_to_end/searching_tests.cpp"
+		"tests/end_to_end/searching_tests.hpp")
+	target_include_directories(
+		BrowsingEndToEndTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
+	target_compile_definitions(
+		BrowsingEndToEndTests PRIVATE FT_TEST_DATA="${PROJECT_SOURCE_DIR}/tests/data")
+	target_link_libraries(
+		BrowsingEndToEndTests PRIVATE BrowsingWindow Qt6::Test FamilyTree::TestSupport)
+	ft_enable_warnings(BrowsingEndToEndTests)
+	ft_clang_tidy_for_tests(BrowsingEndToEndTests)
+
+	add_test(NAME BrowsingEndToEndTests COMMAND BrowsingEndToEndTests)
 endif()

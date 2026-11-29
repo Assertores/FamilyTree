@@ -349,7 +349,7 @@ The tab Relations:
 - **Pictures and Recording:** the Pictures of the selected Person stand below the Details. The player is a bar below all other parts, so that it stays in reach while the family member walks on.
 
 ### Warnings
-Scenarios: [Seeing what conflicts](features/ftr_0001.md#seeing-what-conflicts), [A malformed Person File](features/ftr_0001.md#a-malformed-person-file)
+Scenarios: [Seeing what conflicts](features/ftr_0001.md#seeing-what-conflicts), [Closing while the warnings are shown](features/ftr_0001.md#closing-while-the-warnings-are-shown), [A malformed Person File](features/ftr_0001.md#a-malformed-person-file)
 
 ```plantuml
 @startsalt
@@ -376,7 +376,7 @@ Scenarios: [Seeing what conflicts](features/ftr_0001.md#seeing-what-conflicts), 
 
 - **List:** one entry per Question that returned warnings while the Data Folder was opened, or that failed, with the path the Question asked about, in the Data Folder. The first one is selected.
 - **Trace:** the Trace of the selected Question, exactly as the Library wrote it, in English.
-- **Not blocking:** the window stays open beside the Main Window, and is closed when another Data Folder is opened.
+- **Not blocking:** the window stays open beside the Main Window, and is closed when another Data Folder is opened, or the Main Window is closed, which ends the Browsing Application.
 
 ### Messages
 <!-- The message boxes of the application: warnings, errors and questions to the user, with their text, in the original language if the texts are translated. What happens after the user answers is told by the scenario. -->

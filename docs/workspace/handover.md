@@ -60,6 +60,7 @@ Notes from writing the documentation that matter for implementing the source cod
 
 - The other Data Folders in `tests/data/` belong to the end-to-end tests. Each is small on purpose and holds only what its scenarios need, so a test that needs more gets a Data Folder of its own instead of extending one. `family_tree/` is shared by the four scenarios of [FTR 0004](../features/ftr_0004.md); its test names the Persons by the letters of the scenarios. The Pictures and the Recording in `media/` are real files, a PNG and a second of silence as WAV, so that the Qt tests of the carousel and the story player can show and play them.
 - Piping the output of `EndToEndTests` loses its end, as with the unit tests, because LeakSanitizer ends the process without flushing; use `stdbuf -oL` to see every result.
+- On the invisible platform of the tests, as on Wayland and X11, no window is active right after a message box closed. Debug output of Qt goes to the system journal instead of the terminal unless `QT_FORCE_STDERR_LOGGING=1` is set.
 
 ## Other
 <!-- Anything else worth knowing before starting the implementation. -->

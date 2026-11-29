@@ -96,8 +96,8 @@ ANameWithoutAnyTextIsUnknown() {
 bool
 SortsAsGermanDoes() {
 	CHECK(
-		Sorted({Named(1, "", "Öztürk"), Named(2, "", "Müller"), Named(3, "", "Oster")}),
-		(Ids{2, 3, 1}));
+		Sorted({Named(1, "", "Pohl"), Named(2, "", "Öztürk"), Named(3, "", "Müller")}),
+		(Ids{3, 2, 1}));
 	CHECK(
 		Sorted({Named(1, "Zoe", "Huber"), Named(2, "Änne", "Huber"), Named(3, "Bert", "Huber")}),
 		(Ids{2, 3, 1}));

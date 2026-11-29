@@ -258,15 +258,15 @@ NobodyMayBeFound() {
 bool
 TheCardsAreShownInTheirOrder() {
 	DiskFolder folder;
-	folder.AddPerson(1, "1", R"("LastNames": ["Öztürk"])")
-		.AddPerson(2, "2", R"("LastNames": ["Müller"])")
-		.AddPerson(3, "3", R"("LastNames": ["Oster"])")
+	folder.AddPerson(1, "1", R"("LastNames": ["Pohl"])")
+		.AddPerson(2, "2", R"("LastNames": ["Öztürk"])")
+		.AddPerson(3, "3", R"("LastNames": ["Müller"])")
 		.SetRelations({});
 	Browser browser;
 	browser.Open(folder);
 	browser.Press("Search");
-	const int first = browser.CardOf(2)->y();
-	const int second = browser.CardOf(3)->y();
+	const int first = browser.CardOf(3)->y();
+	const int second = browser.CardOf(2)->y();
 	const int third = browser.CardOf(1)->y();
 	CHECK(first < second && second < third, true);
 	return true;
