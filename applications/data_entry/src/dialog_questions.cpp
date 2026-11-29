@@ -1,5 +1,6 @@
 #include "dialog_questions.hpp"
 
+#include "person_file_document.hpp"
 #include "qt_conversions.hpp"
 #include "user_questions.hpp"
 
@@ -12,6 +13,7 @@
 #include <QString>
 #include <QVersionNumber>
 #include <Qt>
+#include <QtContainerFwd>
 #include <filesystem>
 #include <optional>
 
@@ -129,6 +131,16 @@ DialogQuestions::AskPersonIdAlreadyUsed(
 		tr("Cancel"));
 }
 
+bool
+DialogQuestions::AskPersonFileChanged(const std::filesystem::path& aPersonFile) {
+	return PrivAsk(
+		tr("\"%1\" was changed by another program since it was opened. Saving replaces that "
+		   "change.")
+			.arg(ShownPersonFile(aPersonFile)),
+		tr("Replace"),
+		tr("Cancel"));
+}
+
 void
 DialogQuestions::ShowOtherFormatVersion(const std::filesystem::path& aPersonFile) {
 	PrivShow(tr("\"%1\" was written by another version of the program and cannot be opened.")
@@ -145,6 +157,23 @@ void
 DialogQuestions::ShowFileNotReadable(const std::filesystem::path& aPersonFile) {
 	PrivShow(tr("\"%1\" could not be read. Check that you may open it.")
 				 .arg(ShownPersonFile(aPersonFile)));
+}
+
+void
+DialogQuestions::ShowHiddenFields(
+	const std::filesystem::path& aPersonFile,
+	const HiddenFields& aHidden) {
+	QStringList names;
+	for (const TextField field : aHidden.texts) {
+		names.append(PrivName(field));
+	}
+	for (const ListField field : aHidden.lists) {
+		names.append(PrivName(field));
+	}
+	// Both at once, so that a "%2" in the name of a folder is not replaced.
+	PrivShow(tr("\"%1\" holds values that cannot be shown: %2. They are kept as long as nothing is "
+				"entered in these fields; a new entry replaces them.")
+				 .arg(ShownPersonFile(aPersonFile), names.join(QStringLiteral(", "))));
 }
 
 void
@@ -177,4 +206,46 @@ DialogQuestions::ShowAbout() {
 		   "folder \"licenses\" next to the program holds more about both.")
 			.arg(QLibraryInfo::version().toString()),
 		QMessageBox::Information);
+}
+
+QString
+DialogQuestions::PrivName(TextField aField) {
+	switch (aField) {
+	case TextField::Title:
+		return tr("Title");
+	case TextField::TitleOfNobility:
+		return tr("Title of Nobility");
+	case TextField::Gender:
+		return tr("Gender");
+	case TextField::DateOfBirth:
+		return tr("Date of Birth");
+	case TextField::PlaceOfBirth:
+		return tr("Place of Birth");
+	case TextField::DateOfDeath:
+		return tr("Date of Death");
+	case TextField::PlaceOfDeath:
+		return tr("Place of Death");
+	case TextField::Remarks:
+		return tr("Remarks");
+	case TextField::Recording:
+		return tr("Recording");
+	}
+	return {}; // a value outside the enum, which has no name
+}
+
+QString
+DialogQuestions::PrivName(ListField aField) {
+	switch (aField) {
+	case ListField::FirstNames:
+		return tr("First Names");
+	case ListField::LastNames:
+		return tr("Last Names");
+	case ListField::Professions:
+		return tr("Professions");
+	case ListField::PlacesOfResidence:
+		return tr("Places of Residence");
+	case ListField::Pictures:
+		return tr("Pictures");
+	}
+	return {}; // a value outside the enum, which has no name
 }

@@ -5,6 +5,7 @@
 // and shown, and in which order. A question without a scripted answer cancels, and is logged as
 // unexpected.
 
+#include <person_file_document.hpp>
 #include <user_questions.hpp>
 
 #include <deque>
@@ -22,6 +23,7 @@ public:
 	std::deque<UnsavedAnswer> unsavedAnswers;
 	std::deque<bool> personFileExistsAnswers;
 	std::deque<bool> personIdAlreadyUsedAnswers;
+	std::deque<bool> personFileChangedAnswers;
 
 	// What the user was asked and shown, in order.
 	std::vector<std::string> log;
@@ -62,6 +64,11 @@ public:
 		return PrivTake(personIdAlreadyUsedAnswers, false);
 	}
 
+	bool AskPersonFileChanged(const std::filesystem::path& aPersonFile) override {
+		log.push_back("AskPersonFileChanged " + aPersonFile.u8string());
+		return PrivTake(personFileChangedAnswers, false);
+	}
+
 	void ShowOtherFormatVersion(const std::filesystem::path& aPersonFile) override {
 		log.push_back("ShowOtherFormatVersion " + aPersonFile.u8string());
 	}
@@ -72,6 +79,14 @@ public:
 
 	void ShowFileNotReadable(const std::filesystem::path& aPersonFile) override {
 		log.push_back("ShowFileNotReadable " + aPersonFile.u8string());
+	}
+
+	void ShowHiddenFields(const std::filesystem::path& aPersonFile, const HiddenFields& aHidden)
+		override {
+		log.push_back(
+			"ShowHiddenFields " + aPersonFile.u8string() + " "
+			+ std::to_string(aHidden.texts.size()) + " texts, "
+			+ std::to_string(aHidden.lists.size()) + " lists");
 	}
 
 	void ShowPersonIdMissing() override { log.emplace_back("ShowPersonIdMissing"); }

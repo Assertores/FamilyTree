@@ -121,6 +121,82 @@ AnEntryBeingChangedIsSaved() {
 	return true;
 }
 
+// docs/features/ftr_0010.md#leaving-a-changed-entry
+bool
+TheFieldClickedIntoIsTheOneTypedInto() {
+	const DiskFolder disk;
+	DataEntryTool tool;
+	OpenWith(disk, tool, R"("FirstNames": ["Ana", "Maria"])");
+	tool.ChangeTag(QStringLiteral("Vornamen:"), 0);
+	tool.TypeText(QStringLiteral("Anna"));
+	tool.ClickInto(QStringLiteral("Titel:"));
+	tool.TypeText(QStringLiteral("Dr."));
+	tool.Save();
+	CHECK(JsonTexts(Saved(disk), QStringLiteral("FirstNames")), (Strings{"Anna", "Maria"}));
+	CHECK(Saved(disk).value(QStringLiteral("Title")).toString().toStdString(), "Dr.");
+	return true;
+}
+
+// docs/features/ftr_0010.md#typing-after-giving-up-a-change
+bool
+TypingAfterEscapeRemovesNothing() {
+	const DiskFolder disk;
+	DataEntryTool tool;
+	OpenWith(disk, tool, R"("FirstNames": ["Anna", "Maria"])");
+	tool.ChangeTag(QStringLiteral("Vornamen:"), 0);
+	tool.Press(Qt::Key_Escape);
+	tool.Press(Qt::Key_Space);
+	tool.Press(Qt::Key_Backspace);
+	tool.TypeText(QStringLiteral("Rosa"));
+	tool.Press(Qt::Key_Return);
+	CHECK(tool.Tags(QStringLiteral("Vornamen:")), (Strings{"Anna", "Maria", "Rosa"}));
+	return true;
+}
+
+// docs/features/ftr_0010.md#changing-an-entry-while-a-new-one-is-typed
+bool
+AnEntryIsChangedWhileANewOneIsTyped() {
+	const DiskFolder disk;
+	DataEntryTool tool;
+	OpenWith(disk, tool, R"("FirstNames": ["Ana"])");
+	tool.Type(QStringLiteral("Vornamen:"), QStringLiteral("Maria"));
+	tool.ChangeTag(QStringLiteral("Vornamen:"), 0);
+	tool.TypeText(QStringLiteral("Anna"));
+	tool.Press(Qt::Key_Return);
+	CHECK(tool.Tags(QStringLiteral("Vornamen:")), (Strings{"Anna", "Maria"}));
+	return true;
+}
+
+// docs/features/ftr_0010.md#removing-an-entry-while-another-one-is-changed
+bool
+AnEntryIsRemovedWhileAnotherOneIsChanged() {
+	for (const char* text : {"", "Annemarie Josephine", "A"}) {
+		const DiskFolder disk;
+		DataEntryTool tool;
+		OpenWith(disk, tool, R"("FirstNames": ["Ana", "Maria", "Rosa"])");
+		tool.ChangeTag(QStringLiteral("Vornamen:"), 0);
+		tool.TypeText(QString::fromLatin1(text));
+		tool.RemoveTag(QStringLiteral("Vornamen:"), 1);
+		const std::string expected = *text == '\0' ? "Ana" : text;
+		CHECK(tool.Tags(QStringLiteral("Vornamen:")), (Strings{expected, "Rosa"}));
+	}
+	return true;
+}
+
+// docs/features/ftr_0010.md#double-clicking-an-entry-that-is-being-changed
+bool
+AnotherDoubleClickKeepsWhatWasTyped() {
+	const DiskFolder disk;
+	DataEntryTool tool;
+	OpenWith(disk, tool, R"("FirstNames": ["Ana", "Maria"])");
+	tool.ChangeTag(QStringLiteral("Vornamen:"), 0);
+	tool.TypeText(QStringLiteral("Anna"));
+	tool.ChangeTag(QStringLiteral("Vornamen:"), 0);
+	tool.Press(Qt::Key_Return);
+	CHECK(tool.Tags(QStringLiteral("Vornamen:")), (Strings{"Anna", "Maria"}));
+	return true;
+}
+
 } // namespace
 
 bool
@@ -132,5 +208,10 @@ EditingListsSuite() {
 	result &= RUN(OnlyTheRemovedEntryIsGone);
 	result &= RUN(RemovingTheLastEntryLeavesTheDetailUnknown);
 	result &= RUN(AnEntryBeingChangedIsSaved);
+	result &= RUN(TheFieldClickedIntoIsTheOneTypedInto);
+	result &= RUN(TypingAfterEscapeRemovesNothing);
+	result &= RUN(AnEntryIsChangedWhileANewOneIsTyped);
+	result &= RUN(AnEntryIsRemovedWhileAnotherOneIsChanged);
+	result &= RUN(AnotherDoubleClickKeepsWhatWasTyped);
 	return result;
 }

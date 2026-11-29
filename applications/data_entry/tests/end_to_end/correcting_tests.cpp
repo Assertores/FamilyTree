@@ -118,6 +118,25 @@ AValueOfTheWrongTypeIsKept() {
 	return true;
 }
 
+// docs/features/ftr_0008.md#opening-a-person-file-with-values-that-cannot-be-shown
+bool
+ValuesThatCannotBeShownAreReported() {
+	const DiskFolder disk;
+	DataEntryTool tool;
+	const std::string keys = R"("Title": 5, "Images": ["a.jpg", 5], "LastNames": ["Huber"])";
+	disk.Write("19_Anna/data.json", test::PersonFile(19, keys));
+	const std::string before = disk.Read("19_Anna/data.json");
+	tool.Open(disk / "19_Anna/data.json");
+	CHECK(
+		tool.Messages(),
+		Strings{"„19_Anna/data.json“ enthält Angaben, die nicht angezeigt werden können: Titel, "
+				"Bilder. Sie bleiben erhalten, solange in diesen Feldern nichts eingetragen wird; "
+				"ein neuer Eintrag ersetzt sie."});
+	CHECK(tool.Tags(QStringLiteral("Nachnamen:")), Strings{"Huber"});
+	CHECK(disk.Read("19_Anna/data.json"), before);
+	return true;
+}
+
 // docs/features/ftr_0008.md#a-person-file-of-an-unsupported-format-version
 bool
 AnotherFormatVersionIsNotOpened() {
@@ -261,6 +280,7 @@ CorrectingSuite() {
 	result &= RUN(ADetailKnownNotToExistIsShownAsSuch);
 	result &= RUN(AClearedDetailIsLeftOut);
 	result &= RUN(AValueOfTheWrongTypeIsKept);
+	result &= RUN(ValuesThatCannotBeShownAreReported);
 	result &= RUN(AnotherFormatVersionIsNotOpened);
 	result &= RUN(AFileThatIsNoPersonFileIsReported);
 	result &= RUN(AFileThatCannotBeReadIsReportedAndKeepsTheForm);

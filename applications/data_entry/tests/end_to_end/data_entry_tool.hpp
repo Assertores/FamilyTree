@@ -93,6 +93,8 @@ public:
 	// Chooses an entry of a menu.
 	void ChooseInMenu(const QString& aMenu, const QString& aEntry);
 
+	// Clicks into the field with this label.
+	void ClickInto(const QString& aLabel);
 	// Moves the focus into the field with this label, types and, for Enter, leaves with Enter.
 	void Type(const QString& aLabel, const QString& aText);
 	void Enter(const QString& aLabel, const QString& aText);
@@ -110,7 +112,7 @@ public:
 
 	// The tags of a field, in the order they are shown.
 	[[nodiscard]] Strings Tags(const QString& aLabel) const;
-	// Starts changing a tag with a double click.
+	// Starts changing a tag with a double click, and clicks its ×.
 	void ChangeTag(const QString& aLabel, std::size_t aIndex);
 	void RemoveTag(const QString& aLabel, std::size_t aIndex);
 
@@ -124,6 +126,9 @@ private:
 	[[nodiscard]] QWidget* PrivField(const QString& aLabel) const;
 	[[nodiscard]] QCheckBox* PrivBox(const QString& aLabel) const;
 	[[nodiscard]] std::vector<QWidget*> PrivTags(const QString& aLabel) const;
+	// Clicks on a place of the window, as a mouse does: the widget there gets the focus, and the
+	// window reacts to the press before the release.
+	void PrivClick(const QWidget& aWidget);
 	// Answers the message box that is shown, if there is one.
 	void PrivAnswerMessageBox();
 	void PrivActivate();

@@ -3,6 +3,7 @@
 #include <mediator.hpp>
 #include <qtestkeyboard.h>
 #include <qtestmouse.h>
+#include <qtestsupport_core.h>
 #include <qtestsupport_widgets.h>
 
 #include <QAbstractButton>
@@ -199,6 +200,11 @@ DataEntryTool::ChooseInMenu(const QString& aMenu, const QString& aEntry) {
 }
 
 void
+DataEntryTool::ClickInto(const QString& aLabel) {
+	PrivClick(*PrivField(aLabel));
+}
+
+void
 DataEntryTool::Type(const QString& aLabel, const QString& aText) {
 	PrivActivate();
 	PrivField(aLabel)->setFocus();
@@ -282,12 +288,18 @@ DataEntryTool::Tags(const QString& aLabel) const {
 void
 DataEntryTool::ChangeTag(const QString& aLabel, std::size_t aIndex) {
 	PrivActivate();
-	QTest::mouseDClick(PrivTags(aLabel).at(aIndex), Qt::LeftButton);
+	// On its text, and not where its editor is, if it is open already.
+	const QWidget* tag = PrivTags(aLabel).at(aIndex);
+	QTest::mouseDClick(
+		PrivWindow()->windowHandle(),
+		Qt::LeftButton,
+		Qt::NoModifier,
+		tag->mapTo(PrivWindow(), QPoint(1, tag->height() / 2)));
 }
 
 void
 DataEntryTool::RemoveTag(const QString& aLabel, std::size_t aIndex) {
-	QTest::mouseClick(PrivTags(aLabel).at(aIndex)->findChild<QToolButton*>(), Qt::LeftButton);
+	PrivClick(*PrivTags(aLabel).at(aIndex)->findChild<QToolButton*>());
 }
 
 QPushButton*
@@ -360,6 +372,18 @@ DataEntryTool::PrivTags(const QString& aLabel) const {
 	}
 	PrivSortAsShown(tags);
 	return tags;
+}
+
+void
+DataEntryTool::PrivClick(const QWidget& aWidget) {
+	PrivActivate();
+	// So that it is no double click together with the click before, and everything has its place.
+	QTest::qWait(QApplication::doubleClickInterval());
+	const QPoint place = aWidget.mapTo(PrivWindow(), aWidget.rect().center());
+	QTest::mousePress(PrivWindow()->windowHandle(), Qt::LeftButton, Qt::NoModifier, place);
+	QApplication::processEvents();
+	QTest::mouseRelease(PrivWindow()->windowHandle(), Qt::LeftButton, Qt::NoModifier, place);
+	QApplication::processEvents();
 }
 
 void

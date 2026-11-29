@@ -19,6 +19,7 @@
 #include <QPainter>
 #include <QPalette>
 #include <QRectF>
+#include <QSize>
 #include <QSizePolicy>
 #include <QString>
 #include <QToolButton>
@@ -28,13 +29,35 @@
 #include <functional>
 #include <utility>
 
-Tag::Tag(
-	const QString& aText,
-	std::function<void(Tag*, const QString&)> aOnChange,
-	std::function<void(Tag*)> aOnRemove)
-	: myOnChange(std::move(aOnChange))
+namespace {
+
+// As wide as the label with the same text, so that nothing moves when one takes the place of the
+// other: closing the editor within a click on something beside it would take it away from under
+// the mouse, and the click would be lost.
+class TextEditor : public QLineEdit {
+public:
+	explicit TextEditor(const QLabel& aLabel)
+		: myLabel(aLabel) {}
+
+	[[nodiscard]] QSize sizeHint() const override {
+		return {myLabel.sizeHint().width(), QLineEdit::sizeHint().height()};
+	}
+	// A text longer than the field is scrolled.
+	[[nodiscard]] QSize minimumSizeHint() const override {
+		return {1, QLineEdit::minimumSizeHint().height()};
+	}
+
+private:
+	const QLabel& myLabel;
+};
+
+} // namespace
+
+Tag::Tag(const QString& aText, Actions aActions)
+	: myActions(std::move(aActions))
+	, myText(aText)
 	, myLabel(new QLabel(aText))
-	, myEditor(new QLineEdit)
+	, myEditor(new TextEditor(*myLabel))
 	, myRemoveButton(NewRemoveButton(this)) {
 	setForegroundRole(QPalette::ButtonText);
 	// Entered texts are never formatted, e.g. one that looks like HTML.
@@ -43,13 +66,17 @@ Tag::Tag(
 	myLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
 	// A text longer than the field is cut off.
 	myLabel->setMinimumWidth(1);
+	// The space the editor needs around its text, and for the cursor.
+	constexpr int leftMargin = 2;
+	constexpr int rightMargin = 4;
+	myLabel->setContentsMargins(leftMargin, 0, rightMargin, 0);
 	myEditor->hide();
 	myEditor->setFrame(false);
 	myEditor->installEventFilter(this);
 	auto* layout = new QHBoxLayout(this);
 	constexpr int margin = 2;
 	// Leaves the outline visible.
-	layout->setContentsMargins(margin * 2, 1, 1, 1);
+	layout->setContentsMargins(margin, 1, 1, 1);
 	layout->setSpacing(margin);
 	layout->addWidget(myLabel);
 	layout->addWidget(myEditor);
@@ -59,10 +86,13 @@ Tag::Tag(
 		part->setMinimumHeight(0);
 		part->setSizePolicy(part->sizePolicy().horizontalPolicy(), QSizePolicy::Ignored);
 	}
-	connect(myEditor, &QLineEdit::editingFinished, this, [this] { CommitPendingInput(); });
-	connect(myRemoveButton, &QToolButton::clicked, this, [this, onRemove = std::move(aOnRemove)] {
-		onRemove(this);
+	myEditor->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Ignored);
+	connect(myEditor, &QLineEdit::textChanged, this, [this](const QString& aNewText) {
+		myLabel->setText(aNewText);
+		myEditor->updateGeometry();
 	});
+	connect(myEditor, &QLineEdit::editingFinished, this, [this] { CommitPendingInput(); });
+	connect(myRemoveButton, &QToolButton::clicked, this, [this] { myActions.onRemove(this); });
 }
 
 void
@@ -71,13 +101,15 @@ Tag::CommitPendingInput() {
 		return;
 	}
 	const QString text = myEditor->text();
-	PrivStopEditing();
 	// Only the × removes a tag, so an empty text keeps the old one.
-	if (text.isEmpty() || text == myLabel->text()) {
-		return;
+	const bool isChanged = !text.isEmpty() && text != myText;
+	if (isChanged) {
+		myText = text;
 	}
-	myLabel->setText(text);
-	myOnChange(this, text);
+	PrivStopEditing();
+	if (isChanged) {
+		myActions.onChange(this, text);
+	}
 }
 
 QWidget*
@@ -136,9 +168,12 @@ Tag::mouseMoveEvent(QMouseEvent* aEvent) {
 }
 
 void
-Tag::mouseDoubleClickEvent(QMouseEvent* /*aEvent*/) {
+Tag::mouseDoubleClickEvent(QMouseEvent* aEvent) {
+	if (myIsEditing || aEvent->button() != Qt::LeftButton) {
+		return;
+	}
 	myIsEditing = true;
-	myEditor->setText(myLabel->text());
+	myEditor->setText(myText);
 	myLabel->hide();
 	myEditor->show();
 	myEditor->selectAll();
@@ -159,8 +194,14 @@ Tag::eventFilter(QObject* aObject, QEvent* aEvent) {
 
 void
 Tag::PrivStopEditing() {
-	// Before hiding the editor, which takes the focus from it and so finishes editing again.
+	// Before the editor loses the focus, which finishes editing again.
 	myIsEditing = false;
+	// Otherwise hiding it would move the focus on to the ×, which Space presses. The focus of the
+	// window, as the editor also keeps it while another window is in use.
+	if (window()->focusWidget() == myEditor) {
+		myActions.onGiveUpFocus();
+	}
 	myEditor->hide();
+	myLabel->setText(myText);
 	myLabel->show();
 }

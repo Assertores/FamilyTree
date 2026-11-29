@@ -4,6 +4,8 @@
 // function each, with what its text names (docs/user_interface.md#messages). Implemented with the
 // dialogs of Qt, and by a fake with scripted answers in the tests.
 
+#include "person_file_document.hpp"
+
 #include <cstdint>
 #include <filesystem>
 #include <optional>
@@ -34,10 +36,15 @@ public:
 	virtual bool AskPersonIdAlreadyUsed(
 		long long aPersonId,
 		const std::filesystem::path& aOtherPersonFile) = 0;
+	// Whether the user chose Replace.
+	virtual bool AskPersonFileChanged(const std::filesystem::path& aPersonFile) = 0;
 
 	virtual void ShowOtherFormatVersion(const std::filesystem::path& aPersonFile) = 0;
 	virtual void ShowNoPersonFile(const std::filesystem::path& aPersonFile) = 0;
 	virtual void ShowFileNotReadable(const std::filesystem::path& aPersonFile) = 0;
+	virtual void ShowHiddenFields(
+		const std::filesystem::path& aPersonFile,
+		const HiddenFields& aHidden) = 0;
 	virtual void ShowPersonIdMissing() = 0;
 	virtual void ShowSavingFailed(const std::filesystem::path& aPersonFile) = 0;
 	virtual void ShowMediaOutsidePersonFolder(

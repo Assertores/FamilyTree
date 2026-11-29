@@ -19,10 +19,16 @@ class QWidget;
 
 class Tag : public QFrame {
 public:
-	// Both are called with the tag itself, aOnChange once the new text is shown.
-	Tag(const QString& aText,
-		std::function<void(Tag*, const QString&)> aOnChange,
-		std::function<void(Tag*)> aOnRemove);
+	// What the user does with the tag, which each is called with.
+	struct Actions {
+		// Once the new text is shown.
+		std::function<void(Tag*, const QString&)> onChange;
+		std::function<void(Tag*)> onRemove;
+		// The editor is about to close while it has the focus, which has to go somewhere else.
+		std::function<void()> onGiveUpFocus;
+	};
+
+	Tag(const QString& aText, Actions aActions);
 
 	// Commits the text that is being changed, if there is one.
 	void CommitPendingInput();
@@ -44,7 +50,10 @@ private:
 	// Shows the text again instead of the editor.
 	void PrivStopEditing();
 
-	std::function<void(Tag*, const QString&)> myOnChange;
+	Actions myActions;
+	// The label shows what is in the editor, also while it is hidden, as it decides how wide both
+	// are.
+	QString myText;
 	QLabel* myLabel;
 	QLineEdit* myEditor;
 	QToolButton* myRemoveButton;

@@ -40,6 +40,7 @@ add_library(
 	"src/widgets/person_id_field.hpp"
 	"src/widgets/pictures_field.cpp"
 	"src/widgets/pictures_field.hpp"
+	"src/widgets/qt_indexes.hpp"
 	"src/widgets/recording_field.cpp"
 	"src/widgets/recording_field.hpp"
 	"src/widgets/remarks_field.cpp"
@@ -118,6 +119,8 @@ if(BUILD_TESTING)
 	# tests/end_to_end/, as those are built without Qt too.
 	add_executable(
 		DataEntryEndToEndTests
+		"tests/end_to_end/changed_meanwhile_tests.cpp"
+		"tests/end_to_end/changed_meanwhile_tests.hpp"
 		"tests/end_to_end/correcting_tests.cpp"
 		"tests/end_to_end/correcting_tests.hpp"
 		"tests/end_to_end/data_entry_tool.cpp"

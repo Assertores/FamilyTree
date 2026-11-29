@@ -597,6 +597,95 @@ RefusesAFileWithoutAnIntegerPersonId() {
 	return true;
 }
 
+// docs/requirements/req_0052.md, docs/decisions/adr_0037.md
+bool
+ASingleEmptyLineOfRemarksIsNotEntered() {
+	const DiskFolder disk;
+	disk.Write("1_Anna/data.json", test::PersonFile(1, R"("Remarks": [""])"));
+	auto document = Reopen(disk / "1_Anna/data.json");
+	CHECK(document.has_value(), true);
+	CHECK(document->Details().remarks.has_value(), false);
+	CHECK(document->Hidden().IsEmpty(), true);
+	document->SetText(TextField::Gender, "female");
+	CHECK(document->Save(disk / "1_Anna/data.json"), true);
+	CHECK(disk.Read("1_Anna/data.json").find("\"Remarks\"") != std::string::npos, true);
+	return true;
+}
+
+// docs/requirements/req_0056.md, docs/decisions/adr_0037.md
+bool
+NamesTheFieldsWhoseValueTheFormCannotShow() {
+	const DiskFolder disk;
+	disk.Write(
+		"1_Anna/data.json",
+		test::PersonFile(
+			1,
+			R"("Title": 5, "Gender": "", "PlaceOfBirth": null, "Remarks": "one line",
+			   "FirstNames": ["Anna", 3], "LastNames": ["Huber"], "Profession": [],
+			   "PlaceOfResidence": [{"Name": "Bonn", "StartDate": 1850}], "unknownKey": 5)"));
+	auto document = Reopen(disk / "1_Anna/data.json");
+	CHECK(document.has_value(), true);
+	const HiddenFields hidden = document->Hidden();
+	CHECK((hidden.texts == std::vector<TextField>{TextField::Title, TextField::Remarks}), true);
+	CHECK(
+		(hidden.lists
+		 == std::vector<ListField>{ListField::FirstNames, ListField::PlacesOfResidence}),
+		true);
+	document->SetText(TextField::Title, "Dr.");
+	CHECK((document->Hidden().texts == std::vector<TextField>{TextField::Remarks}), true);
+	return true;
+}
+
+// docs/decisions/adr_0037.md
+bool
+RefusesAFileThatFailsWhileItIsRead() {
+	// The memory of this process opens as a file, but cannot be read at its start. Only Linux has
+	// it.
+	const std::filesystem::path failing = "/proc/self/mem";
+	if (!std::filesystem::exists(failing)) {
+		return true;
+	}
+	PersonFileDocument document;
+	CHECK(PersonFileDocument::Open(failing, document), OpenResult::Unreadable);
+	return true;
+}
+
+// docs/features/ftr_0011.md, docs/decisions/adr_0037.md
+bool
+NoticesAFileThatWasChangedOnDisk() {
+	const DiskFolder disk;
+	const auto path = disk / "1_Anna/data.json";
+	disk.Write("1_Anna/data.json", test::PersonFile(1));
+	auto document = Reopen(path);
+	CHECK(document.has_value(), true);
+	CHECK(document->IsChangedOnDisk(path), false);
+	disk.Write("1_Anna/data.json", test::PersonFile(1, R"("Title": "Dr.")"));
+	CHECK(document->IsChangedOnDisk(path), true);
+	disk.Write("1_Anna/data.json", test::PersonFile(1));
+	CHECK(document->IsChangedOnDisk(path), false);
+	document->SetText(TextField::Gender, "female");
+	CHECK(document->IsChangedOnDisk(path), false);
+	CHECK(document->Save(path), true);
+	CHECK(document->IsChangedOnDisk(path), false);
+	return true;
+}
+
+// docs/features/ftr_0011.md, docs/decisions/adr_0037.md
+bool
+AMissingFileIsNotChangedAndAnUnreadableOneIs() {
+	const DiskFolder disk;
+	const auto path = disk / "1_Anna/data.json";
+	disk.Write("1_Anna/data.json", test::PersonFile(1));
+	auto document = Reopen(path);
+	CHECK(document.has_value(), true);
+	std::filesystem::remove(path);
+	CHECK(document->IsChangedOnDisk(path), false);
+	// A folder cannot be read as a file, on every operating system.
+	std::filesystem::create_directory(path);
+	CHECK(document->IsChangedOnDisk(path), true);
+	return true;
+}
+
 } // namespace
 
 bool
@@ -625,5 +714,10 @@ PersonFileDocumentSuite() {
 	result &= RUN(TheDirtyFlagTellsWhetherSomethingChanged);
 	result &= RUN(OpensAFormatVersionInLowerCase);
 	result &= RUN(RefusesAFileWithoutAnIntegerPersonId);
+	result &= RUN(ASingleEmptyLineOfRemarksIsNotEntered);
+	result &= RUN(NamesTheFieldsWhoseValueTheFormCannotShow);
+	result &= RUN(RefusesAFileThatFailsWhileItIsRead);
+	result &= RUN(NoticesAFileThatWasChangedOnDisk);
+	result &= RUN(AMissingFileIsNotChangedAndAnUnreadableOneIs);
 	return result;
 }

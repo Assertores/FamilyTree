@@ -44,6 +44,8 @@ protected:
 	void dropEvent(QDropEvent* aEvent) override;
 
 private:
+	// Commits the text in the input, but no tag that is being changed.
+	void PrivCommitInput();
 	void PrivAddTag(const std::string& aText);
 	void PrivRemoveTag(Tag* aTag);
 	[[nodiscard]] std::size_t PrivIndex(const Tag* aTag) const;

@@ -1,13 +1,15 @@
 // The Person File reader and writer with QJsonDocument (docs/decisions/adr_0037.md). The JSON
-// object as opened is the only state besides the dirty flag: every method changes the key, entry
-// or part it names, and the Details are read from the object on each call.
+// object as opened is the only state besides the dirty flag and the hash of the file: every method
+// changes the key, entry or part it names, and the Details are read from the object on each call.
 
 #include "person_file_document.hpp"
 
 #include <QByteArray>
 #include <QChar>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
+#include <QFileDevice>
 #include <QFileInfo>
 #include <QIODevice>
 #include <QJsonArray>
@@ -201,7 +203,9 @@ PrivText(const QJsonObject& aObject, TextField aField) {
 	const QJsonValue value = aObject.value(PrivKey(aField));
 	if (aField == TextField::Remarks) {
 		const auto lines = PrivTexts(value);
-		if (!lines.has_value()) {
+		// A single empty line is no Remark, but no finding that there is none either, which is an
+		// empty list (docs/requirements/req_0052.md).
+		if (!lines.has_value() || *lines == std::vector<std::string>{std::string()}) {
 			return std::nullopt;
 		}
 		std::string joined;
@@ -224,6 +228,48 @@ PrivList(const QJsonObject& aObject, ListField aField) {
 	return PrivTexts(aObject.value(PrivKey(aField)));
 }
 
+// Whether a value is in the Person File that the form cannot show. Null holds nothing.
+bool
+PrivIsHidden(const QJsonObject& aObject, TextField aField) {
+	const QJsonValue value = aObject.value(PrivKey(aField));
+	if (value.isUndefined() || value.isNull()) {
+		return false;
+	}
+	return aField == TextField::Remarks ? !PrivTexts(value).has_value() : !value.isString();
+}
+
+bool
+PrivIsHidden(const QJsonObject& aObject, ListField aField) {
+	const QJsonValue value = aObject.value(PrivKey(aField));
+	return !value.isUndefined() && !value.isNull() && !PrivIsShown(aField, value);
+}
+
+// Safe, as a size is never negative.
+std::size_t
+PrivCount(const QJsonArray& aList) {
+	return static_cast<std::size_t>(aList.size());
+}
+
+QByteArray
+PrivHash(const QByteArray& aText) {
+	return QCryptographicHash::hash(aText, QCryptographicHash::Sha256);
+}
+
+// Everything in the file; nothing if it cannot be read.
+std::optional<QByteArray>
+PrivReadAll(const std::filesystem::path& aPath) {
+	QFile file(PrivQtPath(aPath));
+	if (!file.open(QIODevice::ReadOnly)) {
+		return std::nullopt;
+	}
+	QByteArray text = file.readAll();
+	// Reading can fail in the middle of the file, e.g. when its disk is removed.
+	if (file.error() != QFileDevice::NoError) {
+		return std::nullopt;
+	}
+	return text;
+}
+
 // An index of the form as an index of a QJsonArray. Safe, as the caller checked it against the
 // size of the array, which fits into qsizetype.
 qsizetype
@@ -236,6 +282,8 @@ PrivIndex(std::size_t aIndex) {
 struct PersonFileDocument::Content {
 	QJsonObject object;
 	bool dirty = false;
+	// Of what was last read from or written to the disk; empty for a Person never saved.
+	QByteArray hash;
 
 	// Every change goes through these two, so that writing the value a key already has changes
 	// nothing, and does not set the dirty flag (docs/decisions/adr_0037.md).
@@ -259,8 +307,7 @@ struct PersonFileDocument::Content {
 	// list it shows, so anything else is a mistake of the form, and changes nothing.
 	[[nodiscard]] std::optional<QJsonArray> ShownList(ListField aField, std::size_t aIndex) const {
 		const QJsonValue value = object.value(PrivKey(aField));
-		const bool hasEntry =
-			PrivIsShown(aField, value) && aIndex < static_cast<std::size_t>(value.toArray().size());
+		const bool hasEntry = PrivIsShown(aField, value) && aIndex < PrivCount(value.toArray());
 		// clang-tidy 23 reports every assert as one that could be a static_assert.
 		// NOLINTNEXTLINE(cert-dcl03-c,misc-static-assert)
 		assert(hasEntry && "an index outside a list the form shows");
@@ -319,12 +366,12 @@ PersonFileDocument::~PersonFileDocument() = default;
 
 OpenResult
 PersonFileDocument::Open(const std::filesystem::path& aPath, PersonFileDocument& aOutDocument) {
-	QFile file(PrivQtPath(aPath));
-	if (!file.open(QIODevice::ReadOnly)) {
+	const auto text = PrivReadAll(aPath);
+	if (!text.has_value()) {
 		return OpenResult::Unreadable;
 	}
 	QJsonParseError error{};
-	const QJsonDocument json = QJsonDocument::fromJson(file.readAll(), &error);
+	const QJsonDocument json = QJsonDocument::fromJson(*text, &error);
 	if (error.error != QJsonParseError::NoError || !json.isObject()) {
 		return OpenResult::NoPersonFile;
 	}
@@ -343,6 +390,7 @@ PersonFileDocument::Open(const std::filesystem::path& aPath, PersonFileDocument&
 	}
 	aOutDocument.myContent->object = object;
 	aOutDocument.myContent->dirty = false;
+	aOutDocument.myContent->hash = PrivHash(*text);
 	return OpenResult::Opened;
 }
 
@@ -365,7 +413,17 @@ PersonFileDocument::Save(const std::filesystem::path& aPath) {
 		return false;
 	}
 	myContent->dirty = false;
+	myContent->hash = PrivHash(text);
 	return true;
+}
+
+bool
+PersonFileDocument::IsChangedOnDisk(const std::filesystem::path& aPath) const {
+	if (!QFileInfo::exists(PrivQtPath(aPath))) {
+		return false;
+	}
+	const auto text = PrivReadAll(aPath);
+	return !text.has_value() || PrivHash(*text) != myContent->hash;
 }
 
 PersonFileDetails
@@ -389,6 +447,38 @@ PersonFileDocument::Details() const {
 	details.recording = PrivText(object, TextField::Recording).value_or(std::string());
 	details.pictures = PrivList(object, ListField::Pictures).value_or(std::vector<std::string>());
 	return details;
+}
+
+HiddenFields
+PersonFileDocument::Hidden() const {
+	HiddenFields hidden;
+	for (const TextField field : {
+			 TextField::Title,
+			 TextField::TitleOfNobility,
+			 TextField::Gender,
+			 TextField::DateOfBirth,
+			 TextField::PlaceOfBirth,
+			 TextField::DateOfDeath,
+			 TextField::PlaceOfDeath,
+			 TextField::Remarks,
+			 TextField::Recording,
+		 }) {
+		if (PrivIsHidden(myContent->object, field)) {
+			hidden.texts.push_back(field);
+		}
+	}
+	for (const ListField field : {
+			 ListField::FirstNames,
+			 ListField::LastNames,
+			 ListField::Professions,
+			 ListField::PlacesOfResidence,
+			 ListField::Pictures,
+		 }) {
+		if (PrivIsHidden(myContent->object, field)) {
+			hidden.lists.push_back(field);
+		}
+	}
+	return hidden;
 }
 
 bool

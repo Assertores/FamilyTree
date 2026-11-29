@@ -70,6 +70,14 @@ enum class ListField : std::uint8_t {
 };
 enum class ResidencePart : std::uint8_t { Name, StartDate, EndDate };
 
+// The fields whose value the form cannot show.
+struct HiddenFields {
+	std::vector<TextField> texts;
+	std::vector<ListField> lists;
+
+	[[nodiscard]] bool IsEmpty() const { return texts.empty() && lists.empty(); }
+};
+
 // The state of a whole Detail that holds no value: not entered removes its key, known not to
 // exist writes it as an empty text or list.
 enum class DetailState : std::uint8_t { NotEntered, KnownNotToExist };
@@ -108,9 +116,16 @@ public:
 	// as it was. Clears the dirty flag on success. Returns false if writing failed.
 	[[nodiscard]] bool Save(const std::filesystem::path& aPath);
 
+	// Whether the file holds something else than what was last read or written. A missing file
+	// holds nothing that saving would replace, so it is not changed; one that cannot be read is.
+	[[nodiscard]] bool IsChangedOnDisk(const std::filesystem::path& aPath) const;
+
 	// What the form shows. A value it cannot show, e.g. of the wrong type, reads as not entered,
 	// and stays in the Person File until a method replaces it.
 	[[nodiscard]] PersonFileDetails Details() const;
+
+	// The fields with a value that the Details leave out because the form cannot show it.
+	[[nodiscard]] HiddenFields Hidden() const;
 
 	// Whether a method changed the Person File since it was opened or last saved.
 	[[nodiscard]] bool IsDirty() const;

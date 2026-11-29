@@ -457,6 +457,63 @@ ACellTypedWithoutEnterIsSavedWhenClosing() {
 	return true;
 }
 
+// docs/requirements/req_0056.md, docs/user_interface.md#messages
+bool
+OpeningTellsWhichFieldsHoldWhatTheFormCannotShow() {
+	const DiskFolder disk;
+	Form form;
+	disk.Write("19_Anna/data.json", test::PersonFile(19, R"("Title": 5, "FirstNames": [3])"));
+	disk.Write("20_Karl/data.json", test::PersonFile(20, R"("FirstNames": ["Karl"])"));
+	form.questions.personFiles.emplace_back(disk / "19_Anna/data.json");
+	form.questions.personFiles.emplace_back(disk / "20_Karl/data.json");
+	form.Run<OpenCommand>();
+	form.Run<OpenCommand>();
+	CHECK(
+		form.questions.log,
+		(Strings{
+			"ChoosePersonFile",
+			"ShowHiddenFields " + (disk / "19_Anna/data.json").u8string() + " 1 texts, 1 lists",
+			"ChoosePersonFile"}));
+	return true;
+}
+
+// docs/features/ftr_0011.md, docs/requirements/req_0056.md
+bool
+CancellingAtAPersonFileChangedMeanwhileKeepsBoth() {
+	const DiskFolder disk;
+	Form form;
+	OpenAnna(disk, form);
+	form.Execute(CommitFirstName("Maria"));
+	const std::string changed = test::PersonFile(19, R"("Title": "Dr.")");
+	disk.Write("19_Anna/data.json", changed);
+	form.questions.personFileChangedAnswers.push_back(false);
+	form.Run<SaveCommand>();
+	CHECK(
+		form.questions.log,
+		Strings{"AskPersonFileChanged " + (disk / "19_Anna/data.json").u8string()});
+	CHECK(disk.Read("19_Anna/data.json"), changed);
+	CHECK(form.Details().firstNames, TextList(Strings{"Anna", "Maria"}));
+	CHECK(form.IsDirty(), true);
+	return true;
+}
+
+// Save As into another Person Folder replaces no change, so it does not ask.
+// docs/features/ftr_0011.md, docs/requirements/req_0034.md
+bool
+SavingAPersonFileChangedMeanwhileElsewhereDoesNotAsk() {
+	const DiskFolder disk;
+	Form form;
+	OpenAnna(disk, form);
+	// Not a Person File, so that its Person Id is not found as already used.
+	disk.Write("19_Anna/data.json", "changed");
+	form.questions.personFolders.emplace_back(disk / "20_Anna");
+	form.Run<SaveAsCommand>();
+	CHECK(form.questions.log, Strings{"ChoosePersonFolder"});
+	CHECK(disk.Read("19_Anna/data.json"), std::string("changed"));
+	CHECK(Reopen(disk / "20_Anna/data.json").has_value(), true);
+	return true;
+}
+
 } // namespace
 
 bool
@@ -480,5 +537,8 @@ KeepingEnteredDataSuite() {
 	result &= RUN(SavingIntoItsOwnPersonFolderDoesNotAsk);
 	result &= RUN(ATagTypedWithoutEnterIsSavedWhenClosing);
 	result &= RUN(ACellTypedWithoutEnterIsSavedWhenClosing);
+	result &= RUN(OpeningTellsWhichFieldsHoldWhatTheFormCannotShow);
+	result &= RUN(CancellingAtAPersonFileChangedMeanwhileKeepsBoth);
+	result &= RUN(SavingAPersonFileChangedMeanwhileElsewhereDoesNotAsk);
 	return result;
 }

@@ -1,6 +1,7 @@
 // Runs the end-to-end tests of the Data Entry Tool on the invisible platform of Qt, one suite per
 // feature, and checks for memory leaks at the end (docs/decisions/adr_0035.md).
 
+#include "changed_meanwhile_tests.hpp"
 #include "correcting_tests.hpp"
 #include "editing_lists_tests.hpp"
 #include "entering_tests.hpp"
@@ -23,5 +24,6 @@ main(int argc, char** argv) { // NOLINT(misc-const-correctness): main must take 
 	result &= EnteringSuite();
 	result &= CorrectingSuite();
 	result &= EditingListsSuite();
+	result &= ChangedMeanwhileSuite();
 	return result;
 }

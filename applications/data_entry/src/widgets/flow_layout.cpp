@@ -1,5 +1,7 @@
 #include "flow_layout.hpp"
 
+#include "qt_indexes.hpp"
+
 #include <QLayout>
 #include <QLayoutItem>
 #include <QMargins>
@@ -7,16 +9,9 @@
 #include <QRect>
 #include <QSize>
 #include <algorithm>
-#include <cstddef>
 #include <memory>
 
 namespace {
-
-// Qt counts with int. Safe, as there are never more items than a person enters by hand.
-int
-PrivCount(std::size_t aSize) {
-	return static_cast<int>(aSize);
-}
 
 // The last item, the input field, stays wide enough to type in.
 constexpr int theLastItemWidth = 120;
@@ -31,7 +26,7 @@ FlowLayout::addItem(QLayoutItem* aItem) {
 
 int
 FlowLayout::count() const {
-	return PrivCount(myItems.size());
+	return ToQtCount(myItems.size());
 }
 
 QLayoutItem*
@@ -39,7 +34,7 @@ FlowLayout::itemAt(int aIndex) const {
 	if (aIndex < 0 || aIndex >= count()) {
 		return nullptr;
 	}
-	return myItems.at(static_cast<std::size_t>(aIndex)).get();
+	return myItems.at(ToIndex(aIndex)).get();
 }
 
 QLayoutItem*

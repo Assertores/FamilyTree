@@ -48,10 +48,10 @@ protected:
 	// The whole save, with every message in the order of docs/user_interface.md#messages; a
 	// folder dialog for a Person never saved, or always if aChooseFolder. Returns whether the
 	// Person File was written.
-	bool SaveFlow(PersonFileDocument& aDocument, bool aChooseFolder);
+	[[nodiscard]] bool SaveFlow(PersonFileDocument& aDocument, bool aChooseFolder);
 	// Commits the pending input, and asks about unsaved changes if the document is dirty. Returns
 	// whether the action goes on.
-	bool LeaveCurrentPerson(PersonFileDocument& aDocument);
+	[[nodiscard]] bool LeaveCurrentPerson(PersonFileDocument& aDocument);
 
 	[[nodiscard]] FileActions& Actions() const { return myActions; }
 	[[nodiscard]] UserQuestions& Questions() const { return myQuestions; }

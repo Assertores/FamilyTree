@@ -51,6 +51,10 @@
         <translation>Trotzdem speichern</translation>
     </message>
     <message>
+        <source>&quot;%1&quot; was changed by another program since it was opened. Saving replaces that change.</source>
+        <translation>„%1“ wurde seit dem Öffnen von einem anderen Programm geändert. Beim Speichern wird diese Änderung ersetzt.</translation>
+    </message>
+    <message>
         <source>&quot;%1&quot; was written by another version of the program and cannot be opened.</source>
         <translation>„%1“ wurde mit einer anderen Version des Programms geschrieben und kann nicht geöffnet werden.</translation>
     </message>
@@ -77,6 +81,66 @@
     <message>
         <source>This program uses Qt %1 under the GNU Lesser General Public License, version 3, and on Windows the Microsoft Visual C++ Runtime under the Microsoft Software License Terms. The folder &quot;licenses&quot; next to the program holds more about both.</source>
         <translation>Dieses Programm verwendet Qt %1 unter der GNU Lesser General Public License, Version 3, und unter Windows die Microsoft Visual C++ Runtime unter den Microsoft-Software-Lizenzbedingungen. Der Ordner „licenses“ neben dem Programm enthält mehr zu beiden.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; holds values that cannot be shown: %2. They are kept as long as nothing is entered in these fields; a new entry replaces them.</source>
+        <translation>„%1“ enthält Angaben, die nicht angezeigt werden können: %2. Sie bleiben erhalten, solange in diesen Feldern nichts eingetragen wird; ein neuer Eintrag ersetzt sie.</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Title of Nobility</source>
+        <translation>Adelstitel</translation>
+    </message>
+    <message>
+        <source>Gender</source>
+        <translation>Geschlecht</translation>
+    </message>
+    <message>
+        <source>Date of Birth</source>
+        <translation>Geburtsdatum</translation>
+    </message>
+    <message>
+        <source>Place of Birth</source>
+        <translation>Geburtsort</translation>
+    </message>
+    <message>
+        <source>Date of Death</source>
+        <translation>Sterbedatum</translation>
+    </message>
+    <message>
+        <source>Place of Death</source>
+        <translation>Sterbeort</translation>
+    </message>
+    <message>
+        <source>Remarks</source>
+        <translation>Bemerkungen</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Aufnahme</translation>
+    </message>
+    <message>
+        <source>First Names</source>
+        <translation>Vornamen</translation>
+    </message>
+    <message>
+        <source>Last Names</source>
+        <translation>Nachnamen</translation>
+    </message>
+    <message>
+        <source>Professions</source>
+        <translation>Berufe</translation>
+    </message>
+    <message>
+        <source>Places of Residence</source>
+        <translation>Wohnorte</translation>
+    </message>
+    <message>
+        <source>Pictures</source>
+        <translation>Bilder</translation>
     </message>
 </context>
 <context>

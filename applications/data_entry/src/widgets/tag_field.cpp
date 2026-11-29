@@ -59,7 +59,7 @@ TagField::TagField(Mediator& aMediator, std::unique_ptr<TagsFactory> aFactory)
 	setAcceptDrops(true);
 	// Otherwise the input would take the drop of a tag.
 	myInput->setAcceptDrops(false);
-	connect(myInput, &QLineEdit::editingFinished, this, [this] { CommitPendingInput(); });
+	connect(myInput, &QLineEdit::editingFinished, this, [this] { PrivCommitInput(); });
 	connect(myInput, &QLineEdit::textChanged, this, [this] { UpdateBox(); });
 	PrivArrange();
 }
@@ -83,6 +83,11 @@ TagField::CommitPendingInput() {
 	for (Tag* tag : myTags) {
 		tag->CommitPendingInput();
 	}
+	PrivCommitInput();
+}
+
+void
+TagField::PrivCommitInput() {
 	const std::string text = ToText(myInput->text());
 	if (text.empty()) {
 		return;
@@ -143,6 +148,7 @@ TagField::dropEvent(QDropEvent* aEvent) {
 	if (newIndex == from) {
 		return;
 	}
+	// Safe, as there are never more tags than a person enters by hand.
 	const auto target = [this](std::size_t aIndex) {
 		return myTags.begin() + static_cast<std::ptrdiff_t>(aIndex);
 	};
@@ -155,15 +161,14 @@ TagField::dropEvent(QDropEvent* aEvent) {
 
 void
 TagField::PrivAddTag(const std::string& aText) {
-	myTags.push_back(new Tag(
-		ToQtText(aText),
-		[this](const Tag* aTag, const QString& aNewText) {
-			const auto command = myFactory->Change(PrivIndex(aTag), ToText(aNewText));
-			Commands().Execute(*command);
-			PrivArrange();
-			myInput->setFocus();
-		},
-		[this](Tag* aTag) { PrivRemoveTag(aTag); }));
+	Tag::Actions actions;
+	actions.onChange = [this](const Tag* aTag, const QString& aNewText) {
+		const auto command = myFactory->Change(PrivIndex(aTag), ToText(aNewText));
+		Commands().Execute(*command);
+	};
+	actions.onRemove = [this](Tag* aTag) { PrivRemoveTag(aTag); };
+	actions.onGiveUpFocus = [this] { myInput->setFocus(); };
+	myTags.push_back(new Tag(ToQtText(aText), std::move(actions)));
 }
 
 void
@@ -182,6 +187,7 @@ TagField::PrivRemoveTag(Tag* aTag) {
 std::size_t
 TagField::PrivIndex(const Tag* aTag) const {
 	const auto position = std::find(myTags.begin(), myTags.end(), aTag);
+	// Safe, as the position is never in front of the first tag.
 	return static_cast<std::size_t>(std::distance(myTags.begin(), position));
 }
 

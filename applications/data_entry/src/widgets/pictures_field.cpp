@@ -4,26 +4,16 @@
 #include "entry_table.hpp"
 #include "mediator.hpp"
 #include "qt_conversions.hpp"
+#include "qt_indexes.hpp"
 
 #include <QHBoxLayout>
 #include <QString>
 #include <QStringList>
 #include <QWidget>
-#include <cstddef>
 #include <memory>
 #include <string>
 #include <utility>
 #include <vector>
-
-namespace {
-
-// A row of the table as an index of the list. Safe, as a row that exists is never negative.
-std::size_t
-PrivIndex(int aRow) {
-	return static_cast<std::size_t>(aRow);
-}
-
-} // namespace
 
 PicturesField::PicturesField(Mediator& aMediator, std::unique_ptr<PicturesFactory> aFactory)
 	: myMediator(aMediator)
@@ -31,11 +21,11 @@ PicturesField::PicturesField(Mediator& aMediator, std::unique_ptr<PicturesFactor
 	EntryTable::Actions actions;
 	actions.onAdd = [this] { PrivAdd(); };
 	actions.onRemove = [this](int aRow) {
-		const auto command = myFactory->Remove(PrivIndex(aRow));
+		const auto command = myFactory->Remove(ToIndex(aRow));
 		myMediator.Execute(*command);
 	};
 	actions.onMove = [this](int aFrom, int aTo) {
-		const auto command = myFactory->Move(PrivIndex(aFrom), PrivIndex(aTo));
+		const auto command = myFactory->Move(ToIndex(aFrom), ToIndex(aTo));
 		myMediator.Execute(*command);
 	};
 	myTable = new EntryTable({QString()}, QStringLiteral("+ …"), std::move(actions));

@@ -16,6 +16,7 @@
 - [FTR 0007](ftr_0007.md) Entering a new Person
 - [FTR 0008](ftr_0008.md) Correcting a Person
 - [FTR 0010](ftr_0010.md) Editing the entries of a list
+- [FTR 0011](ftr_0011.md) Noticing that a Person File was changed meanwhile
 
 ## Library Interface
 - [FTR 0009](ftr_0009.md) Building an own Application on the Library

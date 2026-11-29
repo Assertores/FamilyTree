@@ -1,5 +1,6 @@
 #include "entry_table.hpp"
 
+#include "qt_indexes.hpp"
 #include "remove_button.hpp"
 #include "row_table.hpp"
 
@@ -20,7 +21,6 @@
 #include <Qt>
 #include <QtContainerFwd>
 #include <QtTypes>
-#include <cstddef>
 #include <functional>
 #include <utility>
 #include <vector>
@@ -32,7 +32,7 @@ EntryTable::EntryTable(const QStringList& aTitles, const QString& aAddText, Acti
 	, myMargin(new QWidget)
 	, myAddButton(new QPushButton(aAddText))
 	, myTextWhenEmpty(new QLabel(myTable->viewport())) {
-	myTable->setColumnCount(static_cast<int>(aTitles.size()));
+	myTable->setColumnCount(ToQtCount(aTitles.size()));
 	myTable->setHorizontalHeaderLabels(aTitles);
 	myTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 	myTable->horizontalHeader()->setHighlightSections(false);
@@ -148,14 +148,14 @@ void
 EntryTable::PrivMoveRow(int aFrom, int aTo) {
 	myIsFilling = true;
 	std::vector<QTableWidgetItem*> items;
-	items.reserve(static_cast<std::size_t>(myTable->columnCount()));
+	items.reserve(ToIndex(myTable->columnCount()));
 	for (int column = 0; column < myTable->columnCount(); ++column) {
 		items.push_back(myTable->takeItem(aFrom, column));
 	}
 	myTable->removeRow(aFrom);
 	myTable->insertRow(aTo);
 	for (int column = 0; column < myTable->columnCount(); ++column) {
-		myTable->setItem(aTo, column, items.at(static_cast<std::size_t>(column)));
+		myTable->setItem(aTo, column, items.at(ToIndex(column)));
 	}
 	myTable->setCurrentCell(aTo, 0);
 	myIsFilling = false;
@@ -177,8 +177,8 @@ EntryTable::PrivArrange() {
 	myTextWhenEmpty->setVisible(rows == 0);
 
 	// The buttons belong to places, not to rows, so only the last ones come and go.
-	while (static_cast<int>(myRemoveButtons.size()) < rows) {
-		const int row = static_cast<int>(myRemoveButtons.size());
+	while (ToQtCount(myRemoveButtons.size()) < rows) {
+		const int row = ToQtCount(myRemoveButtons.size());
 		auto* button = NewRemoveButton(myMargin);
 		connect(button, &QToolButton::clicked, this, [this, row] { PrivRemoveRow(row); });
 		QWidget* before = myTable;
@@ -188,7 +188,7 @@ EntryTable::PrivArrange() {
 		QWidget::setTabOrder(before, button);
 		myRemoveButtons.push_back(button);
 	}
-	while (static_cast<int>(myRemoveButtons.size()) > rows) {
+	while (ToQtCount(myRemoveButtons.size()) > rows) {
 		// Not at once, as this can run within the click on it.
 		myRemoveButtons.back()->hide();
 		myRemoveButtons.back()->deleteLater();

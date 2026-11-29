@@ -106,6 +106,15 @@ FileCommand::SaveFlow(PersonFileDocument& aDocument, bool aChooseFolder) {
 			return false;
 		}
 	}
+	// Last, so that as little time as possible passes until the file is written. Replacing another
+	// Person File was asked about above.
+	if (!PrivReplacesAnother(*personFile, myActions.PersonFile())
+		&& aDocument.IsChangedOnDisk(*personFile)) {
+		const bool replace = myQuestions.AskPersonFileChanged(*personFile);
+		if (!replace) {
+			return false;
+		}
+	}
 	if (!aDocument.Save(*personFile)) {
 		myQuestions.ShowSavingFailed(*personFile);
 		return false;
@@ -155,8 +164,15 @@ OpenCommand::Execute(PersonFileDocument& aDocument) {
 		return;
 	}
 	switch (Actions().Open(*personFile)) {
-	case OpenResult::Opened:
+	case OpenResult::Opened: {
+		// Entering something there would discard a value the user never saw
+		// (docs/requirements/req_0056.md).
+		const HiddenFields hidden = aDocument.Hidden();
+		if (!hidden.IsEmpty()) {
+			Questions().ShowHiddenFields(*personFile, hidden);
+		}
 		return;
+	}
 	case OpenResult::Unreadable:
 		Questions().ShowFileNotReadable(*personFile);
 		return;
@@ -174,7 +190,8 @@ SaveCommand::SaveCommand(FileActions& aActions, UserQuestions& aQuestions)
 
 void
 SaveCommand::Execute(PersonFileDocument& aDocument) {
-	SaveFlow(aDocument, false);
+	// The save flow told the user why nothing was written, and nothing follows from it here.
+	(void)SaveFlow(aDocument, false);
 }
 
 SaveAsCommand::SaveAsCommand(FileActions& aActions, UserQuestions& aQuestions)
@@ -182,7 +199,8 @@ SaveAsCommand::SaveAsCommand(FileActions& aActions, UserQuestions& aQuestions)
 
 void
 SaveAsCommand::Execute(PersonFileDocument& aDocument) {
-	SaveFlow(aDocument, true);
+	// As in SaveCommand.
+	(void)SaveFlow(aDocument, true);
 }
 
 CloseCommand::CloseCommand(FileActions& aActions, UserQuestions& aQuestions)
