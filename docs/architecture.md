@@ -111,27 +111,35 @@ flowchart TB
 flowchart TB
     member(["Family member"])
     subgraph browsing [Browsing Application]
-        opening["Data Folder opening<br>QFileDialog"]
-        search["Search and Details<br>Qt Widgets"]
+        window["Main window and its parts<br>Qt Widgets"]
         tree["Family Tree view<br>QGraphicsScene, QGraphicsView"]
         player["Story player<br>QMediaPlayer"]
         carousel["Picture carousel<br>QPixmap"]
+        mediator["Mediator and History<br>C++"]
+        commands["Commands<br>C++"]
+        questions["User questions<br>QFileDialog, QMessageBox"]
+        adapter["Context adapter<br>C++"]
         translations["Translations<br>Qt Linguist files"]
     end
     lib["Library"]
     data[("Data Folder")]:::external
-    member -->|chooses the Data Folder| opening
-    member -->|searches, selects a Person| search
+    member -->|searches, selects a Person, reads| window
     member -->|explores| tree
     member -->|listens| player
     member -->|looks at Pictures| carousel
-    opening -->|Questions and answers| lib
-    search -->|search, Details| lib
-    tree -->|Family Tree query| lib
-    player -->|path of the Recording| lib
-    carousel -->|paths of the Pictures| lib
-    search -->|selected Person| tree
-    tree -->|Person to listen to| player
+    member -->|chooses the Data Folder, answers| questions
+    window -->|commands| mediator
+    tree -->|commands| mediator
+    mediator -->|runs| commands
+    mediator -->|shows the selected Person and the notice| window
+    commands -->|answer the search| window
+    commands -->|read| adapter
+    commands -->|ask| questions
+    commands -->|select, replace| mediator
+    adapter -->|Questions and answers, queries| lib
+    window -->|shows| tree
+    window -->|Person to listen to| player
+    window -->|Pictures| carousel
     player -->|reads the Recording| data
     carousel -->|reads the Pictures| data
     translations -.->|German text| browsing
@@ -140,12 +148,15 @@ flowchart TB
 
 | Name | Technology | Description |
 | ---: | :--- | :--- |
-| Data Folder opening | QFileDialog | lets the user choose the Data Folder, creates the Context through the Questions, and shows warnings and errors in German |
-| Search and Details | Qt Widgets | search form, list of Persons found, all Details of a selected Person |
+| Main window and its parts | Qt Widgets | the search, the Relations, the Details, the navigation and the notice; turns what the user does into commands, see [ADR 0043](decisions/adr_0043.md) |
 | Family Tree view | QGraphicsScene, QGraphicsView | draws the Family Tree; the layout within the rows is investigated in [SPK 0001](spikes/spk_0001.md) |
 | Story player | QMediaPlayer | plays, pauses and continues Recordings |
 | Picture carousel | QPixmap | shows the Pictures of a Person one at a time |
-| Translations | Qt Linguist files | all text of the user interface, German first |
+| Mediator and History | C++ | owns the Context adapter and the main window, runs every command, and holds which Person is selected and which were before, see [ADR 0043](decisions/adr_0043.md) |
+| Commands | C++ | one command per action of the user, see [ADR 0043](decisions/adr_0043.md) |
+| User questions | QFileDialog, QMessageBox | the dialog that chooses the Data Folder, the message boxes and the window Warnings, replaced by a fake in the tests, see [ADR 0043](decisions/adr_0043.md) |
+| Context adapter | C++ | the only part that calls the Library: creates the Context through the Questions, and turns its C types into C++ types, see [ADR 0043](decisions/adr_0043.md) |
+| Translations | Qt Linguist files | all text of the user interface, German first, embedded in the executable, see [ADR 0039](decisions/adr_0039.md) |
 
 ### Data Entry Tool
 ```mermaid

@@ -18,6 +18,9 @@ The part of the [Library](#library) that creates a [Context](#context): it asks 
 ### Caller Buffer
 Memory an [Application](#application) provides for a result of the [Library](#library) that depends on parameters, e.g. a search; its largest needed size is known before the call.
 
+### Card
+A box in a window of the [Browsing Application](#browsing-application) that stands for a [Person](#person) and shows a few of their [Details](#detail).
+
 ### Child
 [Person](#person) B is a Child of Person A if a [Relation](#relation) from A to B has the [Relation Type](#relation-type) Strictly Lower, or a Relation from B to A has the Relation Type Strictly Higher.
 
