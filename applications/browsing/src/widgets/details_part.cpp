@@ -12,6 +12,7 @@
 #include <QLabel>
 #include <QPalette>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QSizePolicy>
 #include <QString>
 #include <QVBoxLayout>
@@ -38,7 +39,8 @@ PrivLineSeparator() {
 
 DetailsPart::DetailsPart()
 	: QGroupBox(tr("Details"))
-	, myContent(new QWidget) {
+	, myContent(new QWidget)
+	, myArea(new QScrollArea) {
 	auto* layout = new QGridLayout(myContent);
 	layout->setColumnStretch(1, 1);
 	myTitle = PrivAddValue(*layout, tr("Title:"));
@@ -55,13 +57,12 @@ DetailsPart::DetailsPart()
 	myRemarks = PrivAddValue(*layout, tr("Remarks:"));
 	layout->setRowStretch(layout->rowCount(), 1);
 
-	auto* area = new QScrollArea;
-	area->setWidgetResizable(true);
-	area->setFrameShape(QFrame::NoFrame);
-	area->setWidget(myContent);
+	myArea->setWidgetResizable(true);
+	myArea->setFrameShape(QFrame::NoFrame);
+	myArea->setWidget(myContent);
 	auto* around = new QVBoxLayout(this);
 	around->setContentsMargins({});
-	around->addWidget(area);
+	around->addWidget(myArea);
 	myContent->hide();
 }
 
@@ -71,6 +72,8 @@ DetailsPart::Show(const std::optional<SelectedPerson>& aSelected) {
 	if (!aSelected.has_value()) {
 		return;
 	}
+	// Another Person than before.
+	myArea->verticalScrollBar()->setValue(0);
 	const Person& person = aSelected->person;
 	const auto showText = [](QLabel& aLabel, const Detail<std::string>& aDetail) {
 		PrivShow(aLabel, aDetail.State(), PrivText(aDetail));

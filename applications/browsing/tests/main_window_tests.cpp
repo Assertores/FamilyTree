@@ -9,7 +9,9 @@
 #include <german_translations.hpp>
 #include <person.hpp>
 #include <qtestkeyboard.h>
+#include <qtestmouse.h>
 #include <qtestsupport_widgets.h>
+#include <widgets/card.hpp>
 
 #include <QAbstractButton>
 #include <QAction>
@@ -20,6 +22,10 @@
 #include <QList>
 #include <QMenu>
 #include <QObject>
+#include <QPoint>
+#include <QRegion>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QSlider>
 #include <QString>
 #include <QTabBar>
@@ -282,8 +288,9 @@ TabMovesThroughTheCardsOfTheRelationsInTheOrderShown() {
 	QWidget& window = browser.Window();
 	window.activateWindow();
 	CHECK(QTest::qWaitForWindowActive(&window), true);
-	browser.CardOf(5)->setFocus();
-	for (const PersonId person : {6, 3, 1, 2, 4}) {
+	// From the tab on.
+	browser.Tabs().currentWidget()->setFocus();
+	for (const PersonId person : {5, 6, 3, 1, 2, 4}) {
 		QTest::keyClick(window.focusWidget(), Qt::Key_Tab);
 		CHECK(window.focusWidget() == browser.CardOf(person), true);
 	}
@@ -314,6 +321,168 @@ ACardThatGetsTheFocusIsScrolledIntoView() {
 	return true;
 }
 
+// docs/requirements/req_0057.md, docs/user_interface.md#principles
+bool
+TabMovesThroughTheNoticeInTheOrderShown() {
+	DiskFolder folder;
+	// Warns, as it has no Relations File.
+	folder.AddPerson(1, "1");
+	Browser browser;
+	browser.Open(folder);
+	QWidget& window = browser.Window();
+	window.activateWindow();
+	CHECK(QTest::qWaitForWindowActive(&window), true);
+	QAbstractButton* show = browser.Button("Show …");
+	CHECK(show != nullptr, true);
+	show->setFocus();
+	QTest::keyClick(show, Qt::Key_Tab);
+	CHECK(window.focusWidget() == browser.Button("×"), true);
+	return true;
+}
+
+// A main window that is too low for its search fields, with many Persons found.
+class LowBrowser : public Browser {
+public:
+	// With the texts of the menu entry and the button, which may be translated.
+	explicit LowBrowser(const char* aOpen = "Open Data Folder …", const char* aSearch = "Search") {
+		for (PersonId person = 1; person < 60; ++person) {
+			myFolder.AddPerson(person, std::to_string(person));
+		}
+		myFolder.SetRelations({});
+		questions.dataFolders.emplace_back(myFolder.Path());
+		Trigger(aOpen);
+		constexpr int width = 1000;
+		constexpr int height = 300;
+		Window().resize(width, height);
+		Press(aSearch);
+		Window().activateWindow();
+	}
+
+	[[nodiscard]] const DiskFolder& Folder() const { return myFolder; }
+	// Of the area that the widget is in.
+	static QScrollBar& ScrollBar(const QWidget& aWidget) {
+		QWidget* parent = aWidget.parentWidget();
+		while (qobject_cast<QScrollArea*>(parent) == nullptr) {
+			parent = parent->parentWidget();
+		}
+		return *qobject_cast<QScrollArea*>(parent)->verticalScrollBar();
+	}
+
+private:
+	DiskFolder myFolder;
+};
+
+// docs/requirements/req_0057.md, docs/user_interface.md#principles
+bool
+AFieldReachedWithItsLetterIsScrolledIntoView() {
+	const GermanTranslations translations;
+	LowBrowser browser("Datenordner öffnen …", "Suchen");
+	QWidget& window = browser.Window();
+	CHECK(QTest::qWaitForWindowActive(&window), true);
+	const QWidget* field = nullptr;
+	QChar letter;
+	for (const QLabel* label : window.findChildren<QLabel*>()) {
+		if (label->buddy() != nullptr && Shown(label->text()) == "Bemerkungen:") {
+			field = label->buddy();
+			letter = ShortcutLetter(label->text());
+		}
+	}
+	CHECK(field != nullptr, true);
+	CHECK(field->visibleRegion().isEmpty(), true);
+	QTest::keyClick(&window, letter.toLatin1(), Qt::AltModifier);
+	CHECK(field->hasFocus(), true);
+	CHECK(field->visibleRegion().isEmpty(), false);
+	return true;
+}
+
+// docs/user_interface.md#principles: also from a part that is scrolled on its own.
+bool
+ACardReachedFromTheSearchIsScrolledIntoView() {
+	LowBrowser browser;
+	CHECK(QTest::qWaitForWindowActive(&browser.Window()), true);
+	const Card* first = browser.CardOf(1);
+	QScrollBar& bar = LowBrowser::ScrollBar(*first);
+	bar.setValue(bar.maximum());
+	CHECK(first->visibleRegion().isEmpty(), true);
+	browser.Button("Search")->setFocus();
+	QTest::keyClick(browser.Button("Search"), Qt::Key_Tab);
+	CHECK(first->hasFocus(), true);
+	CHECK(first->visibleRegion().isEmpty(), false);
+	return true;
+}
+
+// docs/user_interface.md#browsing-application: a click selects the Person of the card, so that the
+// card must not move away while the mouse button is pressed.
+bool
+ACardThatIsPressedDoesNotMove() {
+	LowBrowser browser;
+	CHECK(QTest::qWaitForWindowActive(&browser.Window()), true);
+	Card* card = browser.CardOf(3);
+	QScrollBar& bar = LowBrowser::ScrollBar(*card);
+	// Only the lower half of the card is visible.
+	bar.setValue(card->y() + (card->height() / 2));
+	const int before = bar.value();
+	const QPoint place(card->width() / 2, card->height() - 2);
+	QTest::mousePress(card, Qt::LeftButton, Qt::NoModifier, place);
+	CHECK(card->hasFocus(), true);
+	CHECK(bar.value(), before);
+	QTest::mouseRelease(card, Qt::LeftButton, Qt::NoModifier, place);
+	CHECK(card->IsHighlighted(), true);
+	return true;
+}
+
+// docs/user_interface.md#main-window-1: the focus is in the first field, also if the window is not
+// active when the Data Folder was opened.
+bool
+TheSearchOfAnotherDataFolderStartsAtTheTop() {
+	LowBrowser browser;
+	CHECK(QTest::qWaitForWindowActive(&browser.Window()), true);
+	const QWidget* title = browser.Field("Title:");
+	QScrollBar& bar = LowBrowser::ScrollBar(*title);
+	QWidget other;
+	other.show();
+	other.activateWindow();
+	CHECK(QTest::qWaitForWindowActive(&other), true);
+	bar.setValue(bar.maximum());
+	CHECK(title->visibleRegion().isEmpty(), true);
+	browser.Open(browser.Folder());
+	CHECK(browser.Window().focusWidget() == title, true);
+	CHECK(title->visibleRegion().isEmpty(), false);
+	return true;
+}
+
+// docs/user_interface.md#main-window-1
+bool
+ALongNameDoesNotMakeTheWindowWider() {
+	DiskFolder folder;
+	const std::string name(500, 'n');
+	folder.AddPerson(1, "1", R"("FirstNames": [")" + name + R"("])")
+		.AddPerson(2, "2", R"("FirstNames": ["n"])")
+		.SetRelations({});
+	Browser browser;
+	browser.Open(folder);
+	browser.Press("Search");
+	const auto select = [&browser](PersonId aPerson) {
+		browser.Click(aPerson);
+		// The layouts pass a new size on one by one.
+		for (int layout = 0; layout < 10; ++layout) {
+			HandleEvents();
+		}
+	};
+	select(2);
+	const int before = browser.Window().minimumSizeHint().width();
+	select(1);
+	CHECK(browser.Shows(name), true);
+	CHECK(browser.Window().minimumSizeHint().width(), before);
+	// The whole name can still be seen.
+	bool isWhole = false;
+	for (const QLabel* label : browser.Window().findChildren<QLabel*>()) {
+		isWhole = isWhole || label->toolTip().contains(QString::fromStdString(name));
+	}
+	CHECK(isWhole, true);
+	return true;
+}
+
 } // namespace
 
 bool
@@ -325,5 +494,11 @@ MainWindowSuite() {
 	result &= RUN(TabMovesThroughTheSearchInTheOrderShown);
 	result &= RUN(TabMovesThroughTheCardsOfTheRelationsInTheOrderShown);
 	result &= RUN(ACardThatGetsTheFocusIsScrolledIntoView);
+	result &= RUN(TabMovesThroughTheNoticeInTheOrderShown);
+	result &= RUN(AFieldReachedWithItsLetterIsScrolledIntoView);
+	result &= RUN(ACardReachedFromTheSearchIsScrolledIntoView);
+	result &= RUN(ACardThatIsPressedDoesNotMove);
+	result &= RUN(TheSearchOfAnotherDataFolderStartsAtTheTop);
+	result &= RUN(ALongNameDoesNotMakeTheWindowWider);
 	return result;
 }

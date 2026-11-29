@@ -111,6 +111,20 @@ TheRelationsThatConflictAreShown() {
 	return true;
 }
 
+// docs/features/ftr_0001.md#closing-while-the-warnings-are-shown
+bool
+ClosingTheMainWindowClosesTheWarningsToo() {
+	DataFolder folder;
+	FillWithAConflict(folder);
+	BrowsingApplication browsing;
+	browsing.Answer("Anzeigen …");
+	browsing.Open(folder.Path());
+	CHECK(browsing.IsWarningsWindowOpen(), true);
+	CHECK(browsing.EndsWhenClosed(), true);
+	CHECK(browsing.IsWarningsWindowOpen(), false);
+	return true;
+}
+
 // docs/features/ftr_0001.md#a-folder-that-cannot-be-read
 bool
 AFolderThatCannotBeReadIsNotOpened() {
@@ -215,6 +229,7 @@ OpeningSuite() {
 	result &= RUN(APersonFileWithAnUnsupportedFormatVersionIsNotFound);
 	result &= RUN(ADataFolderWithConflictingGenerationsIsNotOpened);
 	result &= RUN(TheRelationsThatConflictAreShown);
+	result &= RUN(ClosingTheMainWindowClosesTheWarningsToo);
 	result &= RUN(AFolderThatCannotBeReadIsNotOpened);
 	result &= RUN(AFolderWithoutPersonsIsNotOpened);
 	result &= RUN(AnEmptyFolderKeepsTheOpenDataFolder);

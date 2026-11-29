@@ -180,12 +180,6 @@ BrowsingApplication::BrowsingApplication()
 	PrivActivate();
 }
 
-BrowsingApplication::~BrowsingApplication() {
-	// The end of the program, which the next test does not see any more.
-	QApplication::closeAllWindows();
-	PrivHandleEvents();
-}
-
 void
 BrowsingApplication::Answer(const std::string& aButton) {
 	myAnswers.push_back(aButton);
@@ -215,6 +209,28 @@ BrowsingApplication::ChooseInMenu(const std::string& aMenu, const std::string& a
 		}
 	}
 	throw std::runtime_error("no such entry of a menu");
+}
+
+bool
+BrowsingApplication::EndsWhenClosed() {
+	constexpr int stillRunning = 1;
+	constexpr int longEnough = 2000;
+	QTimer closing;
+	closing.setSingleShot(true);
+	QObject::connect(&closing, &QTimer::timeout, [this] { PrivWindow()->close(); });
+	closing.start(0);
+	QTimer ending;
+	ending.setSingleShot(true);
+	QObject::connect(&ending, &QTimer::timeout, [] { QApplication::exit(stillRunning); });
+	ending.start(longEnough);
+	const int result = QApplication::exec();
+	PrivHandleEvents();
+	return result != stillRunning;
+}
+
+bool
+BrowsingApplication::IsWarningsWindowOpen() const {
+	return PrivWarningsWindow() != nullptr;
 }
 
 bool

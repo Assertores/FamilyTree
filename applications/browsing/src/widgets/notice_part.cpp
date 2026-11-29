@@ -22,12 +22,13 @@
 NoticePart::NoticePart(Mediator& aMediator)
 	: myMediator(aMediator) {
 	auto* show = new QPushButton(tr("Show …"));
-	auto* close = NewRemoveButton(this);
+	auto* close = NewRemoveButton(nullptr);
 	close->setToolTip(tr("Close"));
 	auto* layout = new QHBoxLayout(this);
 	constexpr int margin = 6;
 	layout->setContentsMargins(margin, margin, margin, margin);
 	layout->addWidget(new QLabel(tr("Not everything in the Data Folder could be read.")));
+	// In the order of Tab.
 	layout->addWidget(show);
 	layout->addStretch(1);
 	layout->addWidget(close);

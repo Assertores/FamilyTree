@@ -7,8 +7,8 @@
 #include <QCoreApplication>
 #include <QWidget>
 
+class ElidedLabel;
 class Mediator;
-class QLabel;
 class QToolButton;
 
 class NavigationPart : public QWidget {
@@ -22,5 +22,5 @@ public:
 private:
 	QToolButton* myBack;
 	QToolButton* myForward;
-	QLabel* myName;
+	ElidedLabel* myName;
 };

@@ -12,6 +12,8 @@
 #include <qtestsupport_widgets.h>
 
 #include <QImage>
+#include <QLineEdit>
+#include <QObject>
 #include <QPixmap>
 #include <QSlider>
 #include <QString>
@@ -133,6 +135,46 @@ TheSliderFollowsTheNumberOfEntries() {
 	browser.Press("×");
 	browser.Press("×");
 	CHECK(slider.maximum(), 2);
+	CHECK(browser.Shows("everything"), true);
+	return true;
+}
+
+// docs/user_interface.md#main-window-1
+bool
+TheSliderRemembersTheNumberWhileThereAreTooFewEntries() {
+	DiskFolder folder;
+	FillWithHubers(folder);
+	Browser browser;
+	browser.Open(folder);
+	const auto set = [&browser](const char* aLabel, const char* aText) {
+		qobject_cast<QLineEdit*>(browser.Field(aLabel))->setText(QString::fromUtf8(aText));
+	};
+	QSlider& slider = Slider(browser);
+	set("Title:", "Dr.");
+	set("Gender:", "female");
+	slider.setValue(1);
+	set("Title:", "");
+	CHECK(browser.Shows("everything"), true);
+	CHECK(slider.isEnabled(), false);
+	set("Title:", "Prof.");
+	CHECK(browser.Shows("at least 1 of 2"), true);
+	// Until the user chooses the last step.
+	slider.setValue(2);
+	set("Title:", "");
+	set("Title:", "Dr.");
+	CHECK(browser.Shows("everything"), true);
+	// Until no entry is left.
+	slider.setValue(1);
+	set("Title:", "");
+	set("Gender:", "");
+	set("Title:", "Dr.");
+	set("Gender:", "female");
+	CHECK(browser.Shows("everything"), true);
+	// Until another Data Folder is opened.
+	slider.setValue(1);
+	browser.Open(folder);
+	set("Title:", "Dr.");
+	set("Gender:", "female");
 	CHECK(browser.Shows("everything"), true);
 	return true;
 }
@@ -381,6 +423,7 @@ SearchSuite() {
 	result &= RUN(EverythingMustMatchAtFirst);
 	result &= RUN(TheSliderLowersHowManyMustMatch);
 	result &= RUN(TheSliderFollowsTheNumberOfEntries);
+	result &= RUN(TheSliderRemembersTheNumberWhileThereAreTooFewEntries);
 	result &= RUN(EnterInATextFieldSearches);
 	result &= RUN(EnterInAFieldOfTagsMakesATagFirst);
 	result &= RUN(TextThatIsNoTagYetIsSearchedForToo);

@@ -63,6 +63,7 @@ private:
 	QLineEdit* myRemarks = nullptr;
 	MustMatch* myMustMatch = nullptr;
 	QPushButton* mySearchButton = nullptr;
+	QScrollArea* myFormArea = nullptr;
 	// How many Persons were found.
 	QLabel* myCount = nullptr;
 	QScrollArea* myListArea = nullptr;

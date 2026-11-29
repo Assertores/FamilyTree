@@ -10,7 +10,9 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QLibraryInfo>
+#include <QMainWindow>
 #include <QMessageBox>
+#include <QObject>
 #include <QPushButton>
 #include <QSettings>
 #include <QString>
@@ -33,6 +35,18 @@ PrivShown(const std::filesystem::path& aPath) {
 	return QDir::toNativeSeparators(ToQtPath(aPath));
 }
 
+// What every dialog belongs to, whichever window is active: right after a message box closed, none
+// is. A null pointer if there is no main window, e.g. in a test.
+QWidget*
+PrivMainWindow() {
+	for (QWidget* window : QApplication::topLevelWidgets()) {
+		if (qobject_cast<QMainWindow*>(window) != nullptr) {
+			return window;
+		}
+	}
+	return nullptr;
+}
+
 // Prepares a message box. Paths in the text are never formatted, e.g. one that looks like HTML.
 void
 PrivSetText(QMessageBox& aBox, QMessageBox::Icon aIcon, const QString& aText) {
@@ -46,7 +60,7 @@ PrivSetText(QMessageBox& aBox, QMessageBox::Icon aIcon, const QString& aText) {
 std::optional<std::filesystem::path>
 DialogQuestions::ChooseDataFolder() {
 	const QString chosen = QFileDialog::getExistingDirectory(
-		QApplication::activeWindow(),
+		PrivMainWindow(),
 		QString(),
 		QSettings().value(PrivDataFolderKey()).toString());
 	if (chosen.isEmpty()) {
@@ -108,14 +122,14 @@ DialogQuestions::ShowWarnings(const std::vector<QuestionReport>& aReports) {
 	if (myWarnings != nullptr) {
 		myWarnings->close();
 	}
-	// Belongs to the main window, so that the application ends when that is closed.
-	myWarnings = new WarningsWindow(aReports, QApplication::activeWindow());
+	// Closes with the main window, so that the application ends then.
+	myWarnings = new WarningsWindow(aReports, PrivMainWindow());
 	myWarnings->show();
 }
 
 void
 DialogQuestions::ShowAbout() {
-	QMessageBox box(QApplication::activeWindow());
+	QMessageBox box(PrivMainWindow());
 	PrivSetText(
 		box,
 		QMessageBox::Information,
@@ -129,7 +143,7 @@ DialogQuestions::ShowAbout() {
 
 FailureAnswer
 DialogQuestions::PrivShowFailure(const QString& aText, bool aHasReports, bool aOffersAnother) {
-	QMessageBox box(QApplication::activeWindow());
+	QMessageBox box(PrivMainWindow());
 	PrivSetText(box, QMessageBox::Warning, aText);
 	const QAbstractButton* show =
 		aHasReports ? box.addButton(tr("Show …"), QMessageBox::ActionRole) : nullptr;

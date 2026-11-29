@@ -4,6 +4,7 @@
 
 #include <QGridLayout>
 #include <QLabel>
+#include <QSignalBlocker>
 #include <QSlider>
 #include <QString>
 #include <QWidget>
@@ -26,17 +27,29 @@ MustMatch::MustMatch(const QString& aLabel)
 	layout->addWidget(label, 0, 0);
 	layout->addWidget(myText, 0, 1);
 	layout->addWidget(mySlider, 1, 0, 1, 2);
-	connect(mySlider, &QSlider::valueChanged, this, [this] { PrivUpdateText(); });
+	connect(mySlider, &QSlider::valueChanged, this, [this](int aValue) {
+		myChosen.reset();
+		if (aValue < mySlider->maximum()) {
+			myChosen = aValue;
+		}
+		PrivUpdateText();
+	});
 	SetEntryCount(0);
 }
 
 void
 MustMatch::SetEntryCount(std::size_t aCount) {
-	const bool isAtLastStep = mySlider->value() == mySlider->maximum();
+	if (aCount == 0) {
+		// The next entry starts another search.
+		myChosen.reset();
+	}
 	myCount = aCount;
-	mySlider->setMaximum(std::max(ToQtCount(aCount), 1));
-	if (isAtLastStep) {
-		mySlider->setValue(mySlider->maximum());
+	{
+		// Not a choice of the user.
+		const QSignalBlocker blocker(mySlider);
+		const int maximum = std::max(ToQtCount(aCount), 1);
+		mySlider->setMaximum(maximum);
+		mySlider->setValue(std::min(myChosen.value_or(maximum), maximum));
 	}
 	mySlider->setEnabled(aCount > 1);
 	PrivUpdateText();

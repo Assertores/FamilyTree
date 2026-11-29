@@ -2,13 +2,13 @@
 
 #include "card_content.hpp"
 #include "commands.hpp"
+#include "elided_label.hpp"
 #include "mediator.hpp"
 #include "selection.hpp"
 
 #include <QFont>
 #include <QHBoxLayout>
 #include <QKeySequence>
-#include <QLabel>
 #include <QObject>
 #include <QShortcut>
 #include <QString>
@@ -39,11 +39,10 @@ PrivNewButton(Qt::ArrowType aArrow, const QString& aName, const QKeySequence& aS
 NavigationPart::NavigationPart(Mediator& aMediator)
 	: myBack(PrivNewButton(Qt::LeftArrow, tr("Back"), QKeySequence(Qt::ALT | Qt::Key_Left)))
 	, myForward(PrivNewButton(Qt::RightArrow, tr("Forward"), QKeySequence(Qt::ALT | Qt::Key_Right)))
-	, myName(new QLabel) {
+	, myName(new ElidedLabel) {
 	QFont font = myName->font();
 	font.setBold(true);
 	myName->setFont(font);
-	myName->setTextFormat(Qt::PlainText);
 	auto* layout = new QHBoxLayout(this);
 	layout->setContentsMargins({});
 	layout->addWidget(myBack);
@@ -63,6 +62,6 @@ void
 NavigationPart::Show(const Selection& aSelection) {
 	myBack->setEnabled(aSelection.canGoBack);
 	myForward->setEnabled(aSelection.canGoForward);
-	myName->setText(
+	myName->Show(
 		aSelection.selected.has_value() ? CardTexts::Name(aSelection.selected->card) : QString());
 }

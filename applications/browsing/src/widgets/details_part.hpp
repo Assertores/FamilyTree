@@ -15,6 +15,7 @@
 
 class QGridLayout;
 class QLabel;
+class QScrollArea;
 class QWidget;
 
 class DetailsPart : public QGroupBox {
@@ -38,6 +39,7 @@ private:
 	static void PrivShow(QLabel& aLabel, DetailState aState, const std::optional<QString>& aText);
 
 	QWidget* myContent;
+	QScrollArea* myArea;
 	QLabel* myTitle;
 	QLabel* myFirstNames;
 	QLabel* myTitleOfNobility;

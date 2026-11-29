@@ -26,7 +26,6 @@
 #include <QtContainerFwd>
 #include <algorithm>
 #include <cassert>
-#include <cstddef>
 #include <optional>
 #include <vector>
 
@@ -76,16 +75,18 @@ struct PlacedCard {
 	QRectF place;
 };
 
-// Lets Tab reach the cards in the order they are shown, line by line.
+// Lets Tab reach the cards in the order they are shown, line by line, from the tab on.
 void
-PrivOrderTabs(std::vector<PlacedCard>& aCards) {
+PrivOrderTabs(QWidget& aTab, std::vector<PlacedCard>& aCards) {
 	std::sort(aCards.begin(), aCards.end(), [](const PlacedCard& aOne, const PlacedCard& aOther) {
 		const QPointF one = aOne.place.center();
 		const QPointF other = aOther.place.center();
 		return one.y() < other.y() || (one.y() == other.y() && one.x() < other.x());
 	});
-	for (std::size_t i = 1; i < aCards.size(); ++i) {
-		QWidget::setTabOrder(aCards.at(i - 1).card, aCards.at(i).card);
+	QWidget* before = &aTab;
+	for (const PlacedCard& card : aCards) {
+		QWidget::setTabOrder(before, card.card);
+		before = card.card;
 	}
 }
 
@@ -159,7 +160,7 @@ RelationsPart::PrivShowRelations(const SelectedPerson& aSelected) {
 	for (const PlacedCard& card : cards) {
 		myCanvas->Add(card.card, card.place);
 	}
-	PrivOrderTabs(cards);
+	PrivOrderTabs(*this, cards);
 	for (const RelationsLayout::Line& line : layout.lines) {
 		myCanvas->Add(texts.at(line.relation), line.text);
 	}

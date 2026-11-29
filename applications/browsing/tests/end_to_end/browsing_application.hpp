@@ -56,7 +56,7 @@ public:
 	BrowsingApplication& operator=(const BrowsingApplication&) = delete;
 	BrowsingApplication(BrowsingApplication&&) = delete;
 	BrowsingApplication& operator=(BrowsingApplication&&) = delete;
-	~BrowsingApplication();
+	~BrowsingApplication() = default;
 
 	// The answer of the user to the next message box, by the text of its button; a message box
 	// without an answer is closed.
@@ -67,6 +67,8 @@ public:
 	// Chooses a Data Folder, through the shortcut of the menu "Datei".
 	void Open(const std::filesystem::path& aDataFolder);
 	void ChooseInMenu(const std::string& aMenu, const std::string& aEntry);
+	// Closes the main window, and returns whether the program ends.
+	bool EndsWhenClosed();
 	[[nodiscard]] bool IsDataFolderOpen() const;
 	// Whether the window shows this text.
 	[[nodiscard]] bool Shows(const std::string& aText) const;
@@ -111,6 +113,7 @@ public:
 	// Clicks a path in the window Warnings, with / between folders, and returns the Trace it shows
 	// then.
 	std::string TraceOf(const std::string& aPath);
+	[[nodiscard]] bool IsWarningsWindowOpen() const;
 
 private:
 	[[nodiscard]] QWidget* PrivWindow() const;

@@ -8,6 +8,7 @@
 #include <check.hpp>
 #include <dialog_questions.hpp>
 #include <german_translations.hpp>
+#include <qtestsupport_widgets.h>
 #include <user_questions.hpp>
 
 #include <QAbstractButton>
@@ -21,6 +22,7 @@
 #include <QLibraryInfo>
 #include <QList>
 #include <QListWidget>
+#include <QMainWindow>
 #include <QMessageBox>
 #include <QObject>
 #include <QPlainTextEdit>
@@ -49,6 +51,7 @@ public:
 				return;
 			}
 			myText = box->text().toStdString();
+			myParent = box->parentWidget();
 			for (const QAbstractButton* button : box->buttons()) {
 				myButtons.push_back(button->text().remove(QLatin1Char('&')).toStdString());
 			}
@@ -68,11 +71,13 @@ public:
 		return std::find(myButtons.begin(), myButtons.end(), aButton) != myButtons.end();
 	}
 	[[nodiscard]] std::size_t ButtonCount() const { return myButtons.size(); }
+	[[nodiscard]] const QWidget* Parent() const { return myParent; }
 
 private:
 	QTimer myTimer;
 	std::string myText;
 	Strings myButtons;
+	const QWidget* myParent = nullptr;
 };
 
 std::string
@@ -228,6 +233,61 @@ TheFolderDialogStartsAtTheFolderOpenedLast() {
 	return true;
 }
 
+// docs/features/ftr_0001.md#closing-while-the-warnings-are-shown, docs/user_interface.md#warnings:
+// right after a message box closed, no window is active.
+bool
+TheWarningsAfterAMessageBelongToTheMainWindow() {
+	QMainWindow window;
+	window.show();
+	window.activateWindow();
+	CHECK(QTest::qWaitForWindowActive(&window), true);
+	DialogQuestions questions;
+	const MessageReader reader{QStringLiteral("Show …")};
+	CHECK(questions.ShowConflictingRelations("/data", true) == FailureAnswer::Show, true);
+	questions.ShowWarnings({{"relations.csv", "one"}});
+	CHECK(WarningsWindow() != nullptr, true);
+	CHECK(WarningsWindow()->parentWidget() == &window, true);
+	return true;
+}
+
+// docs/user_interface.md#window-map-1: one dialog follows the other.
+bool
+EveryDialogAfterAnotherBelongsToTheMainWindow() {
+	QMainWindow window;
+	window.show();
+	window.activateWindow();
+	CHECK(QTest::qWaitForWindowActive(&window), true);
+	DialogQuestions questions;
+	{
+		const MessageReader reader{QStringLiteral("Choose Another Folder …")};
+		CHECK(questions.ShowNoPersons("/data", false) == FailureAnswer::ChooseAnother, true);
+		CHECK(reader.Parent() == &window, true);
+	}
+	const QWidget* parent = nullptr;
+	QTimer closer;
+	QObject::connect(&closer, &QTimer::timeout, [&parent] {
+		auto* dialog = qobject_cast<QFileDialog*>(QApplication::activeModalWidget());
+		if (dialog != nullptr) {
+			parent = dialog->parentWidget();
+			dialog->reject();
+		}
+	});
+	closer.start(1);
+	CHECK(questions.ChooseDataFolder().has_value(), false);
+	CHECK(parent == &window, true);
+	{
+		const MessageReader reader{QString()};
+		CHECK(questions.ShowNoPersons("/data", false) == FailureAnswer::Ok, true);
+		CHECK(reader.Parent() == &window, true);
+	}
+	{
+		const MessageReader reader{QString()};
+		questions.ShowAbout();
+		CHECK(reader.Parent() == &window, true);
+	}
+	return true;
+}
+
 } // namespace
 
 bool
@@ -238,5 +298,7 @@ DialogsSuite() {
 	result &= RUN(TheWarningsShowTheTraceOfTheSelectedQuestion);
 	result &= RUN(TheWarningsCloseWhenAnotherDataFolderIsOpened);
 	result &= RUN(TheFolderDialogStartsAtTheFolderOpenedLast);
+	result &= RUN(TheWarningsAfterAMessageBelongToTheMainWindow);
+	result &= RUN(EveryDialogAfterAnotherBelongsToTheMainWindow);
 	return result;
 }

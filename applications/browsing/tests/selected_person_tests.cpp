@@ -412,6 +412,28 @@ TheSelectedPersonStartsInTheMiddle() {
 	return true;
 }
 
+// docs/user_interface.md#main-window-1
+bool
+TheDetailsOfAnotherPersonStartAtTheTop() {
+	DiskFolder folder;
+	std::string remarks = R"("Remarks": ["first")";
+	for (int line = 0; line < 100; ++line) {
+		remarks += R"(, "line")";
+	}
+	remarks += ']';
+	folder.AddPerson(1, "1", remarks).AddPerson(2, "2", remarks).SetRelations({});
+	Browser browser;
+	Select(browser, folder, 1);
+	const auto* details = browser.Window().findChild<QGroupBox*>();
+	QScrollBar* bar = details->findChild<QAbstractScrollArea*>()->verticalScrollBar();
+	CHECK(bar->maximum() > 0, true);
+	bar->setValue(bar->maximum());
+	browser.Click(2);
+	CHECK(bar->maximum() > 0, true);
+	CHECK(bar->value(), 0);
+	return true;
+}
+
 } // namespace
 
 bool
@@ -431,5 +453,6 @@ SelectedPersonSuite() {
 	result &= RUN(BackAndForwardHaveShortcuts);
 	result &= RUN(TheNameOfTheSelectedPersonIsShown);
 	result &= RUN(TheSelectedPersonStartsInTheMiddle);
+	result &= RUN(TheDetailsOfAnotherPersonStartAtTheTop);
 	return result;
 }

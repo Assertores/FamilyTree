@@ -5,6 +5,7 @@
 #include "mediator.hpp"
 #include "selection.hpp"
 #include "widgets/details_part.hpp"
+#include "widgets/focus_scroller.hpp"
 #include "widgets/navigation_part.hpp"
 #include "widgets/notice_part.hpp"
 #include "widgets/relations_part.hpp"
@@ -32,6 +33,7 @@ MainWindow::MainWindow(Mediator& aMediator)
 	, myDetails(new DetailsPart)
 	, myTabs(new QTabWidget)
 	, myPages(new QStackedWidget) {
+	new FocusScroller(this);
 	setWindowTitle(tr("Family Tree"));
 	PrivAddMenus();
 	myPages->addWidget(PrivNewStart());

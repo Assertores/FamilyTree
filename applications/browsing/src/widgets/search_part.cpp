@@ -20,6 +20,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QString>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -89,6 +90,8 @@ SearchPart::Clear() {
 	for (TagField* field : PrivTags()) {
 		field->Clear();
 	}
+	// Where the first field is.
+	myFormArea->verticalScrollBar()->setValue(0);
 	PrivShowCards({});
 	myCount->clear();
 }
@@ -129,9 +132,9 @@ SearchPart::PrivNewForm() {
 	layout->addWidget(myMustMatch, row, 0, 1, 2);
 	layout->addWidget(mySearchButton, row + 1, 1, Qt::AlignRight);
 	layout->setRowStretch(row + 2, 1);
-	QScrollArea* area = PrivNewScrollArea();
-	PrivSetContent(*area, form);
-	return area;
+	myFormArea = PrivNewScrollArea();
+	PrivSetContent(*myFormArea, form);
+	return myFormArea;
 }
 
 QWidget*
