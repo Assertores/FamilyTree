@@ -26,7 +26,7 @@
 ///   @ref FT_Free. The API is not thread safe for one Context, but separate Contexts are
 ///   independent of each other.
 ///
-/// See docs/decisions/adr_0020.md and docs/decisions/adr_0016.md.
+/// See docs/decisions/adr_0020.md and docs/decisions/adr_0041.md.
 #ifndef FT_API_H
 #define FT_API_H
 

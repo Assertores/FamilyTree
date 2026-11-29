@@ -136,6 +136,259 @@ In the texts, FILE is the Person File with its Person Folder, e.g. "7_Karl_Huber
 | Saving Failed | writing the Person File fails | "FILE" could not be saved. Check that the folder is writable and the disk is not full. Your entries are still in the form. | OK | [Saving fails](features/ftr_0007.md#saving-fails) |
 | About | Help, About … | This program uses Qt VERSION under the GNU Lesser General Public License, version 3, and on Windows the Microsoft Visual C++ Runtime under the Microsoft Software License Terms. The folder "licenses" next to the program holds more about both. | OK | [The Runtime Dependencies](features/ftr_0007.md#the-runtime-dependencies) |
 
+## Browsing Application
+<!-- One section per container of the architecture that has a graphical user interface, named like the container: what the user does with the application, and the rules that hold for all of its windows, followed by its Window Map, one subsection per window, and its Messages. -->
+The family member opens a Data Folder and walks through the family from Person to Person, starting with a search. These rules hold for all of its windows:
+
+- **Selected Person:** at any time at most one Person is selected, and every part of the window that shows a Person shows that one. Selecting another one changes all of them together.
+- **Cards:** a card is a box that stands for a Person and shows a few of their Details. It shows the title, the first of the first names, the title of nobility and the first of the last names in its first line; the date and the place of birth after "*" in the second; and the date and the place of death after "†" in the third. A Detail without a text is left out, with the comma or the sign beside it, and so is a line without any text, as only the Details tell unknown apart from known not to exist. If the first line has no text at all, it shows "name unknown" in grey and the Person Id. It looks the same wherever it is shown, and a click on it, or Enter while it has the focus, selects its Person.
+- **Commands:** the menu "File" holds "Open Data Folder …" (Ctrl+O), the menu "Help" holds "About …", which shows the message About. The windows are closed with the close button of the operating system.
+
+### Window Map
+<!-- The windows and dialogs of the application as states, and the user actions and events that open and close them. -->
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Start, or Main Window once a Data Folder is open" as window
+    state "Choosing the Data Folder (operating system)" as folder
+    state "Data Folder not opened (message)" as failed
+    state "Warnings" as warnings
+    [*] --> window: start
+    window --> folder: Open
+    folder --> window: opened or Cancel
+    folder --> failed: not opened
+    failed --> folder: Choose Another Folder
+    failed --> window: OK
+    failed --> warnings: Show
+    window --> warnings: Show, in the notice
+    warnings --> window: Close
+    window --> [*]: closing
+```
+
+Start and Main Window are one state, as every dialog leads back to the one of them it was opened from; opening a Data Folder leads from Start to the Main Window. The message Data Folder not opened stands for the first four [Messages](#messages-1), which decide where the family member goes next. About leads back to the window it was shown over.
+
+<!-- One subsection per window or dialog with a layout of its own, in the order the user meets them. A window of the operating system, e.g. a file dialog, gets no wireframe. -->
+### Start
+Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), [Conflicting Generations](features/ftr_0001.md#conflicting-generations), [A folder that cannot be read](features/ftr_0001.md#a-folder-that-cannot-be-read), [A folder without Persons](features/ftr_0001.md#a-folder-without-persons)
+
+```plantuml
+@startsalt
+{+
+  {* File | Help }
+  {
+    . | . | .
+    . | [ Open Data Folder … ] | .
+    . | . | .
+  }
+}
+@endsalt
+```
+
+- **Open Data Folder:** opens the folder dialog of the operating system at the folder that was opened last, also after a restart ([REQ 0026](requirements/req_0026.md)). The Browsing Application always starts here, and never opens a Data Folder by itself.
+
+### Main Window
+Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), [A Person File with an unsupported Format Version](features/ftr_0001.md#a-person-file-with-an-unsupported-format-version), [Keeping the open Data Folder](features/ftr_0001.md#keeping-the-open-data-folder), [Without a Relations File](features/ftr_0001.md#without-a-relations-file), [A malformed Person File](features/ftr_0001.md#a-malformed-person-file), [The same Person Id twice](features/ftr_0001.md#the-same-person-id-twice), [Searching for a second first name](features/ftr_0002.md#searching-for-a-second-first-name), [Searching for part of a name](features/ftr_0002.md#searching-for-part-of-a-name), [Empty search fields are ignored](features/ftr_0002.md#empty-search-fields-are-ignored), [A missing Detail does not match](features/ftr_0002.md#a-missing-detail-does-not-match), [Seeing every Detail](features/ftr_0003.md#seeing-every-detail), [Dates are shown as written](features/ftr_0003.md#dates-are-shown-as-written), [Unknown Details](features/ftr_0003.md#unknown-details), [Parents above and Children below](features/ftr_0012.md#parents-above-and-children-below), [Whichever way a Relation is written](features/ftr_0012.md#whichever-way-a-relation-is-written), [A marriage](features/ftr_0012.md#a-marriage), [A Relation from the other Person](features/ftr_0012.md#a-relation-from-the-other-person), [Walking from Person to Person](features/ftr_0012.md#walking-from-person-to-person), [Going back](features/ftr_0012.md#going-back), [Several Relations to the same Person](features/ftr_0012.md#several-relations-to-the-same-person), [Relations of different kinds to the same Person](features/ftr_0012.md#relations-of-different-kinds-to-the-same-person), [A Person without Relations](features/ftr_0012.md#a-person-without-relations)
+
+The tab Search:
+
+```plantuml
+@startsalt
+{+
+  {* File | Help }
+  { Not everything in the Data Folder could be read. | [Show …] | [×] }
+  { [<] | [>] | <b>Anna Huber </b> }
+  {
+    {
+      {/ <b>Search </b> | Relations | Family Tree }
+      {
+        {
+          <color:black>Title:</color> | "          "
+          First Names: | { "          " }
+          <color:black>Title of Nobility:</color> | "          "
+          Last Names: | { [Huber ×] | "   " }
+          Gender: | "          "
+          Date of Birth: | "          "
+          Place of Birth: | "          "
+          Date of Death: | "          "
+          Place of Death: | "          "
+          Professions: | { "          " }
+          Places of Residence: | { "          " }
+          Remarks: | "          "
+          Must Match: | everything
+          ────────────● | [ Search ]
+        } | {
+          <i>5 persons found</i>
+          {SI
+            {+ <b>Anna Huber</b>
+              <b>~* um 1850, Würzburg</b> }
+            {+ Friedrich Huber
+              ~* 1848 }
+            {+ Johann Huber
+              ~* 1820, Würzburg
+              † 1891, Hamburg }
+            {+ Karl Huber
+              ~* 1875, Hamburg }
+            {+ Rosa Huber
+              ~* 1877, Hamburg }
+            .
+            .
+            .
+            .
+            .
+            .
+            .
+            .
+          }
+        }
+      }
+    } | {^"Details"
+      <color:black>Title:</color> | <color:gray><i>unknown
+      First Names: | Anna, Maria
+      <color:black>Title of Nobility:</color> | <color:gray><i>does not exist
+      Last Names: | Huber
+      Gender: | female
+      Date of Birth: | um 1850
+      Place of Birth: | Würzburg
+      Date of Death: | <color:gray><i>unknown
+      Place of Death: | <color:gray><i>unknown
+      Professions: | Näherin, Wäscherin
+      Places of Residence: | Würzburg, 1850 bis 1870
+      . | Hamburg, um 1871
+      Remarks: | Erzählte gern von
+      . | ihrer Kindheit am Main.
+      . | .
+      {^"Pictures"
+        hochzeit.jpg
+        .
+        { [<] | [>] }
+      } | .
+    }
+  }
+  { [Play] | <b>Anna Huber </b> }
+}
+@endsalt
+```
+
+The tab Relations:
+
+```plantuml
+@startsalt
+{+
+  {* File | Help }
+  { [<] | [>] | <b>Anna Huber </b> }
+  {
+    {
+      {/ Search | <b>Relations </b> | Family Tree }
+      {S
+        { . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | {+ Johann Huber
+            ~* 1820, Würzburg
+            † 1891, Hamburg } | {+ Luise Weber
+            ~* 1824, Bamberg } }
+        { . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | <i>↓ Tochter</i> | . | . | . | . | . | . | <i>↑ Mutter</i> }
+        .
+        {
+          {+ Georg Schmidt
+            ~* um 1845 } | <i>← verheiratet, 1872</i> | . | <i>← Brieffreundin</i> | {+ Marie Roth
+            ~* 1851, Fürth }
+          . | . | {+ <b>Anna Huber</b>
+            <b>~* um 1850, Würzburg</b> } | <i>→ Patin</i> | .
+          {+ Rosa Roth
+            ~* 1852 } | <i>→ Patin</i> | . | <i>→ Schwager</i> | {+ Emil Lang
+            ~* 1849 }
+        }
+        .
+        { . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | <i>↓ Sohn</i> }
+        { . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | {+ Karl Huber
+            ~* 1875, Hamburg } }
+        .
+        .
+        .
+      }
+    } | {^"Details"
+      <color:black>Title:</color> | <color:gray><i>unknown
+      First Names: | Anna, Maria
+      <color:black>Title of Nobility:</color> | <color:gray><i>does not exist
+      Last Names: | Huber
+      Gender: | female
+      Date of Birth: | um 1850
+      Place of Birth: | Würzburg
+      Date of Death: | <color:gray><i>unknown
+      Place of Death: | <color:gray><i>unknown
+      Professions: | Näherin, Wäscherin
+      Places of Residence: | Würzburg, 1850 bis 1870
+      . | Hamburg, um 1871
+      Remarks: | Erzählte gern von
+      . | ihrer Kindheit am Main.
+      . | .
+      {^"Pictures"
+        hochzeit.jpg
+        .
+        { [<] | [>] }
+      } | .
+    }
+  }
+  { [Play] | <b>Anna Huber </b> }
+}
+@endsalt
+```
+
+- **Notice:** a line below the menu, shown after a Data Folder was opened with warnings until × closes it or another Data Folder is opened. "Show …" opens the window [Warnings](#warnings).
+- **Tabs:** Search, Relations and Family Tree share the space beside the Details. Every tab is as high as the Details, down to the player. Selecting a Person does not change the tab, so the family member can click through the Persons found while the Details show one after the other.
+- **Search:** every field is one Detail; an empty field is ignored ([REQ 0027](requirements/req_0027.md), [REQ 0016](requirements/req_0016.md)). Beside the fields, and over the whole height of the tab, stand the Persons found by the last search, a list with one card below the other, below their number. They are sorted by the last name and then the first name on the card, as German sorts them, with cards without a last name, or without a first name, after those that have one, and by Person Id between equal names; the card of the selected Person is highlighted. The search runs with the button "Search", or with Enter in a field, not while something is typed; in a field of tags, Enter makes a tag of the text, and searches only if there is none. The fields and the Persons found stay as they are while another tab is open.
+- **Gender:** a text field like the others, without suggestions; the text is searched for as it is written in the data, and "male" also finds "female", as the search looks for a text that is contained ([REQ 0016](requirements/req_0016.md)).
+- **Tags:** first names, last names, professions and places of residence are tags, as first names are in the [Data Entry Tool](#main-window), without the check box "does not exist". A place of residence is its name only ([TDR 0009](issues/tdr_0009.md)). Text not made a tag yet becomes one when the search starts.
+- **Must Match:** a slider that sets how many of the entries must match; every tag and every other filled field is one entry. Its steps are 1 to the number of entries, and it stands at the last one at first, named "everything"; at a lower one the text beside it says the number, e.g. "at least 2 of 3". At the last step it stays there when an entry is added or removed; at a lower step the number stays, as long as there are enough entries. With one entry or none, there is nothing to choose, and the slider is disabled; a search without any entry finds every Person.
+- **Nothing searched or selected yet:** after a Data Folder was opened, the tab Search is open with empty fields and no Persons found, and no Person is selected.
+- **Back and Forward:** go through the Persons selected before, like the pages of a web browser (Alt+Left and Alt+Right), and leave the tab as it is. Beside them stands the name of the selected Person.
+- **Relations:** only Relations as they are in the Relations File, nothing derived ([REQ 0060](requirements/req_0060.md)). The selected Person is in the center, highlighted. In a row above are the Persons they are Strictly Lower than, in a row below those they are Strictly Higher than, both centered on the selected Person. The Persons they have an Unrestricted Relation to stand in a column on each side, by turns in the right and in the left one, in the order the Library returns the Relations. There are no headings. The rows and columns never wrap; what does not fit is reached by scrolling, sideways and up and down, all of it together, and the selected Person starts in the middle of the tab whenever another Person is selected.
+- **Lines:** one line per Relation between the selected Person and the card of the other, with an arrow from the first Person to the second; several Relations to the same Person are parallel lines. No line crosses another or runs through a card. The wireframe shows only their texts.
+- **Relationship:** the Relationship and the dates of a Relation stand as they are written on its line, near the card of the other Person; no words are put around them, as whom they describe is not known ([OQ 0036](open_questions.md)).
+- **Family Tree:** the same selected Person, shown as their Family Tree.
+- **Details:** every Detail of the selected Person. An unknown one shows "unknown" in grey, one known not to exist shows "does not exist" in grey ([REQ 0028](requirements/req_0028.md), [REQ 0050](requirements/req_0050.md)).
+- **Pictures and Recording:** the Pictures of the selected Person stand below the Details. The player is a bar below all other parts, so that it stays in reach while the family member walks on.
+
+### Warnings
+Scenarios: [Seeing what conflicts](features/ftr_0001.md#seeing-what-conflicts), [A malformed Person File](features/ftr_0001.md#a-malformed-person-file)
+
+```plantuml
+@startsalt
+{+
+  {
+    {SI
+      <b>1_Anna_Huber/data.json</b>
+      2_Karl_Huber/portrait.png
+      relations.csv
+      .
+      .
+    } | {SI
+      [WARN] FT_Continue   answer to PARSE_PERSON_FILE 1_Anna_Huber/data.json
+      .   STEP 2 steps
+      .   [WARN] ParsePersonFile   1_Anna_Huber/data.json
+      .      WARNING 1_Anna_Huber/data.json: unknown key "Beruf", ignored
+      .
+    }
+  }
+  { [ Close ] }
+}
+@endsalt
+```
+
+- **List:** one entry per Question that returned warnings while the Data Folder was opened, or that failed, with the path the Question asked about, in the Data Folder. The first one is selected.
+- **Trace:** the Trace of the selected Question, exactly as the Library wrote it, in English.
+- **Not blocking:** the window stays open beside the Main Window, and is closed when another Data Folder is opened.
+
+### Messages
+<!-- The message boxes of the application: warnings, errors and questions to the user, with their text, in the original language if the texts are translated. What happens after the user answers is told by the scenario. -->
+In the texts, FOLDER is the Data Folder the user chose, and VERSION the version of Qt the Browsing Application runs with. "Show …" opens the window [Warnings](#warnings) for the Data Folder that was not opened; its list ends with the Question that failed, if one did. The Data Folder that was open before stays open, with the selected Person, the search and the notice, until another one is opened.
+
+| Message | Shown when | Text | Buttons | Scenario |
+| ---: | :--- | :--- | :--- | :--- |
+| Data Folder Not Readable | the Data Folder cannot be listed, e.g. it was deleted or may not be read | The folder "FOLDER" could not be read. Check that it exists and that you may open it. | Show …, OK | [A folder that cannot be read](features/ftr_0001.md#a-folder-that-cannot-be-read) |
+| Conflicting Relations | the Generations conflict | The relations in "FOLDER" contradict each other, e.g. a person is their own ancestor. The folder was not opened. | Show …, OK | [Conflicting Generations](features/ftr_0001.md#conflicting-generations), [Seeing what conflicts](features/ftr_0001.md#seeing-what-conflicts) |
+| No Persons | the Data Folder was read, but holds no Person, whether with warnings or without; without any, there is no "Show …" | No persons were found in "FOLDER". Choose the folder that holds the folders of the persons. | Show …, Choose Another Folder …, OK | [A folder without Persons](features/ftr_0001.md#a-folder-without-persons), [Keeping the open Data Folder](features/ftr_0001.md#keeping-the-open-data-folder) |
+| Opening Failed | opening fails for any other reason, e.g. no memory is left | The folder "FOLDER" could not be opened. | Show …, OK | none, as a user cannot bring it about |
+| About | Help, About … | This program uses Qt VERSION under the GNU Lesser General Public License, version 3, and on Windows the Microsoft Visual C++ Runtime under the Microsoft Software License Terms. The folder "licenses" next to the program holds more about both. | OK | [The Runtime Dependencies of the Browsing Application](features/ftr_0001.md#the-runtime-dependencies-of-the-browsing-application) |
+
 ## <!-- APPLICATION --> TEMPLATE
 <!-- One section per container of the architecture that has a graphical user interface, named like the container: what the user does with the application, and the rules that hold for all of its windows, followed by its Window Map, one subsection per window, and its Messages. -->
 

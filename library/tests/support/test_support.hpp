@@ -17,7 +17,7 @@
 
 namespace test {
 
-// The Format Versions the Library supports (docs/decisions/adr_0016.md).
+// The Format Versions the Library supports (docs/decisions/adr_0042.md).
 inline constexpr const char* thePersonFileVersion = "1F10B769-08DE-442F-85BA-737B7F2B4803";
 inline constexpr const char* theRelationsFileVersion = "227E82BA-6603-426C-9C95-5BC86A10A642";
 // The Format Version of the Person Files written before "Remarks" became a list of lines; no
@@ -161,7 +161,7 @@ public:
 
 	// Runs the Questions until the Context is ready, or creation failed. Returns the result of the
 	// last call, which covers the whole creation, and cancels the creation after an error, which
-	// leaves the Builder to the Application (docs/decisions/adr_0016.md).
+	// leaves the Builder to the Application (docs/decisions/adr_0041.md).
 	FT_Result Create(FT_Context** aOutContext, FT_Trace* aOutTrace) {
 		myAsked.clear();
 		FT_Builder* builder = nullptr;

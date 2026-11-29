@@ -18,7 +18,7 @@ enum {
 	CSV_HEADER_LINES = 2, // the first line holds the Format Version, the second is ignored
 };
 
-// The Format Version this parser reads (docs/decisions/adr_0016.md).
+// The Format Version this parser reads (docs/decisions/adr_0042.md).
 static const char theRelationsFileVersion[] = "227E82BA-6603-426C-9C95-5BC86A10A642";
 
 typedef struct {

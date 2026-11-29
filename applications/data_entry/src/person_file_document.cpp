@@ -349,7 +349,7 @@ operator==(const PersonFileDetails& aLeft, const PersonFileDetails& aRight) {
 
 const char*
 PersonFileDocument::CurrentFormatVersion() {
-	// docs/decisions/adr_0016.md
+	// docs/decisions/adr_0042.md
 	return "1F10B769-08DE-442F-85BA-737B7F2B4803";
 }
 

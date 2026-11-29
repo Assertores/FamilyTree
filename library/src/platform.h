@@ -1,7 +1,7 @@
 // The Default Platform: the operations every operating system implements in a source file of its
 // own, of which the build compiles exactly one (docs/decisions/adr_0033.md). It knows nothing
 // about Questions; the Builder decides what to ask it. Paths are UTF-8, with "/" between their
-// parts (docs/decisions/adr_0016.md).
+// parts (docs/decisions/adr_0041.md).
 #ifndef FT_PLATFORM_H
 #define FT_PLATFORM_H
 

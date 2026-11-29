@@ -19,7 +19,10 @@
 - [ADR 0013](adr_0013.md) Public API of the Library (replaced by [ADR 0017](adr_0017.md))
 - [ADR 0017](adr_0017.md) Public API of the Library (replaced by [ADR 0020](adr_0020.md))
 - [ADR 0020](adr_0020.md) Public API of the Library
-- [ADR 0016](adr_0016.md) Details of the creation and the Format Versions
+- [ADR 0016](adr_0016.md) Details of the creation and the Format Versions (replaced by [ADR 0040](adr_0040.md), [ADR 0041](adr_0041.md), [ADR 0042](adr_0042.md))
+- [ADR 0040](adr_0040.md) Result of each Question
+- [ADR 0041](adr_0041.md) Details of the creation
+- [ADR 0042](adr_0042.md) Format Versions of the data files
 - [ADR 0018](adr_0018.md) Compacting Trace as a text buffer
 - [ADR 0019](adr_0019.md) Internal structure of the Library
 - [ADR 0021](adr_0021.md) JSON parser of the Library

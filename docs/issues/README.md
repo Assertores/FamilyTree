@@ -16,6 +16,9 @@
 - [TDR 0007](tdr_0007.md) Data Entry Tool rounds numbers with many digits
 - [TDR 0008](tdr_0008.md) A click is lost when a new tag starts a line
 
+## Browsing Application
+- [TDR 0009](tdr_0009.md) Search form without the dates of a Place of Residence
+
 <!-- TEMPLATE
 ## TOPIC
 - [TDR 0000](tdr_0000.md) TITLE

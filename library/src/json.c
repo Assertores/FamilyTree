@@ -40,7 +40,7 @@ enum {
 	JSON_FIRST_PRINTABLE = 0x20,
 };
 
-// The Format Version this parser reads (docs/decisions/adr_0016.md).
+// The Format Version this parser reads (docs/decisions/adr_0042.md).
 static const char thePersonFileVersion[] = "1F10B769-08DE-442F-85BA-737B7F2B4803";
 
 // Code points and their UTF-8 encoding (RFC 3629, RFC 8259).

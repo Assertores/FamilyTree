@@ -132,7 +132,7 @@ LeavingEveryQuestionToTheDefaultIsTheSameAsCreate() {
 		result = FT_Continue(builder, &answer, &question, &context, nullptr);
 	}
 	// A creation that is not over, e.g. after an error, is left to the Application to cancel
-	// (docs/decisions/adr_0016.md#errors-during-the-creation).
+	// (docs/decisions/adr_0041.md).
 	if (builder != nullptr && question.type != FT_QUESTION_NONE) {
 		(void)FT_CancelCreate(builder, nullptr);
 	}

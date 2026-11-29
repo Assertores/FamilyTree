@@ -122,7 +122,7 @@ FreeingAContextReleasesEverythingItReturned() {
 // docs/requirements/req_0047.md
 // The leak check of the test runner fails the run if the failed creation left memory allocated.
 // DataFolder cancels the creation after the error, as the Application has to
-// (docs/decisions/adr_0016.md#errors-during-the-creation). A Context that was created by mistake
+// (docs/decisions/adr_0041.md). A Context that was created by mistake
 // is freed before anything is checked, so that it does not count as a leak of the failed creation.
 bool
 AFailedCreationReleasesEverything() {
