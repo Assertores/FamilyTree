@@ -2,13 +2,13 @@
 <!-- What the product is and who it is for, in a few sentences, in the words of its users. -->
 Family Tree keeps the history of your family readable for generations: its people, how they are related, their pictures and their recorded stories. The data lives in plain files that you can open without this program, one folder per person with a JSON file and its images and audio recordings, plus a CSV file of relations.
 
-At its heart is a small C library that reads these files and answers questions about your family: who someone is, who their parents, children, siblings and partners are, and which generation they belong to. With the Data Entry Tool, you record the people of your family in a form, without writing these files by hand.
+At its heart is a small C library that reads these files and answers questions about your family: who someone is, who their parents, children, siblings and partners are, and which generation they belong to. With the Data Entry Tool, you record the people of your family in a form, without writing these files by hand. With the Browsing Application, you search for them, read what is known about them, and go from one to the next along their relations.
 
 ## Installation
 <!-- What a user needs before they start, and the steps to install or build the product, as commands they can copy. -->
 ### Windows
 1. Copy the folder `FamilyTree-Windows`, which you get from the person who looks after the program, to a place of your choice.
-2. Start `DataEntryTool.exe` in it.
+2. Start `BrowsingApplication.exe` in it to explore your family, or `DataEntryTool.exe` to record it.
 
 Keep all files of the folder together; the program needs them. Nothing else has to be installed.
 
@@ -17,12 +17,34 @@ You need clang, CMake 3.20 or newer, Ninja, and Qt 6.12 with its Linguist tools.
 ```
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DFT_SANITIZERS=OFF -DFT_CLANG_TIDY=OFF -DBUILD_TESTING=OFF
 cmake --build build
+build/applications/browsing/BrowsingApplication
 build/applications/data_entry/DataEntryTool
 ```
 
 ## Usage
 <!-- What users can do with the product: one subsection per feature that is `Implemented` or `Done`, with a short example. Features that are not implemented yet are left out. -->
-The Data Entry Tool is in German. The names of its menus, fields and buttons below are the ones it shows.
+Both programs are in German. The names of their menus, fields and buttons below are the ones they show.
+
+### Opening the folder of your family
+1. Start the Browsing Application and choose "Datenordner öffnen …" (Ctrl+O).
+2. Choose the folder that holds the folders of the people and the file `relations.csv`.
+
+The next time, the dialog starts at the folder you opened last. If a yellow line says "Nicht alles im Datenordner konnte gelesen werden.", something was left out; "Anzeigen …" shows in which files, and × closes the line.
+
+### Searching for a person
+1. In the tab "Suche", fill in what you remember, e.g. "Huber" in "Nachnamen". Part of a word is enough.
+2. Choose "Suchen", or press Enter. Without any entry, everyone is found.
+3. Click a person in the list to see everything that is known about them.
+
+How the search works:
+- **First names, last names, professions and places of residence:** press Enter after each one to enter several. The × removes one.
+- **"Übereinstimmung":** every entry has to match ("alles"). If you are not sure about all of them, move the slider to the left, e.g. to "mindestens 2 von 3".
+
+### Reading about a person
+"Angaben" shows everything that is recorded about the selected person, as it was written. "unbekannt" means that nobody knows it, "gibt es nicht" that there was none, e.g. no title of nobility.
+
+### Following the relations of a person
+The tab "Beziehungen" shows the selected person in the middle, their parents above, their children below, and everyone else they have a relation to beside them. An arrow leads from the first person of a relation to the second. Click a person to go on to them. "Zurück" and "Vorwärts", the arrows at the top (Alt+Left and Alt+Right), lead through the people you selected before.
 
 ### Entering a new person
 1. Start the Data Entry Tool. It opens with an empty form; "Datei", "Neu" (Ctrl+N) gives you another one.
@@ -50,6 +72,36 @@ What it does, and an example.
 
 ## Troubleshooting
 <!-- Problems users run into, e.g. from the error scenarios of the features or from questions users asked: how they recognize the problem, e.g. the exact error message, and what they can do about it themselves. -->
+### The folder of the family is not opened
+```
+Der Ordner „/home/vater/Familie“ konnte nicht gelesen werden. Prüfen Sie, ob es ihn gibt und ob Sie ihn öffnen dürfen.
+```
+The folder was moved or deleted, or you may not read it. Check that it still exists, and its permissions.
+```
+In „/home/vater“ wurden keine Personen gefunden. Wählen Sie den Ordner, der die Ordner der Personen enthält.
+```
+Choose "Anderen Ordner wählen …" and the folder one level above the folders of the people. If it was the right one, "Anzeigen …" shows why none of them could be read.
+```
+Die Beziehungen in „/home/vater/Familie“ widersprechen sich, z. B. ist eine Person ihr eigener Vorfahre. Der Ordner wurde nicht geöffnet.
+```
+"Anzeigen …" names the IDs of the people in the relations that contradict each other, in English, in the last entry of the list. Correct these rows in `relations.csv`.
+```
+Der Ordner „/home/vater/Familie“ konnte nicht geöffnet werden.
+```
+Close other programs and try again, as the computer may have run out of memory. "Anzeigen …", if it is there, shows more.
+
+### Not everything in the folder of the family could be read
+```
+Nicht alles im Datenordner konnte gelesen werden.
+```
+"Anzeigen …" lists the files concerned; the text beside the list, in English, says what is wrong with the selected one, in the lines with "WARNING". Common causes:
+- **`data.json`:** it was damaged, e.g. by editing it by hand, has the ID of another person, was written by another version of the program, or holds a key the program does not know.
+- **A picture or a recording:** it is missing in the folder of the person.
+- **`relations.csv`:** it is missing, or names the ID of a person who does not exist. A person ID that is used twice is shown here, too.
+
+### A person is not found
+Upper and lower case have to be as they were written: "huber" does not find "Huber". If it still does not help, search without any entry: a person who is missing in that list could not be read, see above.
+
 ### The person ID is missing
 ```
 Bitte geben Sie eine Personen-ID ein. Ohne sie kann die Person nicht gespeichert werden.
@@ -107,6 +159,9 @@ What causes it, and the steps to solve it.
 
 ## Limitations
 <!-- What a user might expect and the product does not do: non-goals of the vision, and technical debt that users notice. -->
+- The Browsing Application does not show pictures or a family tree, and does not play recordings yet.
+- The search tells upper and lower case apart. It finds a text that is contained in another, so "male" also finds "female".
+- A place of residence is searched for by its name only, not by its dates.
 - Pictures and recordings are not copied into the folder of the person; you copy them there yourself.
 - Relations between people are not entered in the Data Entry Tool, but in the file `relations.csv`.
 - There is no undo, except in the field you are typing in.

@@ -1,0 +1,137 @@
+# The Browsing Application.
+
+# The parts without a window, so that the tests can use them: the Context adapter, the only part
+# that knows the Library (docs/decisions/adr_0043.md), and the History.
+add_library(
+	BrowsingCore STATIC
+	"src/context_adapter.cpp"
+	"src/context_adapter.hpp"
+	"src/detail.hpp"
+	"src/history.cpp"
+	"src/history.hpp"
+	"src/person.hpp")
+target_include_directories(BrowsingCore PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(BrowsingCore PRIVATE FamilyTree::FamilyTree)
+ft_enable_warnings(BrowsingCore)
+
+# The window: the Mediator, the commands and the widgets, without main, so that the tests can use it.
+add_library(
+	BrowsingWindow STATIC
+	"src/card_content.cpp"
+	"src/card_content.hpp"
+	"src/command.hpp"
+	"src/commands.cpp"
+	"src/commands.hpp"
+	"src/dialog_questions.cpp"
+	"src/dialog_questions.hpp"
+	"src/german_translations.cpp"
+	"src/german_translations.hpp"
+	"src/main_window.cpp"
+	"src/main_window.hpp"
+	"src/mediator.cpp"
+	"src/mediator.hpp"
+	"src/qt_conversions.cpp"
+	"src/qt_conversions.hpp"
+	"src/relations_layout.cpp"
+	"src/relations_layout.hpp"
+	"src/selection.hpp"
+	"src/user_questions.hpp"
+	"src/warnings_window.cpp"
+	"src/warnings_window.hpp"
+	"src/widgets/card.cpp"
+	"src/widgets/card.hpp"
+	"src/widgets/colors.hpp"
+	"src/widgets/details_part.cpp"
+	"src/widgets/details_part.hpp"
+	"src/widgets/flow_layout.cpp"
+	"src/widgets/flow_layout.hpp"
+	"src/widgets/line_panel.cpp"
+	"src/widgets/line_panel.hpp"
+	"src/widgets/must_match.cpp"
+	"src/widgets/must_match.hpp"
+	"src/widgets/navigation_part.cpp"
+	"src/widgets/navigation_part.hpp"
+	"src/widgets/notice_part.cpp"
+	"src/widgets/notice_part.hpp"
+	"src/widgets/qt_indexes.hpp"
+	"src/widgets/relations_canvas.cpp"
+	"src/widgets/relations_canvas.hpp"
+	"src/widgets/relations_part.cpp"
+	"src/widgets/relations_part.hpp"
+	"src/widgets/remove_button.hpp"
+	"src/widgets/search_part.cpp"
+	"src/widgets/search_part.hpp"
+	"src/widgets/tag.cpp"
+	"src/widgets/tag.hpp"
+	"src/widgets/tag_field.cpp"
+	"src/widgets/tag_field.hpp")
+target_include_directories(BrowsingWindow PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(BrowsingWindow PUBLIC BrowsingCore Qt6::Widgets)
+ft_enable_warnings(BrowsingWindow)
+
+# The translations are embedded, so that they cannot go missing (docs/decisions/adr_0039.md). The
+# target update_translations adds new texts of the code to the translation sources.
+qt_add_translations(
+	BrowsingWindow
+	TS_FILES "${PROJECT_SOURCE_DIR}/applications/translations/browsing_de.ts"
+	RESOURCE_PREFIX "/translations"
+	SOURCE_TARGETS BrowsingWindow
+	LUPDATE_OPTIONS -locations none -no-obsolete
+	LRELEASE_OPTIONS -nounfinished
+	# Last, as the function takes everything after it for a target.
+	OUTPUT_TARGETS BrowsingTranslations)
+# The code Qt generates to embed them follows Qt's rules, not these.
+set_target_properties(${BrowsingTranslations} PROPERTIES CXX_CLANG_TIDY "")
+
+# Without a console window on Windows.
+add_executable(BrowsingApplication WIN32 "src/main.cpp")
+target_link_libraries(BrowsingApplication PRIVATE BrowsingWindow)
+ft_enable_warnings(BrowsingApplication)
+install(TARGETS BrowsingApplication RUNTIME DESTINATION ".")
+
+if(BUILD_TESTING)
+	add_executable(
+		BrowsingTests
+		"tests/context_adapter_tests.cpp"
+		"tests/context_adapter_tests.hpp"
+		"tests/disk_folder.hpp"
+		"tests/history_tests.cpp"
+		"tests/history_tests.hpp"
+		"tests/main.cpp")
+	target_link_libraries(BrowsingTests PRIVATE BrowsingCore FamilyTree::TestSupport)
+	target_compile_definitions(
+		BrowsingTests PRIVATE FT_TEST_DATA="${PROJECT_SOURCE_DIR}/tests/data")
+	ft_enable_warnings(BrowsingTests)
+	ft_clang_tidy_for_tests(BrowsingTests)
+
+	add_test(NAME BrowsingTests COMMAND BrowsingTests)
+
+	# The tests of the window, apart from the others, as they need a QApplication.
+	add_executable(
+		BrowsingWindowTests
+		"tests/card_content_tests.cpp"
+		"tests/card_content_tests.hpp"
+		"tests/dialogs_tests.cpp"
+		"tests/dialogs_tests.hpp"
+		"tests/disk_folder.hpp"
+		"tests/fake_user_questions.hpp"
+		"tests/main_window_tests.cpp"
+		"tests/main_window_tests.hpp"
+		"tests/opening_tests.cpp"
+		"tests/opening_tests.hpp"
+		"tests/relations_layout_tests.cpp"
+		"tests/relations_layout_tests.hpp"
+		"tests/search_tests.cpp"
+		"tests/search_tests.hpp"
+		"tests/selected_person_tests.cpp"
+		"tests/selected_person_tests.hpp"
+		"tests/window_main.cpp"
+		"tests/window_test_support.hpp")
+	# Qt Test only simulates input (docs/decisions/adr_0036.md).
+	target_link_libraries(
+		BrowsingWindowTests PRIVATE BrowsingWindow Qt6::Test FamilyTree::TestSupport)
+	ft_enable_warnings(BrowsingWindowTests)
+	ft_clang_tidy_for_tests(BrowsingWindowTests)
+
+	add_test(NAME BrowsingWindowTests COMMAND BrowsingWindowTests)
+endif()
