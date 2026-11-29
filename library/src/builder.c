@@ -1,6 +1,7 @@
 // Builder: creating a Context through Questions (docs/decisions/adr_0005.md,
 // docs/decisions/adr_0041.md). Every call of FT_Continue either succeeds, or leaves the Builder as
-// it was before the call (docs/decisions/adr_0019.md).
+// it was before the call (docs/decisions/adr_0019.md), and returns the result of its own call only
+// (docs/decisions/adr_0040.md).
 //
 // A call has two parts. First the answer is brought into the Arenas of the Builder: if the
 // Application leaves the Question to the default, the Library answers it the way an Application
@@ -46,7 +47,6 @@ typedef struct {
 	size_t pictureNames;	   // the number of Pictures in its Person File
 	const char* recordingName; // the name of its Recording in its Person File, or NULL
 	size_t mediaIndex;		   // of the Media file asked for; pictureNames for the Recording
-	bool warned;			   // during the whole creation
 	const char* original;	   // the unchanged content of the file a parsing Question is about
 	size_t length;			   // of the content, without its terminating zero
 } BuilderState;
@@ -114,7 +114,8 @@ PublicResult(Result aResult) {
 	return FT_ERROR_UNEXPECTED_ANSWER; // ends the call, which rolls the answer back
 }
 
-// The result of two steps of one call: the first error, otherwise any warning.
+// The result of two steps of one call, or of two calls of FT_Create: the first error, otherwise any
+// warning.
 static FT_Result
 PrivCombine(FT_Result aFirst, FT_Result aSecond) {
 	if (!PrivIsSuccess(aFirst)) {
@@ -837,10 +838,9 @@ PrivRollBack(FT_Builder* aBuilder, const Marks* aMarks) {
 }
 
 // Ends a successful call: either the creation is over, or the next Question is open.
-static FT_Result
-PrivCommit(Call* aCall, FT_Result aResult, FT_Question* aOutQuestion, FT_Context** aOutContext) {
+static void
+PrivCommit(Call* aCall, FT_Question* aOutQuestion, FT_Context** aOutContext) {
 	FT_Builder* builder = aCall->builder;
-	aCall->next.warned = aCall->next.warned || aResult == FT_OK_WITH_WARNINGS;
 	if (aCall->pending == PENDING_KEEP) {
 		ArenaMoveAll(&builder->pending, &builder->kept);
 	} else if (aCall->pending == PENDING_DROP) {
@@ -856,13 +856,11 @@ PrivCommit(Call* aCall, FT_Result aResult, FT_Question* aOutQuestion, FT_Context
 		builder->kept.last = NULL;
 		*aOutContext = aCall->context;
 		(void)memset(aOutQuestion, 0, sizeof(*aOutQuestion));
-		const bool warned = aCall->next.warned;
 		PrivFreeBuilder(builder);
-		return warned ? FT_OK_WITH_WARNINGS : FT_OK;
+		return;
 	}
 	builder->state = aCall->next;
 	*aOutQuestion = builder->state.question;
-	return aResult;
 }
 
 // ----- Public functions
@@ -890,7 +888,9 @@ FT_Create(const char* aDataFolder, FT_Context** aOutContext, FT_Trace* aOutTrace
 		FT_Answer answer;
 		(void)memset(&answer, 0, sizeof(answer));
 		answer.useDefault = true;
-		result = FT_Continue(builder, &answer, &question, aOutContext, aOutTrace);
+		const FT_Result continued =
+			FT_Continue(builder, &answer, &question, aOutContext, aOutTrace);
+		result = PrivCombine(result, continued);
 	}
 	if (question.type != FT_QUESTION_NONE) {
 		// Only an error leaves a Question open; FT_Continue keeps the Builder for another answer.
@@ -971,7 +971,8 @@ FT_Continue(
 		TraceError(aOutTrace, "nothing of this answer was kept; answer again, or cancel");
 		return TraceEndCall(aOutTrace, result);
 	}
-	return TraceEndCall(aOutTrace, PrivCommit(&call, result, aOutQuestion, aOutContext));
+	PrivCommit(&call, aOutQuestion, aOutContext);
+	return TraceEndCall(aOutTrace, result);
 }
 
 FT_Result

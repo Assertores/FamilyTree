@@ -115,6 +115,34 @@ AMissingDataFolderIsAPlatformError() {
 	return true;
 }
 
+// docs/decisions/adr_0040.md
+bool
+CreateReturnsTheWarningOfAnEarlierCall() {
+	const DiskFolder disk;
+	disk.Write("1_Anna/data.json", PersonFile(1, R"("Nickname": "Anni")"));
+	disk.Write("relations.csv", RelationsFile({}));
+	ContextGuard context;
+	TraceBuffer trace;
+	CHECK(FT_Create(disk.Path().c_str(), &context, &trace), FT_OK_WITH_WARNINGS);
+	CHECK(trace.HasWarning("Nickname"), true);
+	CHECK(trace.Lines().front().rfind("[WARN]\tFT_Create", 0), 0U);
+	return true;
+}
+
+// docs/decisions/adr_0040.md
+bool
+CreateReturnsTheWarningOfTheLastCall() {
+	const DiskFolder disk;
+	disk.Write("1_Anna/data.json", PersonFile(1));
+	disk.Write("2_Anna/data.json", PersonFile(1));
+	disk.Write("relations.csv", RelationsFile({}));
+	ContextGuard context;
+	TraceBuffer trace;
+	CHECK(FT_Create(disk.Path().c_str(), &context, &trace), FT_OK_WITH_WARNINGS);
+	CHECK(trace.HasWarning("2_Anna"), true);
+	return true;
+}
+
 // docs/requirements/req_0037.md
 bool
 LeavingEveryQuestionToTheDefaultIsTheSameAsCreate() {
@@ -154,6 +182,8 @@ DefaultPlatformSuite() {
 	result &= RUN(ReadsFolderNamesWithUmlauts);
 	result &= RUN(ChecksWhetherMediaFilesExistOnTheDisk);
 	result &= RUN(AMissingDataFolderIsAPlatformError);
+	result &= RUN(CreateReturnsTheWarningOfAnEarlierCall);
+	result &= RUN(CreateReturnsTheWarningOfTheLastCall);
 	result &= RUN(LeavingEveryQuestionToTheDefaultIsTheSameAsCreate);
 	return result;
 }

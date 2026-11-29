@@ -120,10 +120,12 @@ private:
 	FT_Context* myContext = nullptr;
 };
 
-// One Question the Library asked, as recorded by DataFolder.
+// One Question the Library asked, as recorded by DataFolder, and the result of the call that
+// answered it.
 struct AskedQuestion {
 	FT_QuestionType type = FT_QUESTION_NONE;
 	std::string path;
+	FT_Result result = FT_OK;
 };
 
 // A Data Folder that only exists in memory. It answers the Questions of the Library from its
@@ -159,16 +161,20 @@ public:
 		return *this;
 	}
 
-	// Runs the Questions until the Context is ready, or creation failed. Returns the result of the
-	// last call, which covers the whole creation, and cancels the creation after an error, which
-	// leaves the Builder to the Application (docs/decisions/adr_0041.md).
+	// Runs the Questions until the Context is ready, or creation failed. Combines the results of
+	// all calls, as each covers only its own call (docs/decisions/adr_0040.md): the error that
+	// ended the creation, otherwise FT_OK_WITH_WARNINGS if any call returned it. Cancels the
+	// creation after an error, which leaves the Builder to the Application
+	// (docs/decisions/adr_0041.md).
 	FT_Result Create(FT_Context** aOutContext, FT_Trace* aOutTrace) {
 		myAsked.clear();
 		FT_Builder* builder = nullptr;
 		FT_Question question{};
 		FT_Result result = FT_StartCreate(theRoot, &builder, &question, aOutTrace);
+		bool warned = result == FT_OK_WITH_WARNINGS;
 		while (IsSuccess(result) && question.type != FT_QUESTION_NONE) {
-			myAsked.push_back({question.type, question.path != nullptr ? question.path : ""});
+			const char* path = question.path != nullptr ? question.path : "";
+			myAsked.push_back({question.type, path, FT_OK});
 			FT_Answer answer{};
 			std::vector<std::string> names;
 			std::vector<const char*> namePointers;
@@ -207,9 +213,14 @@ public:
 				break;
 			}
 			result = FT_Continue(builder, &answer, &question, aOutContext, aOutTrace);
+			myAsked.back().result = result;
+			warned |= result == FT_OK_WITH_WARNINGS;
 		}
 		if (!IsSuccess(result) && builder != nullptr) {
 			(void)FT_CancelCreate(builder, aOutTrace);
+		}
+		if (result == FT_OK && warned) {
+			return FT_OK_WITH_WARNINGS;
 		}
 		return result;
 	}

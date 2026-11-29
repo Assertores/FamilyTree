@@ -683,6 +683,42 @@ AnApplicationCanSkipAFileItCannotParse() {
 	return true;
 }
 
+// docs/decisions/adr_0040.md
+bool
+AWarningBelongsOnlyToTheCallThatReportedIt() {
+	auto folder = ThreePersons();
+	folder.AddPerson("1_Anna", PersonFile(1, R"("Nickname": "Anni")"));
+	ContextGuard context;
+	TraceBuffer trace;
+	CHECK(Create(folder, context, trace), FT_OK_WITH_WARNINGS);
+	CHECK(folder.Asked().back().type, FT_QUESTION_PARSE_RELATIONS_FILE);
+	size_t warnings = 0;
+	for (const auto& asked : folder.Asked()) {
+		const bool isTheFile = asked.type == FT_QUESTION_PARSE_PERSON_FILE
+							   && asked.path.find("1_Anna") != std::string::npos;
+		CHECK(asked.result, isTheFile ? FT_OK_WITH_WARNINGS : FT_OK);
+		warnings += isTheFile ? 1U : 0U;
+	}
+	CHECK(warnings, 1U);
+	return true;
+}
+
+// docs/decisions/adr_0040.md
+bool
+AWarningFoundWhenTheContextIsCreatedBelongsToTheLastCall() {
+	auto folder = ThreePersons();
+	folder.AddPerson("4_Clara", PersonFile(3));
+	ContextGuard context;
+	TraceBuffer trace;
+	CHECK(Create(folder, context, trace), FT_OK_WITH_WARNINGS);
+	const auto& last = folder.Asked().back();
+	CHECK(last.type, FT_QUESTION_PARSE_RELATIONS_FILE);
+	for (const auto& asked : folder.Asked()) {
+		CHECK(asked.result, &asked == &last ? FT_OK_WITH_WARNINGS : FT_OK);
+	}
+	return true;
+}
+
 // docs/decisions/adr_0005.md
 bool
 CancellingACreationReleasesTheBuilder() {
@@ -901,6 +937,8 @@ BuilderSuite() {
 	result &= RUN(KeepsTheTextsAnApplicationParsedInPlace);
 	result &= RUN(ARepeatedAnswerFindsTheTextUnchanged);
 	result &= RUN(AnApplicationCanSkipAFileItCannotParse);
+	result &= RUN(AWarningBelongsOnlyToTheCallThatReportedIt);
+	result &= RUN(AWarningFoundWhenTheContextIsCreatedBelongsToTheLastCall);
 	result &= RUN(CancellingACreationReleasesTheBuilder);
 	result &= RUN(ContinueWithoutAnswerIsAnInvalidArgument);
 	result &= RUN(StartCreateWithoutDataFolderIsAnInvalidArgument);

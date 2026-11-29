@@ -310,13 +310,18 @@ FT_API FT_Result FT_StartCreate(
 /// @a aOutContext, and the Builder has been freed. On an error, the Builder is left as it was
 /// before the call, and the same Question is still open: answer it again, e.g. after fixing a file,
 /// or stop with @ref FT_CancelCreate.
+///
+/// The result covers this call only, also when it ends the creation: an Application that only looks
+/// at the last result misses the warnings of earlier calls. To know whether the creation as a whole
+/// had warnings, combine the results of all calls (docs/decisions/adr_0040.md).
 /// @param aBuilder The Builder from @ref FT_StartCreate.
 /// @param aAnswer The answer to the last Question; copied before the function returns.
 /// @param aOutQuestion Receives the next Question.
 /// @param aOutContext Receives the Context when the creation is over; free it with @ref FT_Free.
 /// @param aOutTrace Optional Trace, or NULL.
-/// @return The call that ends the creation returns @ref FT_OK_WITH_WARNINGS if a warning was
-/// reported at any time during the creation, not only during that call. Errors:
+/// @return @ref FT_OK, or @ref FT_OK_WITH_WARNINGS if this call reported a warning, which belongs
+/// to the Question it answered. Warnings that are only found when the Context is created, e.g. a
+/// Person Id that is used twice, belong to the last Question. Errors:
 /// @ref FT_ERROR_INVALID_ARGUMENT for a NULL Builder or answer, @ref FT_ERROR_UNEXPECTED_ANSWER,
 /// @ref FT_ERROR_OUT_OF_MEMORY, @ref FT_ERROR_CONFLICTING_GENERATIONS,
 /// @ref FT_ERROR_TOO_MANY_GENERATIONS.
