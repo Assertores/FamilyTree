@@ -118,4 +118,5 @@ void
 Mediator::PrivShowPerson() {
 	myWindow->Show(myDocument.Details());
 	myWindow->ShowPersonFile(myPersonFile);
+	myWindow->StartAtTheTop();
 }

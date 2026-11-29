@@ -6,9 +6,12 @@
 #include "form_test_support.hpp"
 
 #include <check.hpp>
+#include <commands.hpp>
 #include <german_translations.hpp>
 #include <qtestkeyboard.h>
+#include <qtestmouse.h>
 #include <qtestsupport_widgets.h>
+#include <user_questions.hpp>
 
 #include <QAbstractButton>
 #include <QAbstractItemModel>
@@ -16,6 +19,7 @@
 #include <QAction>
 #include <QChar>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QFlags>
 #include <QHeaderView>
 #include <QLabel>
@@ -26,6 +30,10 @@
 #include <QObject>
 #include <QPlainTextEdit>
 #include <QPoint>
+#include <QPushButton>
+#include <QRegion>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QString>
 #include <QWidget>
 #include <Qt>
@@ -324,6 +332,130 @@ TabReachesTheTagsInTheOrderShown() {
 	return true;
 }
 
+// A form that is too low for its fields.
+class LowForm : public Form {
+public:
+	LowForm() {
+		constexpr int width = 720;
+		constexpr int height = 300;
+		Window().resize(width, height);
+		Window().activateWindow();
+		QCoreApplication::processEvents();
+	}
+
+	[[nodiscard]] QWidget& Window() { return mediator.Window(); }
+	[[nodiscard]] QScrollArea& Area() { return *Window().findChild<QScrollArea*>(); }
+	[[nodiscard]] QScrollBar& ScrollBar() { return *Area().verticalScrollBar(); }
+	// The field with the label.
+	[[nodiscard]] QWidget* Input(const char* aLabel) {
+		const QLabel* label = LabelShowing(Window(), QString::fromUtf8(aLabel));
+		return label == nullptr ? nullptr : label->buddy();
+	}
+};
+
+// docs/requirements/req_0057.md, docs/user_interface.md#principles
+bool
+AFieldReachedWithItsLetterIsScrolledIntoView() {
+	const GermanTranslations translations;
+	LowForm form;
+	CHECK(QTest::qWaitForWindowActive(&form.Window()), true);
+	const QLabel* label = LabelShowing(form.Window(), QStringLiteral("Bemerkungen:"));
+	CHECK(label != nullptr, true);
+	const QWidget* field = label->buddy();
+	CHECK(field->visibleRegion().isEmpty(), true);
+	QTest::keyClick(&form.Window(), ShortcutLetter(label->text()).toLatin1(), Qt::AltModifier);
+	CHECK(field->hasFocus(), true);
+	CHECK(field->visibleRegion().isEmpty(), false);
+	return true;
+}
+
+// docs/user_interface.md#principles: a click does not scroll, as it would miss what moves away.
+bool
+AFieldThatIsPressedDoesNotMove() {
+	LowForm form;
+	CHECK(QTest::qWaitForWindowActive(&form.Window()), true);
+	QWidget* field = form.Input("Title:");
+	QScrollBar& bar = form.ScrollBar();
+	// Only the lower half of the field is visible.
+	bar.setValue(field->mapTo(form.Area().widget(), QPoint()).y() + (field->height() / 2));
+	const int before = bar.value();
+	CHECK(before > 0, true);
+	QTest::mouseClick(
+		field,
+		Qt::LeftButton,
+		Qt::NoModifier,
+		QPoint(field->width() / 2, field->height() - 2));
+	CHECK(field->hasFocus(), true);
+	CHECK(bar.value(), before);
+	return true;
+}
+
+// docs/user_interface.md#principles: the cell of a new row, which is added below the others.
+bool
+TheCellOfANewRowIsScrolledIntoView() {
+	LowForm form;
+	CHECK(QTest::qWaitForWindowActive(&form.Window()), true);
+	const QWidget* table = form.Input("Places of Residence:");
+	auto* add = table->parentWidget()->findChild<QPushButton*>();
+	CHECK(add != nullptr, true);
+	for (int row = 0; row < 20; ++row) {
+		QTest::mouseClick(add, Qt::LeftButton);
+		QCoreApplication::processEvents();
+		const QWidget* editor = form.Window().focusWidget();
+		CHECK(qobject_cast<const QLineEdit*>(editor) != nullptr, true);
+		CHECK(table->isAncestorOf(editor), true);
+		CHECK(editor->visibleRegion().isEmpty(), false);
+	}
+	return true;
+}
+
+// docs/user_interface.md#main-window: also if the window is not active, as after a dialog.
+bool
+AnotherPersonStartsAtTheTop() {
+	LowForm form;
+	CHECK(QTest::qWaitForWindowActive(&form.Window()), true);
+	QWidget* remarks = form.Input("Remarks:");
+	const QWidget* personId = form.Input("Person ID:");
+	remarks->setFocus();
+	QWidget other;
+	other.show();
+	other.activateWindow();
+	CHECK(QTest::qWaitForWindowActive(&other), true);
+	form.ScrollBar().setValue(form.ScrollBar().maximum());
+	CHECK(personId->visibleRegion().isEmpty(), true);
+	form.Run<NewCommand>();
+	CHECK(form.Window().focusWidget() == personId, true);
+	CHECK(personId->visibleRegion().isEmpty(), false);
+	// Nothing was entered by leaving the field.
+	CHECK(form.IsDirty(), false);
+	return true;
+}
+
+// docs/user_interface.md#main-window: what was being entered when the data collector discards it is
+// not entered for the other Person.
+bool
+WhatWasDiscardedIsNotEnteredForAnotherPerson() {
+	for (const char* label :
+		 {"Title:", "First Names:", "Gender:", "Places of Residence:", "Remarks:"}) {
+		LowForm form;
+		CHECK(QTest::qWaitForWindowActive(&form.Window()), true);
+		QWidget* field = form.Input(label);
+		field->setFocus();
+		auto* add = field->parentWidget()->findChild<QPushButton*>();
+		if (add != nullptr) {
+			add->click();
+		}
+		QTest::keyClicks(form.Window().focusWidget(), QStringLiteral("text"));
+		form.questions.unsavedAnswers.push_back(UnsavedAnswer::Discard);
+		form.Run<NewCommand>();
+		QCoreApplication::processEvents();
+		CHECK(form.questions.log, (Strings{"AskUnsavedChanges new person"}));
+		CHECK(form.IsDirty(), false);
+		CHECK(form.Window().focusWidget() == form.Input("Person ID:"), true);
+	}
+	return true;
+}
+
 } // namespace
 
 bool
@@ -333,5 +465,10 @@ MainWindowSuite() {
 	result &= RUN(EveryLabelOfAFieldLeadsToItWithALetterOfItsOwn);
 	result &= RUN(TabReachesEveryFieldAndButton);
 	result &= RUN(TabReachesTheTagsInTheOrderShown);
+	result &= RUN(AFieldReachedWithItsLetterIsScrolledIntoView);
+	result &= RUN(AFieldThatIsPressedDoesNotMove);
+	result &= RUN(TheCellOfANewRowIsScrolledIntoView);
+	result &= RUN(AnotherPersonStartsAtTheTop);
+	result &= RUN(WhatWasDiscardedIsNotEnteredForAnotherPerson);
 	return result;
 }

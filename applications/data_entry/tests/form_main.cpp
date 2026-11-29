@@ -1,6 +1,7 @@
 // Runs the tests of the form of the Data Entry Tool on the invisible platform of Qt, and checks for
 // memory leaks at the end (docs/decisions/adr_0038.md).
 
+#include "dialogs_tests.hpp"
 #include "keeping_entered_data_tests.hpp"
 #include "main_window_tests.hpp"
 #include "runtime_dependencies_tests.hpp"
@@ -23,5 +24,6 @@ main(int argc, char** argv) { // NOLINT(misc-const-correctness): main must take 
 	result &= KeepingEnteredDataSuite();
 	result &= MainWindowSuite();
 	result &= RuntimeDependenciesSuite();
+	result &= DialogsSuite();
 	return result;
 }

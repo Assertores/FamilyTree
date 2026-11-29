@@ -7,6 +7,7 @@
 #include "qt_conversions.hpp"
 #include "widgets/detail_field.hpp"
 #include "widgets/field.hpp"
+#include "widgets/focus_scroller.hpp"
 #include "widgets/person_id_field.hpp"
 #include "widgets/pictures_field.hpp"
 #include "widgets/recording_field.hpp"
@@ -25,6 +26,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QString>
 #include <QWidget>
 #include <Qt>
@@ -62,7 +64,9 @@ MainWindow::MainWindow(
 	const MainWindowFields& aFields)
 	: myMediator(aMediator)
 	, myFactory(std::move(aFactory))
-	, myFields(aFields) {
+	, myFields(aFields)
+	, myArea(new QScrollArea) {
+	new FocusScroller(this);
 	PrivAddMenus();
 	PrivAddFields();
 	constexpr int width = 720;
@@ -86,6 +90,13 @@ MainWindow::Show(const PersonFileDetails& aDetails) const {
 	myFields.placesOfResidence->Show(PrivRows(aDetails.placesOfResidence));
 	myFields.remarks->Show(aDetails.remarks);
 	ShowMedia(aDetails);
+}
+
+void
+MainWindow::StartAtTheTop() const {
+	// On its own, as no window is active right after a dialog.
+	myArea->verticalScrollBar()->setValue(0);
+	myFields.personId->Input()->setFocus();
 }
 
 void
@@ -182,12 +193,11 @@ MainWindow::PrivAddFields() {
 	layout->setRowStretch(layout->rowCount(), 1);
 
 	// The content scrolls, the menu stays visible.
-	auto* area = new QScrollArea;
-	area->setWidgetResizable(true);
-	area->setFrameShape(QFrame::NoFrame);
-	area->setFocusPolicy(Qt::NoFocus);
-	area->setWidget(content);
-	setCentralWidget(area);
+	myArea->setWidgetResizable(true);
+	myArea->setFrameShape(QFrame::NoFrame);
+	myArea->setFocusPolicy(Qt::NoFocus);
+	myArea->setWidget(content);
+	setCentralWidget(myArea);
 }
 
 void

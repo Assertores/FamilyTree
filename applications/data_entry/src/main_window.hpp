@@ -23,6 +23,7 @@ class QCloseEvent;
 class QGridLayout;
 class QKeySequence;
 class QMenu;
+class QScrollArea;
 class RecordingField;
 class RemarksField;
 class ResidencesField;
@@ -59,6 +60,8 @@ public:
 		const MainWindowFields& aFields);
 
 	void Show(const PersonFileDetails& aDetails) const;
+	// For another Person: the top of the form, with the focus in the first field.
+	void StartAtTheTop() const;
 	void ShowMedia(const PersonFileDetails& aDetails) const;
 	// Names the Person File in the title, and enables the Media, which need its Person Folder.
 	void ShowPersonFile(const std::optional<std::filesystem::path>& aPersonFile);
@@ -84,4 +87,6 @@ private:
 	Mediator& myMediator;
 	std::unique_ptr<MenuFactory> myFactory;
 	MainWindowFields myFields;
+	// Holds the form.
+	QScrollArea* myArea;
 };

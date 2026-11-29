@@ -34,6 +34,8 @@ add_library(
 	"src/widgets/field.hpp"
 	"src/widgets/flow_layout.cpp"
 	"src/widgets/flow_layout.hpp"
+	"src/widgets/focus_scroller.cpp"
+	"src/widgets/focus_scroller.hpp"
 	"src/widgets/line_panel.cpp"
 	"src/widgets/line_panel.hpp"
 	"src/widgets/person_id_field.cpp"
@@ -97,6 +99,8 @@ if(BUILD_TESTING)
 	# The tests of the form, apart from the ones of the document, as they need a QApplication.
 	add_executable(
 		DataEntryFormTests
+		"tests/dialogs_tests.cpp"
+		"tests/dialogs_tests.hpp"
 		"tests/fake_user_questions.hpp"
 		"tests/form_main.cpp"
 		"tests/form_test_support.hpp"

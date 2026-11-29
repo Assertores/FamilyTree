@@ -111,7 +111,7 @@ Scenarios: [Recording a Person](features/ftr_0007.md#recording-a-person), [Umlau
 - **Remarks:** a multi-line editor that wraps long lines.
 - **Media:** no "does not exist", since Media are not Details. The Recording is one field with a × that clears it and a "…" that chooses the file; the "+ …" below the Pictures adds one. The file dialog opens in the Person Folder, and the fields show the paths relative to it ([REQ 0011](requirements/req_0011.md)). Before the Person File is saved for the first time, there is no Person Folder yet, so both are disabled until then.
 - **Saving:** "Save As …", and "Save" of a Person never saved, open the folder dialog of the operating system, in which the data collector chooses a Person Folder, or creates one with the dialog's own button for a new folder; the Person File is always named "data.json" in it ([REQ 0034](requirements/req_0034.md), [REQ 0001](requirements/req_0001.md)). After that, "Save" writes to the same place without asking.
-- **Long window:** the content scrolls; the menu stays visible.
+- **Long window:** the content scrolls; the menu stays visible. Whenever another Person is shown, by "New" or "Open …", it starts at the top, with the focus in the field of the Person Id.
 - **Menu "File":** "New" (Ctrl+N), "Open …" (Ctrl+O), "Save" (Ctrl+S) and "Save As …" (Ctrl+Shift+S), the standard shortcuts of the operating system. The window is closed with the close button of the operating system.
 - **Menu "Help":** "About …" shows the message About.
 - **Title of the window:** FILE as in the [Messages](#messages), or "New Person" for a Person never saved.

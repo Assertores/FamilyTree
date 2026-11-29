@@ -8,16 +8,31 @@
 #include <QApplication>
 #include <QFileDialog>
 #include <QLibraryInfo>
+#include <QMainWindow>
 #include <QMessageBox>
+#include <QObject>
 #include <QPushButton>
 #include <QString>
 #include <QVersionNumber>
+#include <QWidget>
 #include <Qt>
 #include <QtContainerFwd>
 #include <filesystem>
 #include <optional>
 
 namespace {
+
+// What every dialog belongs to, whichever window is active: right after a message box closed, none
+// is. A null pointer if there is no main window, e.g. in a test.
+QWidget*
+PrivMainWindow() {
+	for (QWidget* window : QApplication::topLevelWidgets()) {
+		if (qobject_cast<QMainWindow*>(window) != nullptr) {
+			return window;
+		}
+	}
+	return nullptr;
+}
 
 // Prepares a message box. File names in the text are never formatted, e.g. one that looks like
 // HTML.
@@ -30,7 +45,7 @@ PrivSetText(QMessageBox& aBox, const QString& aText) {
 
 void
 PrivShow(const QString& aText, QMessageBox::Icon aIcon = QMessageBox::Warning) {
-	QMessageBox box(QApplication::activeWindow());
+	QMessageBox box(PrivMainWindow());
 	PrivSetText(box, aText);
 	box.setIcon(aIcon);
 	box.setStandardButtons(QMessageBox::Ok);
@@ -40,7 +55,7 @@ PrivShow(const QString& aText, QMessageBox::Icon aIcon = QMessageBox::Warning) {
 // Whether the user chose aAccept; closing the box or Escape is Cancel.
 bool
 PrivAsk(const QString& aText, const QString& aAccept, const QString& aCancel) {
-	QMessageBox box(QApplication::activeWindow());
+	QMessageBox box(PrivMainWindow());
 	PrivSetText(box, aText);
 	const QAbstractButton* accept = box.addButton(aAccept, QMessageBox::DestructiveRole);
 	QPushButton* cancel = box.addButton(aCancel, QMessageBox::RejectRole);
@@ -66,7 +81,7 @@ DialogQuestions::ChoosePersonFile() {
 	// The filter needs no words, so it needs no translation.
 	return PrivChosen(
 		QFileDialog::getOpenFileName(
-			QApplication::activeWindow(),
+			PrivMainWindow(),
 			QString(),
 			QString(),
 			QStringLiteral("*.json")));
@@ -74,21 +89,18 @@ DialogQuestions::ChoosePersonFile() {
 
 std::optional<std::filesystem::path>
 DialogQuestions::ChoosePersonFolder() {
-	return PrivChosen(QFileDialog::getExistingDirectory(QApplication::activeWindow()));
+	return PrivChosen(QFileDialog::getExistingDirectory(PrivMainWindow()));
 }
 
 std::optional<std::filesystem::path>
 DialogQuestions::ChooseMedia(const std::filesystem::path& aPersonFolder) {
 	return PrivChosen(
-		QFileDialog::getOpenFileName(
-			QApplication::activeWindow(),
-			QString(),
-			ToQtPath(aPersonFolder)));
+		QFileDialog::getOpenFileName(PrivMainWindow(), QString(), ToQtPath(aPersonFolder)));
 }
 
 UnsavedAnswer
 DialogQuestions::AskUnsavedChanges(const std::optional<std::filesystem::path>& aPersonFile) {
-	QMessageBox box(QApplication::activeWindow());
+	QMessageBox box(PrivMainWindow());
 	PrivSetText(
 		box,
 		aPersonFile.has_value() ? tr("The changes to \"%1\" have not been saved yet.")
