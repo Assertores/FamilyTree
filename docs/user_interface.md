@@ -134,14 +134,14 @@ In the texts, FILE is the Person File with its Person Folder, e.g. "7_Karl_Huber
 | Person File Changed | saving over the current Person File, when its content is no longer what the Data Entry Tool last read from it or wrote to it, or cannot be read any more | "FILE" was changed by another program since it was opened. Saving replaces that change. | Replace, Cancel | [Keeping the change of the other program](features/ftr_0011.md#keeping-the-change-of-the-other-program) |
 | Media Outside the Person Folder | a Picture or the Recording is chosen from outside the Person Folder | "MEDIA" is not in the folder "FOLDER". Copy the file into this folder first, then choose it there. | OK | [Choosing Media outside the Person Folder](features/ftr_0007.md#choosing-media-outside-the-person-folder) |
 | Saving Failed | writing the Person File fails | "FILE" could not be saved. Check that the folder is writable and the disk is not full. Your entries are still in the form. | OK | [Saving fails](features/ftr_0007.md#saving-fails) |
-| About | Help, About … | This program uses Qt VERSION under the GNU Lesser General Public License, version 3, and on Windows the Microsoft Visual C++ Runtime under the Microsoft Software License Terms. The folder "licenses" next to the program holds more about both. | OK | [The Runtime Dependencies](features/ftr_0007.md#the-runtime-dependencies) |
+| About | Help, About … | This program uses:<br>- Qt VERSION, under the GNU Lesser General Public License, version 3<br>- on Windows, the Microsoft Visual C++ Runtime, under the Microsoft Software License Terms<br><br>See the "licenses" folder for more details. | OK | [The Runtime Dependencies](features/ftr_0007.md#the-runtime-dependencies) |
 
 ## Browsing Application
 <!-- One section per container of the architecture that has a graphical user interface, named like the container: what the user does with the application, and the rules that hold for all of its windows, followed by its Window Map, one subsection per window, and its Messages. -->
 The family member opens a Data Folder and walks through the family from Person to Person, starting with a search. These rules hold for all of its windows:
 
 - **Selected Person:** at any time at most one Person is selected, and every part of the window that shows a Person shows that one. Selecting another one changes all of them together.
-- **Cards:** a card is a box that stands for a Person and shows a few of their Details. It shows the title, the first of the first names, the title of nobility and the first of the last names in its first line; the date and the place of birth after "*" in the second; and the date and the place of death after "†" in the third. A Detail without a text is left out, with the comma or the sign beside it, and so is a line without any text, as only the Details tell unknown apart from known not to exist. If the first line has no text at all, it shows "name unknown" in grey and the Person Id. It looks the same wherever it is shown. Highlighted, it has a faint background and a thicker outline in the color of the highlight, and no bold text, as that would change its size. Where the focus is shows a thin dotted line within it, only while the keyboard is used, so that the focus that a click left behind is not taken for the selection. A click on it, or Enter while it has the focus, selects its Person.
+- **Cards:** a card is a box that stands for a Person and shows a few of their Details. It shows the title, the first of the first names, the title of nobility and the first of the last names in its first line; the date and the place of birth after "*" in the second; and the date and the place of death after "†" in the third. The first line of a Person who has a Recording ends in "♪". A Detail without a text is left out, with the comma or the sign beside it, and so is a line without any text, as only the Details tell unknown apart from known not to exist. If the first line has no text at all, it shows "name unknown" in grey and the Person Id. It looks the same wherever it is shown. Highlighted, it has a faint background and a thicker outline in the color of the highlight, and no bold text, as that would change its size. Where the focus is shows a thin dotted line within it, only while the keyboard is used, so that the focus that a click left behind is not taken for the selection. A click on it, or Enter while it has the focus, selects its Person.
 - **Title:** the title of the window is "Family Tree".
 - **Commands:** the menu "File" holds "Open Data Folder …" (Ctrl+O), the menu "Help" holds "About …", which shows the message About. The windows are closed with the close button of the operating system.
 
@@ -188,7 +188,7 @@ Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), 
 - **Open Data Folder:** opens the folder dialog of the operating system at the folder that was opened last, also after a restart ([REQ 0026](requirements/req_0026.md)). The Browsing Application always starts here, and never opens a Data Folder by itself.
 
 ### Main Window
-Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), [A Person File with an unsupported Format Version](features/ftr_0001.md#a-person-file-with-an-unsupported-format-version), [Keeping the open Data Folder](features/ftr_0001.md#keeping-the-open-data-folder), [Without a Relations File](features/ftr_0001.md#without-a-relations-file), [A malformed Person File](features/ftr_0001.md#a-malformed-person-file), [The same Person Id twice](features/ftr_0001.md#the-same-person-id-twice), [Searching for a second first name](features/ftr_0002.md#searching-for-a-second-first-name), [Searching for part of a name](features/ftr_0002.md#searching-for-part-of-a-name), [Empty search fields are ignored](features/ftr_0002.md#empty-search-fields-are-ignored), [A missing Detail does not match](features/ftr_0002.md#a-missing-detail-does-not-match), [Nothing searched yet](features/ftr_0002.md#nothing-searched-yet), [Searching without any entry](features/ftr_0002.md#searching-without-any-entry), [Everything must match](features/ftr_0002.md#everything-must-match), [Only some must match](features/ftr_0002.md#only-some-must-match), [Several first names](features/ftr_0002.md#several-first-names), [A name without Enter](features/ftr_0002.md#a-name-without-enter), [Searching for a place of residence](features/ftr_0002.md#searching-for-a-place-of-residence), [Nobody found](features/ftr_0002.md#nobody-found), [The order of the Persons found](features/ftr_0002.md#the-order-of-the-persons-found), [Changing a field after a search](features/ftr_0002.md#changing-a-field-after-a-search), [Selecting a Person found](features/ftr_0002.md#selecting-a-person-found), [Searching in another Data Folder](features/ftr_0002.md#searching-in-another-data-folder), [Seeing every Detail](features/ftr_0003.md#seeing-every-detail), [Dates are shown as written](features/ftr_0003.md#dates-are-shown-as-written), [Unknown Details](features/ftr_0003.md#unknown-details), [A Detail known not to exist](features/ftr_0003.md#a-detail-known-not-to-exist), [A Detail in another script](features/ftr_0003.md#a-detail-in-another-script), [Nobody selected](features/ftr_0003.md#nobody-selected), [A card with missing parts](features/ftr_0003.md#a-card-with-missing-parts), [A card without a name](features/ftr_0003.md#a-card-without-a-name), [Parents above and Children below](features/ftr_0012.md#parents-above-and-children-below), [Whichever way a Relation is written](features/ftr_0012.md#whichever-way-a-relation-is-written), [A marriage](features/ftr_0012.md#a-marriage), [A Relation from the other Person](features/ftr_0012.md#a-relation-from-the-other-person), [Walking from Person to Person](features/ftr_0012.md#walking-from-person-to-person), [Going back](features/ftr_0012.md#going-back), [Several Relations to the same Person](features/ftr_0012.md#several-relations-to-the-same-person), [Relations of different kinds to the same Person](features/ftr_0012.md#relations-of-different-kinds-to-the-same-person), [A Person without Relations](features/ftr_0012.md#a-person-without-relations), [The closest family](features/ftr_0004.md#the-closest-family), [One step further](features/ftr_0004.md#one-step-further), [Families stay whole](features/ftr_0004.md#families-stay-whole), [A Person without a family](features/ftr_0004.md#a-person-without-a-family), [Changing the Distance](features/ftr_0004.md#changing-the-distance), [The Distance stays with the next Person](features/ftr_0004.md#the-distance-stays-with-the-next-person), [Selecting a Person in the Family Tree](features/ftr_0004.md#selecting-a-person-in-the-family-tree), [The Distance starts at 1](features/ftr_0004.md#the-distance-starts-at-1), [A Distance beyond the family](features/ftr_0004.md#a-distance-beyond-the-family), [A Child further down](features/ftr_0004.md#a-child-further-down), [Moving the Family Tree](features/ftr_0004.md#moving-the-family-tree), [Zooming](features/ftr_0004.md#zooming)
+Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), [A Person File with an unsupported Format Version](features/ftr_0001.md#a-person-file-with-an-unsupported-format-version), [Keeping the open Data Folder](features/ftr_0001.md#keeping-the-open-data-folder), [Without a Relations File](features/ftr_0001.md#without-a-relations-file), [A malformed Person File](features/ftr_0001.md#a-malformed-person-file), [The same Person Id twice](features/ftr_0001.md#the-same-person-id-twice), [Searching for a second first name](features/ftr_0002.md#searching-for-a-second-first-name), [Searching for part of a name](features/ftr_0002.md#searching-for-part-of-a-name), [Empty search fields are ignored](features/ftr_0002.md#empty-search-fields-are-ignored), [A missing Detail does not match](features/ftr_0002.md#a-missing-detail-does-not-match), [Nothing searched yet](features/ftr_0002.md#nothing-searched-yet), [Searching without any entry](features/ftr_0002.md#searching-without-any-entry), [Everything must match](features/ftr_0002.md#everything-must-match), [Only some must match](features/ftr_0002.md#only-some-must-match), [Several first names](features/ftr_0002.md#several-first-names), [A name without Enter](features/ftr_0002.md#a-name-without-enter), [Searching for a place of residence](features/ftr_0002.md#searching-for-a-place-of-residence), [Nobody found](features/ftr_0002.md#nobody-found), [The order of the Persons found](features/ftr_0002.md#the-order-of-the-persons-found), [Changing a field after a search](features/ftr_0002.md#changing-a-field-after-a-search), [Selecting a Person found](features/ftr_0002.md#selecting-a-person-found), [Searching in another Data Folder](features/ftr_0002.md#searching-in-another-data-folder), [Seeing every Detail](features/ftr_0003.md#seeing-every-detail), [Dates are shown as written](features/ftr_0003.md#dates-are-shown-as-written), [Unknown Details](features/ftr_0003.md#unknown-details), [A Detail known not to exist](features/ftr_0003.md#a-detail-known-not-to-exist), [A Detail in another script](features/ftr_0003.md#a-detail-in-another-script), [Nobody selected](features/ftr_0003.md#nobody-selected), [A card with missing parts](features/ftr_0003.md#a-card-with-missing-parts), [A card without a name](features/ftr_0003.md#a-card-without-a-name), [Parents above and Children below](features/ftr_0012.md#parents-above-and-children-below), [Whichever way a Relation is written](features/ftr_0012.md#whichever-way-a-relation-is-written), [A marriage](features/ftr_0012.md#a-marriage), [A Relation from the other Person](features/ftr_0012.md#a-relation-from-the-other-person), [Walking from Person to Person](features/ftr_0012.md#walking-from-person-to-person), [Going back](features/ftr_0012.md#going-back), [Several Relations to the same Person](features/ftr_0012.md#several-relations-to-the-same-person), [Relations of different kinds to the same Person](features/ftr_0012.md#relations-of-different-kinds-to-the-same-person), [A Person without Relations](features/ftr_0012.md#a-person-without-relations), [The closest family](features/ftr_0004.md#the-closest-family), [One step further](features/ftr_0004.md#one-step-further), [Families stay whole](features/ftr_0004.md#families-stay-whole), [A Person without a family](features/ftr_0004.md#a-person-without-a-family), [Changing the Distance](features/ftr_0004.md#changing-the-distance), [The Distance stays with the next Person](features/ftr_0004.md#the-distance-stays-with-the-next-person), [Selecting a Person in the Family Tree](features/ftr_0004.md#selecting-a-person-in-the-family-tree), [The Distance starts at 1](features/ftr_0004.md#the-distance-starts-at-1), [A Distance beyond the family](features/ftr_0004.md#a-distance-beyond-the-family), [A Child further down](features/ftr_0004.md#a-child-further-down), [Moving the Family Tree](features/ftr_0004.md#moving-the-family-tree), [Zooming](features/ftr_0004.md#zooming), [Listening to a story](features/ftr_0005.md#listening-to-a-story), [Pausing and continuing](features/ftr_0005.md#pausing-and-continuing), [A Person without a story](features/ftr_0005.md#a-person-without-a-story), [Seeing who has a story](features/ftr_0005.md#seeing-who-has-a-story), [Walking on while listening](features/ftr_0005.md#walking-on-while-listening), [Back to the storyteller](features/ftr_0005.md#back-to-the-storyteller), [Another story](features/ftr_0005.md#another-story), [Jumping forward and back](features/ftr_0005.md#jumping-forward-and-back), [Faster and slower](features/ftr_0005.md#faster-and-slower), [With the media keys](features/ftr_0005.md#with-the-media-keys), [At the end](features/ftr_0005.md#at-the-end), [A Recording whose file is missing](features/ftr_0005.md#a-recording-whose-file-is-missing), [A Recording that cannot be played](features/ftr_0005.md#a-recording-that-cannot-be-played), [Another Data Folder](features/ftr_0005.md#another-data-folder), [Looking at the Pictures](features/ftr_0006.md#looking-at-the-pictures), [Switching between the Pictures](features/ftr_0006.md#switching-between-the-pictures), [After moving the Data Folder](features/ftr_0006.md#after-moving-the-data-folder), [A Person without Pictures](features/ftr_0006.md#a-person-without-pictures), [Round and round](features/ftr_0006.md#round-and-round), [Another Person](features/ftr_0006.md#another-person), [A single Picture](features/ftr_0006.md#a-single-picture), [A Picture whose file is missing](features/ftr_0006.md#a-picture-whose-file-is-missing), [A Picture that cannot be shown](features/ftr_0006.md#a-picture-that-cannot-be-shown), [Opening with the operating system](features/ftr_0006.md#opening-with-the-operating-system)
 
 #### Tab Search
 ```plantuml
@@ -219,11 +219,11 @@ Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), 
         } | {
           <i>5 persons found</i>
           {SI
-            {+ <b>Anna Huber</b>
+            {+ <b>Anna Huber ♪</b>
               <b>~* um 1850, Würzburg</b> }
             {+ Friedrich Huber
               ~* 1848 }
-            {+ Johann Huber
+            {+ Johann Huber ♪
               ~* 1820, Würzburg
               † 1891, Hamburg }
             {+ Karl Huber
@@ -257,14 +257,34 @@ Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), 
       Remarks: | Erzählte gern von
       . | ihrer Kindheit am Main.
       . | .
-      {^"Pictures"
-        hochzeit.jpg
-        .
-        { [<] | [>] }
+      [▶ Listen] | .
+      {+
+        {
+          {+
+            .
+            .
+            <
+            .
+            .
+          } | {
+            .
+            .
+            <color:white>mmmmmmmmm</color><color:gray><i>Picture</i></color><color:white>mmmmmmmmmm</color>
+            .
+            .
+          } | {+
+            .
+            .
+            >
+            .
+            .
+          }
+        }
+        { [     Open     ] | <i>2 / 3</i> | [Show in Folder] }
       } | .
     }
   }
-  { [Play] | <b>Anna Huber </b> }
+  { [▶] | [« 10 s] | [10 s »] | ─────●────────────── | 12:34 / 45:10 | [−] | 1.25× | [+] | [<u>Johann Huber</u>] }
 }
 @endsalt
 ```
@@ -285,7 +305,7 @@ Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), 
     {
       {/ Search | <b>Relations </b> | Family Tree }
       {S
-        { . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | {+ Johann Huber
+        { . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | . | {+ Johann Huber ♪
             ~* 1820, Würzburg
             † 1891, Hamburg } | {+ Luise Weber
             ~* 1824, Bamberg } }
@@ -295,7 +315,7 @@ Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), 
           {+ Georg Schmidt
             ~* um 1845 } | <i>← verheiratet, 1872</i> | . | <i>← Brieffreundin</i> | {+ Marie Roth
             ~* 1851, Fürth }
-          . | . | {+ <b>Anna Huber</b>
+          . | . | {+ <b>Anna Huber ♪</b>
             <b>~* um 1850, Würzburg</b> } | <i>→ Patin</i> | .
           {+ Rosa Roth
             ~* 1852 } | <i>→ Patin</i> | . | <i>→ Schwager</i> | {+ Emil Lang
@@ -325,14 +345,34 @@ Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), 
       Remarks: | Erzählte gern von
       . | ihrer Kindheit am Main.
       . | .
-      {^"Pictures"
-        hochzeit.jpg
-        .
-        { [<] | [>] }
+      [▶ Listen] | .
+      {+
+        {
+          {+
+            .
+            .
+            <
+            .
+            .
+          } | {
+            .
+            .
+            <color:white>mmmmmmmmm</color><color:gray><i>Picture</i></color><color:white>mmmmmmmmmm</color>
+            .
+            .
+          } | {+
+            .
+            .
+            >
+            .
+            .
+          }
+        }
+        { [     Open     ] | <i>2 / 3</i> | [Show in Folder] }
       } | .
     }
   }
-  { [Play] | <b>Anna Huber </b> }
+  { [▶] | [« 10 s] | [10 s »] | ─────●────────────── | 12:34 / 45:10 | [−] | 1.25× | [+] | [<u>Johann Huber</u>] }
 }
 @endsalt
 ```
@@ -352,13 +392,13 @@ Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), 
       {/ Search | Relations | <b>Family Tree </b> }
       { Distance: | "1  " }
       {S
-        { . | . | . | . | . | {+ Johann Huber
+        { . | . | . | . | . | {+ Johann Huber ♪
             ~* 1820, Würzburg
             † 1891, Hamburg } | {+ Luise Weber
             ~* 1824, Bamberg } | . | . | . | . }
         { . | . | . | . | . | . | ● | . | . | . | . }
         { . | . | {+ Georg Schmidt
-            ~* um 1845 } | {+ <b>Anna Huber</b>
+            ~* um 1845 } | {+ <b>Anna Huber ♪</b>
             <b>~* um 1850, Würzburg</b> } | {+ Friedrich Huber
             ~* 1848 } | . | . | . | . | . | . }
         { . | . | . | ● | . | . | . | . | . | . | . }
@@ -390,14 +430,34 @@ Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), 
       Remarks: | Erzählte gern von
       . | ihrer Kindheit am Main.
       . | .
-      {^"Pictures"
-        hochzeit.jpg
-        .
-        { [<] | [>] }
+      [▶ Listen] | .
+      {+
+        {
+          {+
+            .
+            .
+            <
+            .
+            .
+          } | {
+            .
+            .
+            <color:white>mmmmmmmmm</color><color:gray><i>Picture</i></color><color:white>mmmmmmmmmm</color>
+            .
+            .
+          } | {+
+            .
+            .
+            >
+            .
+            .
+          }
+        }
+        { [     Open     ] | <i>2 / 3</i> | [Show in Folder] }
       } | .
     }
   }
-  { [Play] | <b>Anna Huber </b> }
+  { [▶] | [« 10 s] | [10 s »] | ─────●────────────── | 12:34 / 45:10 | [−] | 1.25× | [+] | [<u>Johann Huber</u>] }
 }
 @endsalt
 ```
@@ -413,7 +473,9 @@ What every wireframe of the main window shows besides its tab:
 - **Tabs:** Search, Relations and Family Tree share the space beside the Details. Every tab is as high as the Details, down to the player. Selecting a Person does not change the tab, so the family member can click through the Persons found while the Details show one after the other.
 - **Back and Forward:** go through the Persons selected before, like the pages of a web browser (Alt+Left and Alt+Right), and leave the tab as it is. Beside them stands the name of the selected Person; one that does not fit ends in "…", and the tooltip shows all of it.
 - **Details:** every Detail of the selected Person, from the top whenever another Person is selected. A Place of Residence stands on a line of its own with its dates, e.g. "Hamburg, 1850 to 1870", or "Hamburg, to 1870" without a start. An unknown one shows "unknown" in grey, one known not to exist shows "does not exist" in grey ([REQ 0028](requirements/req_0028.md), [REQ 0050](requirements/req_0050.md)).
-- **Pictures and Recording:** the Pictures of the selected Person stand below the Details. The player is a bar below all other parts, so that it stays in reach while the family member walks on.
+- **Pictures:** the Pictures of the selected Person stand below the Details, one at a time, the first one whenever another Person is selected ([REQ 0048](requirements/req_0048.md)). A Picture is as wide as the Details, and as high as that width allows without distorting it, at most half the height of the Details; the Details scroll above it. "<" and ">" lie over the left and the right edge of the Picture, as high as the Picture, half transparent, and show only while the mouse is over the Picture or one of them has the focus; below the Picture stands which one it is, e.g. "2 / 3", and its file name is its tooltip, and "<" and ">" have tooltips that name what they do. ">" goes from the last Picture to the first, and "<" from the first to the last; a Person with a single Picture has neither. Beside the number, two buttons of the same width: "Open" opens the Picture with the program the operating system uses for pictures, and "Show in Folder" opens the folder the Picture lies in, the Person Folder or a folder within it, in the file manager of the operating system. A Person without Pictures shows no box at all. A file that cannot be shown, e.g. as it was deleted after opening or is damaged, shows the text "The picture could not be shown." in its place, and the buttons work as before.
+- **Listen:** "▶ Listen" stands below the Details of a selected Person who has a Recording, and is missing for one without; their cards show "♪" at the end of the first line, so that the family member sees in the Family Tree whose story can be heard, selects them there, and starts it ([REQ 0012](requirements/req_0012.md)). It starts the Recording of the selected Person from the beginning in the player, in place of whatever the player held before.
+- **Player:** a bar below all other parts, so that it stays in reach while the family member walks on, and empty until a Recording is started. It belongs to the Recording that was started last, not to the selected Person: selecting another Person does not interrupt it, and the bar shows the name of whose Recording it is, as a link that selects that Person again. "▶" plays and becomes "⏸", which pauses; "« 10 s" and "10 s »" jump 10 seconds back and forward. The media keys of the keyboard do the same wherever the focus is: Play/Pause plays and pauses, the keys for the previous and the next track jump back and forward. The slider shows where the Recording stands and jumps to where it is dragged or clicked; it is a control like the buttons, not a field that holds a value, so it has no label and is reached with Tab, with the time played and the whole length beside it. "−" and "+" make it slower and faster, in the steps 0.5×, 0.75×, 1×, 1.25×, 1.5× and 2×, with the speed between them. It has no volume control: it plays as loud as the Recording is, and the volume of the operating system sets how loud that is. At the end the Recording stops, and "▶" plays it again from the beginning. A Recording that cannot be played shows "The recording could not be played." in place of the slider. Every button that shows only a sign, and the name, has a tooltip that says what it does. Opening another Data Folder empties the player.
 
 ### Warnings
 Scenarios: [Seeing what conflicts](features/ftr_0001.md#seeing-what-conflicts), [Closing while the warnings are shown](features/ftr_0001.md#closing-while-the-warnings-are-shown), [A malformed Person File](features/ftr_0001.md#a-malformed-person-file)
@@ -455,7 +517,7 @@ In the texts, FOLDER is the Data Folder the user chose, and VERSION the version 
 | Conflicting Relations | the Generations conflict | The relations in "FOLDER" contradict each other, e.g. a person is their own ancestor. The folder was not opened. | Show …, OK | [Conflicting Generations](features/ftr_0001.md#conflicting-generations), [Seeing what conflicts](features/ftr_0001.md#seeing-what-conflicts) |
 | No Persons | the Data Folder was read, but holds no Person, whether with warnings or without | No persons were found in "FOLDER". Choose the folder that holds the folders of the persons. | Show …, Choose Another Folder …, OK | [A folder without Persons](features/ftr_0001.md#a-folder-without-persons), [Keeping the open Data Folder](features/ftr_0001.md#keeping-the-open-data-folder) |
 | Opening Failed | opening fails for any other reason, e.g. no memory is left | The folder "FOLDER" could not be opened. | Show …, OK | none, as a user cannot bring it about |
-| About | Help, About … | This program uses Qt VERSION under the GNU Lesser General Public License, version 3, and on Windows the Microsoft Visual C++ Runtime under the Microsoft Software License Terms. The folder "licenses" next to the program holds more about both. | OK | [The Runtime Dependencies of the Browsing Application](features/ftr_0001.md#the-runtime-dependencies-of-the-browsing-application) |
+| About | Help, About … | This program uses:<br>- Qt VERSION, under the GNU Lesser General Public License, version 3<br>- on Windows, FFmpeg, under the GNU Lesser General Public License, version 2.1 or later<br>- on Windows, the Microsoft Visual C++ Runtime, under the Microsoft Software License Terms<br><br>See the "licenses" folder for more details. | OK | [The Runtime Dependencies of the Browsing Application](features/ftr_0001.md#the-runtime-dependencies-of-the-browsing-application) |
 
 ## <!-- APPLICATION --> TEMPLATE
 <!-- One section per container of the architecture that has a graphical user interface, named like the container: what the user does with the application, and the rules that hold for all of its windows, followed by its Window Map, one subsection per window, and its Messages. -->

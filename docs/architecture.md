@@ -114,7 +114,7 @@ flowchart TB
         window["Main window and its parts<br>Qt Widgets"]
         tree["Family Tree view<br>QGraphicsScene, QGraphicsView"]
         player["Story player<br>QMediaPlayer"]
-        carousel["Picture carousel<br>QPixmap"]
+        media["Media part<br>QImageReader, QDesktopServices"]
         mediator["Mediator and History<br>C++"]
         commands["Commands<br>C++"]
         questions["User questions<br>QFileDialog, QMessageBox"]
@@ -126,22 +126,24 @@ flowchart TB
     member -->|searches, selects a Person, reads| window
     member -->|explores| tree
     member -->|listens| player
-    member -->|looks at Pictures| carousel
+    member -->|looks at Pictures, starts a Recording| media
     member -->|chooses the Data Folder, answers| questions
     window -->|commands| mediator
     tree -->|commands| mediator
+    media -->|commands| mediator
+    player -->|commands| mediator
     mediator -->|runs| commands
     mediator -->|shows the selected Person and the notice| window
     commands -->|answer the search| window
     commands -->|read| adapter
     commands -->|ask| questions
     commands -->|select, replace| mediator
+    commands -->|Recording to play| player
     adapter -->|Questions and answers, queries| lib
     window -->|shows| tree
-    window -->|Person to listen to| player
-    window -->|Pictures| carousel
+    window -->|Pictures of the selected Person| media
     player -->|reads the Recording| data
-    carousel -->|reads the Pictures| data
+    media -->|reads the Pictures| data
     translations -.->|German text| browsing
     classDef external fill:#999,color:#fff
 ```
@@ -150,8 +152,8 @@ flowchart TB
 | ---: | :--- | :--- |
 | Main window and its parts | Qt Widgets | the search, the Relations, the Details, the navigation and the notice; turns what the user does into commands, see [ADR 0043](decisions/adr_0043.md) |
 | Family Tree view | QGraphicsScene, QGraphicsView | draws the Family Tree, see [ADR 0044](decisions/adr_0044.md); orders the Generations, see [ADR 0045](decisions/adr_0045.md), and spaces them, see [ADR 0046](decisions/adr_0046.md); asks for its layout with commands and gets it computed in the background, see [ADR 0047](decisions/adr_0047.md) |
-| Story player | QMediaPlayer | plays, pauses and continues Recordings |
-| Picture carousel | QPixmap | shows the Pictures of a Person one at a time |
+| Story player | QMediaPlayer | the bar that plays, pauses and continues a Recording, also while another Person is selected, see [ADR 0048](decisions/adr_0048.md) |
+| Media part | QImageReader, QDesktopServices | shows the Pictures of the selected Person one at a time, opens them with the operating system, and starts their Recording, see [ADR 0048](decisions/adr_0048.md) |
 | Mediator and History | C++ | owns the Context adapter and the main window, runs every command, and holds which Person is selected and which were before, see [ADR 0043](decisions/adr_0043.md) |
 | Commands | C++ | one command per action of the user, see [ADR 0043](decisions/adr_0043.md) |
 | User questions | QFileDialog, QMessageBox | the dialog that chooses the Data Folder, the message boxes and the window Warnings, replaced by a fake in the tests, see [ADR 0043](decisions/adr_0043.md) |

@@ -90,6 +90,7 @@ Family Tree is a small C library that reads a family's data from plain files, on
 - Show a family whose parents cannot be in the same generation, e.g. a man who has a child with the daughter of his partner, instead of refusing to open the data set.
 - A search that forgives how a detail was written, e.g. ignoring upper and lower case, or matching similar spellings such as "v" and "f" or "f" and "ph".
 - Operate the applications entirely from the keyboard, e.g. also reorder and remove entries, not only reach every field.
+- A volume control in the story player that starts at the loudness of the recording and goes quieter or louder in even steps without a limit, so that a quiet recording can be made louder than it is.
 
 ## Non-Goals
 <!-- What the project deliberately does NOT do, not even as a stretch goal. Prevents scope creep. -->

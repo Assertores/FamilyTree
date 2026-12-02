@@ -50,6 +50,7 @@
 - [ADR 0045](adr_0045.md) Order within the Generations of the Family Tree
 - [ADR 0046](adr_0046.md) Spacing of the Family Tree
 - [ADR 0047](adr_0047.md) Family Tree Laid Out in the Background on Request
+- [ADR 0048](adr_0048.md) Pictures and Story Player of the Browsing Application
 
 ## Quality
 - [ADR 0011](adr_0011.md) Power of Ten rules for the Library
