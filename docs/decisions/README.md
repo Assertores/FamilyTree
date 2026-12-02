@@ -46,6 +46,9 @@
 - [ADR 0038](adr_0038.md) Data Entry Form as Mediator and Commands
 - [ADR 0039](adr_0039.md) Translations of the Applications
 - [ADR 0043](adr_0043.md) Browsing Application as Mediator and Commands
+- [ADR 0044](adr_0044.md) Drawing of the Family Tree
+- [ADR 0045](adr_0045.md) Order within the Generations of the Family Tree
+- [ADR 0046](adr_0046.md) Spacing of the Family Tree
 
 ## Quality
 - [ADR 0011](adr_0011.md) Power of Ten rules for the Library

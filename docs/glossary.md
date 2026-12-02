@@ -62,8 +62,14 @@ All [Parents](#parent) of a [Child](#child) together with all the Children these
 
 In terms of graph theory, take the directed graph in which every Person is a vertex and every Parent has an edge to each of their Children. A Family is a maximal biclique of this graph, i.e. a maximal complete bipartite subgraph, with the Parents as one part and the Children as the other, whose Parents are exactly all Parents of at least one of its Children. Written as sets: for the set P of all Parents of a Child, the Family is P together with the set of all Persons who are a Child of every Person in P. Not every maximal biclique is a Family: if a Person has one Child with a Partner and another Child with another Partner, the Person alone with both Children is a maximal biclique, but no Child has that Person as its only Parent.
 
+### Family Connector
+The vertical line of a [Family](#family) in the drawing of a [Family Tree](#family-tree) that passes a [Generation](#generation) on the way to a [Child](#child) further down, as a [Generation Entry](#generation-entry) of its own.
+
 ### Family Graph
 All [Persons](#person) that are connected to each other by a chain of [Parents](#parent) and [Children](#child). A [Data Set](#data-set) can consist of several Family Graphs that are not connected to each other.
+
+### Family Line
+The horizontal line of a [Family](#family) in a [Plumbing Section](#plumbing-section) of the drawing of a [Family Tree](#family-tree), from the leftmost to the rightmost [Generation Entry](#generation-entry) it joins above and below.
 
 ### Family Member
 Anyone in the family who explores its history, today or generations from now, usually with the [Browsing Application](#browsing-application).
@@ -79,6 +85,9 @@ A UUID in every data file that states which version of the file format the file 
 
 ### Generation
 The level of a [Person](#person) in their [Family Graph](#family-graph), counted from 0 at the highest level downwards, i.e. towards the [Children](#child). A higher Generation has a smaller number, a lower Generation a larger one.
+
+### Generation Entry
+What a [Generation](#generation) holds in the drawing of a [Family Tree](#family-tree): the box of a [Person](#person), or a [Family Connector](#family-connector).
 
 ### Integrator
 A programmer who builds an own [Application](#application) on the [Library](#library).
@@ -115,6 +124,9 @@ A place where a [Person](#person) lived, with an optional start date and end dat
 
 ### Platform
 The replaceable part through which the [Library](#library) accesses the operating system: listing folders, checking whether files exist, and reading files. The Library reaches it by asking [Questions](#question).
+
+### Plumbing Section
+The space between two [Generations](#generation) in the drawing of a [Family Tree](#family-tree), which holds the [Family Lines](#family-line) that join them.
 
 ### Question
 A request the [Library](#library) makes to the [Application](#application) while it creates a [Context](#context), e.g. for the folders in a path or the content of a file. The Application answers it itself, or leaves the answer to the [Default Platform](#default-platform).
