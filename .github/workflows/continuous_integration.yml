@@ -19,8 +19,8 @@ env:
   DOXYGEN_VERSION: "1.18.0"
 
 jobs:
-  # Debug build with clang-tidy, all tests with AddressSanitizer and LeakSanitizer, and the
-  # documentation of the Library.
+  # Debug build with clang-tidy, all tests with AddressSanitizer and LeakSanitizer, the
+  # documentation of the Library, and the Library once more in Release with clang-tidy.
   linux:
     runs-on: ubuntu-latest
     steps:
@@ -79,6 +79,25 @@ jobs:
       with:
         name: Documentation
         path: build/documentation/html/
+
+    # The Library and its tests once more in Release, for the clang-tidy warnings that only appear
+    # without the asserts (docs/decisions/adr_0015.md). They would otherwise first be reported by the
+    # Windows job. The tests are not run: the Debug build runs them with the sanitizers.
+    - name: Configure Release
+      if: ${{ !cancelled() }}
+      run: >
+        cmake -S . -B build-release -G Ninja
+        -DCMAKE_BUILD_TYPE=Release
+        -DFT_BUILD_APPLICATIONS=OFF
+        -DFT_SANITIZERS=OFF
+        -DCMAKE_C_COMPILER=clang-$LLVM_VERSION
+        -DCMAKE_CXX_COMPILER=clang++-$LLVM_VERSION
+        -DFT_CLANG_TIDY_EXECUTABLE=$(command -v clang-tidy-$LLVM_VERSION)
+        -DFT_CLANG_FORMAT_EXECUTABLE=$(command -v clang-format-$LLVM_VERSION)
+
+    - name: Build Release
+      if: ${{ !cancelled() }}
+      run: cmake --build build-release
 
   # Release build with clang-tidy, all tests, and the folder for the data collector. Assertions are
   # only checked on Linux.

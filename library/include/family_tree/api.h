@@ -185,7 +185,7 @@ typedef struct {
 	FT_PersonId first;		  ///< The first Person.
 	FT_PersonId second;		  ///< The second Person.
 	FT_RelationType type;	  ///< How the Relation restricts their Generations.
-	const char* relationship; ///< What the first Person is to the second, e.g. "Stiefvater".
+	const char* relationship; ///< What the second Person is to the first, e.g. "Stiefvater".
 	const char* startDate;	  ///< When the Relation began, as written in the Relations File.
 	const char* endDate;	  ///< When the Relation ended, as written in the Relations File.
 } FT_Relation;

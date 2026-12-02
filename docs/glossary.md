@@ -144,7 +144,7 @@ The kind of a [Relation](#relation) with regard to [Generations](#generation): U
 A CSV file in a [Data Folder](#data-folder) that lists the [Relations](#relation) between the [Persons](#person) of that Data Folder.
 
 ### Relationship
-A free text that describes a [Relation](#relation) from the point of view of the first [Person](#person), e.g. "stepfather".
+A free text that describes a [Relation](#relation) by what the second [Person](#person) is to the first, e.g. "stepfather" if the second Person is the stepfather of the first.
 
 ### Runtime Dependency
 External software that an [Application](#application) needs while it runs, and is passed on with, e.g. Qt. Each one has a record with the scope Runtime in the [dependencies](dependencies/README.md); software that is only needed to develop the project is none.

@@ -165,7 +165,7 @@ What causes it, and the steps to solve it.
 - Pictures and recordings are not copied into the folder of the person; you copy them there yourself.
 - Relations between people are not entered in the Data Entry Tool, but in the file `relations.csv`.
 - There is no undo, except in the field you are typing in.
-- A single part of a place of residence, e.g. its end, cannot be marked as "gibt es nicht", only the places of residence as a whole.
+- A single part of a place of residence, e.g. its end, cannot be marked as "gibt es nicht", only the places of residence as a whole. Write it as text instead, e.g. "bis zum Tod" as the end.
 - A `data.json` written by hand gets another layout when it is saved, and if a key appears twice in it, only the last one is kept. A number with more than 15 digits that you added under a key of your own may be rounded.
 <!-- TEMPLATE
 - LIMITATION
