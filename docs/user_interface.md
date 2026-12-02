@@ -188,10 +188,9 @@ Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), 
 - **Open Data Folder:** opens the folder dialog of the operating system at the folder that was opened last, also after a restart ([REQ 0026](requirements/req_0026.md)). The Browsing Application always starts here, and never opens a Data Folder by itself.
 
 ### Main Window
-Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), [A Person File with an unsupported Format Version](features/ftr_0001.md#a-person-file-with-an-unsupported-format-version), [Keeping the open Data Folder](features/ftr_0001.md#keeping-the-open-data-folder), [Without a Relations File](features/ftr_0001.md#without-a-relations-file), [A malformed Person File](features/ftr_0001.md#a-malformed-person-file), [The same Person Id twice](features/ftr_0001.md#the-same-person-id-twice), [Searching for a second first name](features/ftr_0002.md#searching-for-a-second-first-name), [Searching for part of a name](features/ftr_0002.md#searching-for-part-of-a-name), [Empty search fields are ignored](features/ftr_0002.md#empty-search-fields-are-ignored), [A missing Detail does not match](features/ftr_0002.md#a-missing-detail-does-not-match), [Nothing searched yet](features/ftr_0002.md#nothing-searched-yet), [Searching without any entry](features/ftr_0002.md#searching-without-any-entry), [Everything must match](features/ftr_0002.md#everything-must-match), [Only some must match](features/ftr_0002.md#only-some-must-match), [Several first names](features/ftr_0002.md#several-first-names), [A name without Enter](features/ftr_0002.md#a-name-without-enter), [Searching for a place of residence](features/ftr_0002.md#searching-for-a-place-of-residence), [Nobody found](features/ftr_0002.md#nobody-found), [The order of the Persons found](features/ftr_0002.md#the-order-of-the-persons-found), [Changing a field after a search](features/ftr_0002.md#changing-a-field-after-a-search), [Selecting a Person found](features/ftr_0002.md#selecting-a-person-found), [Searching in another Data Folder](features/ftr_0002.md#searching-in-another-data-folder), [Seeing every Detail](features/ftr_0003.md#seeing-every-detail), [Dates are shown as written](features/ftr_0003.md#dates-are-shown-as-written), [Unknown Details](features/ftr_0003.md#unknown-details), [A Detail known not to exist](features/ftr_0003.md#a-detail-known-not-to-exist), [A Detail in another script](features/ftr_0003.md#a-detail-in-another-script), [Nobody selected](features/ftr_0003.md#nobody-selected), [A card with missing parts](features/ftr_0003.md#a-card-with-missing-parts), [A card without a name](features/ftr_0003.md#a-card-without-a-name), [Parents above and Children below](features/ftr_0012.md#parents-above-and-children-below), [Whichever way a Relation is written](features/ftr_0012.md#whichever-way-a-relation-is-written), [A marriage](features/ftr_0012.md#a-marriage), [A Relation from the other Person](features/ftr_0012.md#a-relation-from-the-other-person), [Walking from Person to Person](features/ftr_0012.md#walking-from-person-to-person), [Going back](features/ftr_0012.md#going-back), [Several Relations to the same Person](features/ftr_0012.md#several-relations-to-the-same-person), [Relations of different kinds to the same Person](features/ftr_0012.md#relations-of-different-kinds-to-the-same-person), [A Person without Relations](features/ftr_0012.md#a-person-without-relations)
+Scenarios: [Opening a Data Folder](features/ftr_0001.md#opening-a-data-folder), [A Person File with an unsupported Format Version](features/ftr_0001.md#a-person-file-with-an-unsupported-format-version), [Keeping the open Data Folder](features/ftr_0001.md#keeping-the-open-data-folder), [Without a Relations File](features/ftr_0001.md#without-a-relations-file), [A malformed Person File](features/ftr_0001.md#a-malformed-person-file), [The same Person Id twice](features/ftr_0001.md#the-same-person-id-twice), [Searching for a second first name](features/ftr_0002.md#searching-for-a-second-first-name), [Searching for part of a name](features/ftr_0002.md#searching-for-part-of-a-name), [Empty search fields are ignored](features/ftr_0002.md#empty-search-fields-are-ignored), [A missing Detail does not match](features/ftr_0002.md#a-missing-detail-does-not-match), [Nothing searched yet](features/ftr_0002.md#nothing-searched-yet), [Searching without any entry](features/ftr_0002.md#searching-without-any-entry), [Everything must match](features/ftr_0002.md#everything-must-match), [Only some must match](features/ftr_0002.md#only-some-must-match), [Several first names](features/ftr_0002.md#several-first-names), [A name without Enter](features/ftr_0002.md#a-name-without-enter), [Searching for a place of residence](features/ftr_0002.md#searching-for-a-place-of-residence), [Nobody found](features/ftr_0002.md#nobody-found), [The order of the Persons found](features/ftr_0002.md#the-order-of-the-persons-found), [Changing a field after a search](features/ftr_0002.md#changing-a-field-after-a-search), [Selecting a Person found](features/ftr_0002.md#selecting-a-person-found), [Searching in another Data Folder](features/ftr_0002.md#searching-in-another-data-folder), [Seeing every Detail](features/ftr_0003.md#seeing-every-detail), [Dates are shown as written](features/ftr_0003.md#dates-are-shown-as-written), [Unknown Details](features/ftr_0003.md#unknown-details), [A Detail known not to exist](features/ftr_0003.md#a-detail-known-not-to-exist), [A Detail in another script](features/ftr_0003.md#a-detail-in-another-script), [Nobody selected](features/ftr_0003.md#nobody-selected), [A card with missing parts](features/ftr_0003.md#a-card-with-missing-parts), [A card without a name](features/ftr_0003.md#a-card-without-a-name), [Parents above and Children below](features/ftr_0012.md#parents-above-and-children-below), [Whichever way a Relation is written](features/ftr_0012.md#whichever-way-a-relation-is-written), [A marriage](features/ftr_0012.md#a-marriage), [A Relation from the other Person](features/ftr_0012.md#a-relation-from-the-other-person), [Walking from Person to Person](features/ftr_0012.md#walking-from-person-to-person), [Going back](features/ftr_0012.md#going-back), [Several Relations to the same Person](features/ftr_0012.md#several-relations-to-the-same-person), [Relations of different kinds to the same Person](features/ftr_0012.md#relations-of-different-kinds-to-the-same-person), [A Person without Relations](features/ftr_0012.md#a-person-without-relations), [The closest family](features/ftr_0004.md#the-closest-family), [One step further](features/ftr_0004.md#one-step-further), [Families stay whole](features/ftr_0004.md#families-stay-whole), [A Person without a family](features/ftr_0004.md#a-person-without-a-family), [Changing the Distance](features/ftr_0004.md#changing-the-distance), [The Distance stays with the next Person](features/ftr_0004.md#the-distance-stays-with-the-next-person), [Selecting a Person in the Family Tree](features/ftr_0004.md#selecting-a-person-in-the-family-tree), [The Distance starts at 1](features/ftr_0004.md#the-distance-starts-at-1), [A Distance beyond the family](features/ftr_0004.md#a-distance-beyond-the-family), [A Child further down](features/ftr_0004.md#a-child-further-down), [Moving the Family Tree](features/ftr_0004.md#moving-the-family-tree), [Zooming](features/ftr_0004.md#zooming)
 
-The tab Search:
-
+#### Tab Search
 ```plantuml
 @startsalt
 {+
@@ -270,8 +269,13 @@ The tab Search:
 @endsalt
 ```
 
-The tab Relations:
+- **Search:** every field is one Detail; an empty field is ignored ([REQ 0027](requirements/req_0027.md), [REQ 0016](requirements/req_0016.md)). Beside the fields, and over the whole height of the tab, stand the Persons found by the last search, a list with one card below the other, below their number. They are sorted by the last name and then the first name on the card, as German sorts them, with cards without a last name, or without a first name, after those that have one, and by Person Id between equal names; the card of the selected Person is highlighted. The search runs with the button "Search", or with Enter in a field, not while something is typed; in a field of tags, Enter makes a tag of the text, and searches only if there is none. The fields and the Persons found stay as they are while another tab is open.
+- **Gender:** a text field like the others, without suggestions; the text is searched for as it is written in the data, and "male" also finds "female", as the search looks for a text that is contained ([REQ 0016](requirements/req_0016.md)).
+- **Tags:** first names, last names, professions and places of residence are tags, as first names are in the [Data Entry Tool](#main-window), without the check box "does not exist". A place of residence is its name only ([TDR 0009](issues/tdr_0009.md)). Text not made a tag yet becomes one when the search starts.
+- **Must Match:** a slider that sets how many of the entries must match; every tag and every other filled field is one entry. Its steps are 1 to the number of entries, and it stands at the last one at first, named "everything"; at a lower one the text beside it says the number, e.g. "at least 2 of 3". At the last step it stays there when an entry is added or removed; at a lower step the number stays, as long as there are enough entries. With too few, everything must match until there are enough again, and the number then returns, unless the user moved the slider or no entry was left in between. With one entry or none, there is nothing to choose, and the slider is disabled; a search without any entry finds every Person.
+- **Nothing searched or selected yet:** after a Data Folder was opened, the tab Search is open with empty fields, the focus in the first of them, and no Persons found, and no Person is selected.
 
+#### Tab Relations
 ```plantuml
 @startsalt
 {+
@@ -333,18 +337,81 @@ The tab Relations:
 @endsalt
 ```
 
-- **Notice:** a line below the menu with a yellow background and outline, so that it is clear what × closes ([REQ 0058](requirements/req_0058.md#the-color-of-a-warning)), shown after a Data Folder was opened with warnings until × closes it or another Data Folder is opened. "Show …" opens the window [Warnings](#warnings).
-- **Tabs:** Search, Relations and Family Tree share the space beside the Details. Every tab is as high as the Details, down to the player. Selecting a Person does not change the tab, so the family member can click through the Persons found while the Details show one after the other.
-- **Search:** every field is one Detail; an empty field is ignored ([REQ 0027](requirements/req_0027.md), [REQ 0016](requirements/req_0016.md)). Beside the fields, and over the whole height of the tab, stand the Persons found by the last search, a list with one card below the other, below their number. They are sorted by the last name and then the first name on the card, as German sorts them, with cards without a last name, or without a first name, after those that have one, and by Person Id between equal names; the card of the selected Person is highlighted. The search runs with the button "Search", or with Enter in a field, not while something is typed; in a field of tags, Enter makes a tag of the text, and searches only if there is none. The fields and the Persons found stay as they are while another tab is open.
-- **Gender:** a text field like the others, without suggestions; the text is searched for as it is written in the data, and "male" also finds "female", as the search looks for a text that is contained ([REQ 0016](requirements/req_0016.md)).
-- **Tags:** first names, last names, professions and places of residence are tags, as first names are in the [Data Entry Tool](#main-window), without the check box "does not exist". A place of residence is its name only ([TDR 0009](issues/tdr_0009.md)). Text not made a tag yet becomes one when the search starts.
-- **Must Match:** a slider that sets how many of the entries must match; every tag and every other filled field is one entry. Its steps are 1 to the number of entries, and it stands at the last one at first, named "everything"; at a lower one the text beside it says the number, e.g. "at least 2 of 3". At the last step it stays there when an entry is added or removed; at a lower step the number stays, as long as there are enough entries. With too few, everything must match until there are enough again, and the number then returns, unless the user moved the slider or no entry was left in between. With one entry or none, there is nothing to choose, and the slider is disabled; a search without any entry finds every Person.
-- **Nothing searched or selected yet:** after a Data Folder was opened, the tab Search is open with empty fields, the focus in the first of them, and no Persons found, and no Person is selected.
-- **Back and Forward:** go through the Persons selected before, like the pages of a web browser (Alt+Left and Alt+Right), and leave the tab as it is. Beside them stands the name of the selected Person; one that does not fit ends in "…", and the tooltip shows all of it.
 - **Relations:** only Relations as they are in the Relations File, nothing derived ([REQ 0060](requirements/req_0060.md)). The selected Person is in the center, highlighted. In a row above are the Persons they are Strictly Lower than, in a row below those they are Strictly Higher than, both centered on the selected Person. The Persons they have an Unrestricted Relation to stand in a column on each side, by turns in the right and in the left one, in the order the Library returns the Relations. There are no headings. The rows and columns never wrap; what does not fit is reached by scrolling, sideways and up and down, all of it together, and the selected Person starts in the middle of the tab whenever another Person is selected. If a card with the focus selects its Person, the focus goes on to the card of the selected Person.
 - **Lines:** one line per Relation between the selected Person and the card of the other, with an arrow from the first Person to the second; several Relations to the same Person are parallel lines. No line crosses another or runs through a card: a line leaves the selected card straight, between the two columns, fans out in the free space in front of the other cards, and ends in a straight piece in front of its card, with its text and its arrow. The lines of a side keep the order of their cards. The wireframe shows only their texts.
 - **Relationship:** the Relationship and the dates of a Relation stand as they are written on its line, near the card of the other Person; no words are put around them, as whom they describe is not known ([OQ 0036](open_questions.md)). A dash stands between the start and the end, and in front of an end without a start, e.g. "verheiratet, 1872 – 1890" or "– 1890".
-- **Family Tree:** the same selected Person, shown as their Family Tree.
+
+#### Tab Family Tree
+```plantuml
+@startsalt
+{+
+  {* File | Help }
+  { [<] | [>] | <b>Anna Huber </b> }
+  {
+    {
+      {/ Search | Relations | <b>Family Tree </b> }
+      { Distance: | "1  " }
+      {S
+        { . | . | . | . | . | {+ Johann Huber
+            ~* 1820, Würzburg
+            † 1891, Hamburg } | {+ Luise Weber
+            ~* 1824, Bamberg } | . | . | . | . }
+        { . | . | . | . | . | . | ● | . | . | . | . }
+        { . | . | {+ Georg Schmidt
+            ~* um 1845 } | {+ <b>Anna Huber</b>
+            <b>~* um 1850, Würzburg</b> } | {+ Friedrich Huber
+            ~* 1848 } | . | . | . | . | . | . }
+        { . | . | . | ● | . | . | . | . | . | . | . }
+        { . | . | {+ Karl Huber
+            ~* 1875, Hamburg } | {+ Rosa Huber
+            ~* 1877, Hamburg } | . | . | . | . | . | . | . }
+        .
+        .
+        .
+        .
+        .
+        .
+        .
+        .
+      }
+    } | {^"Details"
+      <color:black>Title:</color> | <color:gray><i>unknown
+      First Names: | Anna, Maria
+      <color:black>Title of Nobility:</color> | <color:gray><i>does not exist
+      Last Names: | Huber
+      Gender: | female
+      Date of Birth: | um 1850
+      Place of Birth: | Würzburg
+      Date of Death: | <color:gray><i>unknown
+      Place of Death: | <color:gray><i>unknown
+      Professions: | Näherin, Wäscherin
+      Places of Residence: | Würzburg, 1850 bis 1870
+      . | Hamburg, um 1871
+      Remarks: | Erzählte gern von
+      . | ihrer Kindheit am Main.
+      . | .
+      {^"Pictures"
+        hochzeit.jpg
+        .
+        { [<] | [>] }
+      } | .
+    }
+  }
+  { [Play] | <b>Anna Huber </b> }
+}
+@endsalt
+```
+
+- **Viewport:** the selected Person and the Families of their Family Tree up to the Distance, drawn as [ADR 0044](decisions/adr_0044.md) describes, every Person as a card, the selected one highlighted ([REQ 0029](requirements/req_0029.md)). The lines are drawn in the color of the text; the wireframe shows only a dot where a family line is joined. Above the viewport stands the field "Distance:", a number that starts at 1, stays when another Person is selected, and goes back to 1 when another Data Folder is opened. A typed number takes effect with Enter or when the field loses the focus, the arrows beside it and the keys Up and Down at once; a Distance larger than the family shows everything. While nobody is selected, the viewport is empty, and the field can still be changed. If a card with the focus selects its Person, the focus goes on to the card of the selected Person once the new Family Tree is shown.
+- **Moving around:** dragging with the left mouse button anywhere in the viewport moves the Family Tree, also when the drag starts on a card; a click without moving selects the Person of the card. The scroll bars move it too. The mouse wheel, and Ctrl and plus or minus, zoom around the mouse pointer or the center. At first, and whenever another Person is selected or the Distance changes, the selected Person stands in the middle of the viewport; the zoom stays as the family member left it, and goes back to the size of the cards in the tab Relations when another Data Folder is opened. Zooming in goes no further than that size; zooming out no further than the whole Family Tree fits. Tab goes from the field "Distance:" to the cards, Generation by Generation from the top, each from left to right.
+- **While it is computed:** a new Family Tree can take a moment. Until it is ready, the one before stays as it is and can be used, or nothing is shown if there was none.
+
+#### Around the Tabs
+What every wireframe of the main window shows besides its tab:
+
+- **Notice:** a line below the menu with a yellow background and outline, so that it is clear what × closes ([REQ 0058](requirements/req_0058.md#the-color-of-a-warning)), shown after a Data Folder was opened with warnings until × closes it or another Data Folder is opened. "Show …" opens the window [Warnings](#warnings).
+- **Tabs:** Search, Relations and Family Tree share the space beside the Details. Every tab is as high as the Details, down to the player. Selecting a Person does not change the tab, so the family member can click through the Persons found while the Details show one after the other.
+- **Back and Forward:** go through the Persons selected before, like the pages of a web browser (Alt+Left and Alt+Right), and leave the tab as it is. Beside them stands the name of the selected Person; one that does not fit ends in "…", and the tooltip shows all of it.
 - **Details:** every Detail of the selected Person, from the top whenever another Person is selected. A Place of Residence stands on a line of its own with its dates, e.g. "Hamburg, 1850 to 1870", or "Hamburg, to 1870" without a start. An unknown one shows "unknown" in grey, one known not to exist shows "does not exist" in grey ([REQ 0028](requirements/req_0028.md), [REQ 0050](requirements/req_0050.md)).
 - **Pictures and Recording:** the Pictures of the selected Person stand below the Details. The player is a bar below all other parts, so that it stays in reach while the family member walks on.
 

@@ -149,7 +149,7 @@ flowchart TB
 | Name | Technology | Description |
 | ---: | :--- | :--- |
 | Main window and its parts | Qt Widgets | the search, the Relations, the Details, the navigation and the notice; turns what the user does into commands, see [ADR 0043](decisions/adr_0043.md) |
-| Family Tree view | QGraphicsScene, QGraphicsView | draws the Family Tree, see [ADR 0044](decisions/adr_0044.md); orders the Generations, see [ADR 0045](decisions/adr_0045.md), and spaces them, see [ADR 0046](decisions/adr_0046.md) |
+| Family Tree view | QGraphicsScene, QGraphicsView | draws the Family Tree, see [ADR 0044](decisions/adr_0044.md); orders the Generations, see [ADR 0045](decisions/adr_0045.md), and spaces them, see [ADR 0046](decisions/adr_0046.md); asks for its layout with commands and gets it computed in the background, see [ADR 0047](decisions/adr_0047.md) |
 | Story player | QMediaPlayer | plays, pauses and continues Recordings |
 | Picture carousel | QPixmap | shows the Pictures of a Person one at a time |
 | Mediator and History | C++ | owns the Context adapter and the main window, runs every command, and holds which Person is selected and which were before, see [ADR 0043](decisions/adr_0043.md) |
