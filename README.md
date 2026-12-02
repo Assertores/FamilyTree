@@ -44,7 +44,10 @@ How the search works:
 "Angaben" shows everything that is recorded about the selected person, as it was written. "unbekannt" means that nobody knows it, "gibt es nicht" that there was none, e.g. no title of nobility.
 
 ### Following the relations of a person
-The tab "Beziehungen" shows the selected person in the middle, their parents above, their children below, and everyone else they have a relation to beside them. An arrow leads from the first person of a relation to the second. Click a person to go on to them. "Zurück" and "Vorwärts", the arrows at the top (Alt+Left and Alt+Right), lead through the people you selected before.
+The tab "Beziehungen" shows the selected person in the middle, their parents above, their children below, and everyone else they have a relation to beside them. An arrow leads from the first person of a relation to the second, and its text says what the second person is to the first, e.g. "Mutter". In `relations.csv`, write it that way, too. Click a person to go on to them. "Zurück" and "Vorwärts", the arrows at the top (Alt+Left and Alt+Right), lead through the people you selected before.
+
+### Seeing the family tree of a person
+The tab "Stammbaum" shows the selected person with their families: each family as lines from the parents to their children, the older generations above. "Entfernung" says how far it reaches: 0 shows only the families the person belongs to, 1 also the families of those people, and so on. Drag with the mouse to move around, and zoom with the mouse wheel or Ctrl and plus or minus. Click a person to go on to them; the person you selected always stands in the middle.
 
 ### Entering a new person
 1. Start the Data Entry Tool. It opens with an empty form; "Datei", "Neu" (Ctrl+N) gives you another one.
@@ -159,7 +162,7 @@ What causes it, and the steps to solve it.
 
 ## Limitations
 <!-- What a user might expect and the product does not do: non-goals of the vision, and technical debt that users notice. -->
-- The Browsing Application does not show pictures or a family tree, and does not play recordings yet.
+- The Browsing Application does not show pictures and does not play recordings yet.
 - The search tells upper and lower case apart. It finds a text that is contained in another, so "male" also finds "female".
 - A place of residence is searched for by its name only, not by its dates.
 - Pictures and recordings are not copied into the folder of the person; you copy them there yourself.

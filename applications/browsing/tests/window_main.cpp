@@ -3,6 +3,8 @@
 
 #include "card_content_tests.hpp"
 #include "dialogs_tests.hpp"
+#include "family_tree_layout_tests.hpp"
+#include "family_tree_tests.hpp"
 #include "main_window_tests.hpp"
 #include "opening_tests.hpp"
 #include "relations_layout_tests.hpp"
@@ -34,11 +36,13 @@ main(int argc, char** argv) { // NOLINT(misc-const-correctness): main must take 
 	// After the application, so that the leak check runs while the application still exists.
 	auto result = SETUP(argc, argv);
 	result &= RelationsLayoutSuite();
+	result &= FamilyTreeLayoutSuite();
 	result &= CardContentSuite();
 	result &= OpeningSuite();
 	result &= SearchSuite();
 	result &= SelectedPersonSuite();
 	result &= DialogsSuite();
 	result &= MainWindowSuite();
+	result &= FamilyTreeSuite();
 	return result;
 }

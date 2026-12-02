@@ -13,7 +13,7 @@
 #include <QPainter>
 #include <QPalette>
 #include <QPen>
-#include <QPoint>
+#include <QPointF>
 #include <QRectF>
 #include <QSize>
 #include <QString>
@@ -40,6 +40,84 @@ PrivEvents(const CardContent& aContent) {
 }
 
 } // namespace
+
+QSize
+CardSize(const CardContent& aContent, const QFontMetrics& aMetrics) {
+	const QStringList events = PrivEvents(aContent);
+	int width = aMetrics.horizontalAdvance(CardTexts::Name(aContent));
+	for (const QString& line : events) {
+		width = std::max(width, aMetrics.horizontalAdvance(line));
+	}
+	const int lines = 1 + static_cast<int>(events.size());
+	// One more, as the width of a text is rounded.
+	return {width + (2 * thePadding) + 1, (lines * aMetrics.lineSpacing()) + (2 * thePadding)};
+}
+
+void
+PaintCard(
+	QPainter& aPainter,
+	const QRectF& aPlace,
+	const CardContent& aContent,
+	const QPalette& aPalette,
+	const QFontMetrics& aMetrics,
+	const CardLook& aLook) {
+	constexpr float highlightPart = 0.3F;
+	constexpr float hoverPart = 0.12F;
+	constexpr float outlinePart = 0.4F;
+	constexpr float greyPart = 0.6F;
+	constexpr qreal radius = 4;
+	constexpr qreal thick = 2;
+	const QColor text = aPalette.color(QPalette::ButtonText);
+	const QColor button = aPalette.color(QPalette::Button);
+	const QColor highlight = aPalette.color(QPalette::Highlight);
+	// Faint, so that the text stays readable on it.
+	QColor background = button;
+	if (aLook.isHighlighted) {
+		background = Mixed(highlight, button, highlightPart);
+	} else if (aLook.isHovered) {
+		background = Mixed(highlight, button, hoverPart);
+	}
+	// Draws the outline itself, as some styles draw none.
+	const QPen outline(
+		aLook.isHighlighted ? highlight : Mixed(text, button, outlinePart),
+		aLook.isHighlighted ? thick : 1);
+	aPainter.save();
+	aPainter.setRenderHint(QPainter::Antialiasing);
+	aPainter.setPen(outline);
+	aPainter.setBrush(background);
+	const qreal inset = outline.widthF() / 2;
+	aPainter.drawRoundedRect(aPlace.adjusted(inset, inset, -inset, -inset), radius, radius);
+
+	// Unlike the highlight, so that it is not taken for the selection.
+	if (aLook.showsFocus) {
+		constexpr qreal focusInset = 3.5;
+		aPainter.setPen(QPen(text, 1, Qt::DotLine));
+		aPainter.setBrush(Qt::NoBrush);
+		aPainter.drawRoundedRect(
+			aPlace.adjusted(focusInset, focusInset, -focusInset, -focusInset),
+			radius,
+			radius);
+	}
+
+	// Drawn as it is, so that no text is formatted.
+	QPointF start(aPlace.left() + thePadding, aPlace.top() + thePadding + aMetrics.ascent());
+	aPainter.setPen(text);
+	if (aContent.name.empty()) {
+		const QString unknown = CardTexts::UnknownName();
+		aPainter.setPen(Mixed(text, background, greyPart));
+		aPainter.drawText(start, unknown);
+		aPainter.setPen(text);
+		const QPointF rest(start.x() + aMetrics.horizontalAdvance(unknown), start.y());
+		aPainter.drawText(rest, CardTexts::Name(aContent).mid(unknown.size()));
+	} else {
+		aPainter.drawText(start, CardTexts::Name(aContent));
+	}
+	for (const QString& event : PrivEvents(aContent)) {
+		start.ry() += aMetrics.lineSpacing();
+		aPainter.drawText(start, event);
+	}
+	aPainter.restore();
+}
 
 Card::Card(const CardContent& aContent, QWidget* aParent)
 	: QAbstractButton(aParent)
@@ -72,15 +150,7 @@ Card::IsHighlighted() const {
 
 QSize
 Card::sizeHint() const {
-	const QFontMetrics metrics = fontMetrics();
-	const QStringList events = PrivEvents(myContent);
-	int width = metrics.horizontalAdvance(CardTexts::Name(myContent));
-	for (const QString& line : events) {
-		width = std::max(width, metrics.horizontalAdvance(line));
-	}
-	const int lines = 1 + static_cast<int>(events.size());
-	// One more, as the width of a text is rounded.
-	return {width + (2 * thePadding) + 1, (lines * metrics.lineSpacing()) + (2 * thePadding)};
+	return CardSize(myContent, fontMetrics());
 }
 
 QSize
@@ -90,62 +160,14 @@ Card::minimumSizeHint() const {
 
 void
 Card::paintEvent(QPaintEvent* /*aEvent*/) {
-	constexpr float highlightPart = 0.3F;
-	constexpr float hoverPart = 0.12F;
-	constexpr float outlinePart = 0.4F;
-	constexpr float greyPart = 0.6F;
-	constexpr qreal radius = 4;
-	constexpr qreal thick = 2;
-	const QColor text = palette().color(QPalette::ButtonText);
-	const QColor button = palette().color(QPalette::Button);
-	const QColor highlight = palette().color(QPalette::Highlight);
-	// Faint, so that the text stays readable on it.
-	QColor background = button;
-	if (myIsHighlighted) {
-		background = Mixed(highlight, button, highlightPart);
-	} else if (underMouse() || isDown()) {
-		background = Mixed(highlight, button, hoverPart);
-	}
-	// Draws the outline itself, as some styles draw none.
-	const QPen outline(
-		myIsHighlighted ? highlight : Mixed(text, button, outlinePart),
-		myIsHighlighted ? thick : 1);
+	CardLook look;
+	look.isHighlighted = myIsHighlighted;
+	look.isHovered = underMouse() || isDown();
+	// Only for the keyboard, as a card keeps the focus of a click, also when another Person is
+	// selected elsewhere.
+	look.showsFocus = hasFocus() && window()->testAttribute(Qt::WA_KeyboardFocusChange);
 	QPainter painter(this);
-	painter.setRenderHint(QPainter::Antialiasing);
-	painter.setPen(outline);
-	painter.setBrush(background);
-	const qreal inset = outline.widthF() / 2;
-	painter.drawRoundedRect(QRectF(rect()).adjusted(inset, inset, -inset, -inset), radius, radius);
-
-	// Unlike the highlight, so that it is not taken for the selection. Only for the keyboard, as a
-	// card keeps the focus of a click, also when another Person is selected elsewhere.
-	if (hasFocus() && window()->testAttribute(Qt::WA_KeyboardFocusChange)) {
-		constexpr qreal focusInset = 3.5;
-		painter.setPen(QPen(text, 1, Qt::DotLine));
-		painter.setBrush(Qt::NoBrush);
-		painter.drawRoundedRect(
-			QRectF(rect()).adjusted(focusInset, focusInset, -focusInset, -focusInset),
-			radius,
-			radius);
-	}
-
-	// Drawn as it is, so that no text is formatted.
-	QPoint start(thePadding, thePadding + fontMetrics().ascent());
-	painter.setPen(text);
-	if (myContent.name.empty()) {
-		const QString unknown = CardTexts::UnknownName();
-		painter.setPen(Mixed(text, background, greyPart));
-		painter.drawText(start, unknown);
-		painter.setPen(text);
-		const QPoint rest(start.x() + fontMetrics().horizontalAdvance(unknown), start.y());
-		painter.drawText(rest, CardTexts::Name(myContent).mid(unknown.size()));
-	} else {
-		painter.drawText(start, CardTexts::Name(myContent));
-	}
-	for (const QString& event : PrivEvents(myContent)) {
-		start.ry() += fontMetrics().lineSpacing();
-		painter.drawText(start, event);
-	}
+	PaintCard(painter, QRectF(rect()), myContent, palette(), fontMetrics(), look);
 }
 
 void

@@ -9,9 +9,35 @@
 #include <QAbstractButton>
 #include <QSize>
 
+class QFontMetrics;
 class QKeyEvent;
 class QPaintEvent;
+class QPainter;
+class QPalette;
+class QRectF;
 class QWidget;
+
+// How a card is drawn besides its content.
+struct CardLook {
+	bool isHighlighted = false;
+	// Under the mouse, or pressed.
+	bool isHovered = false;
+	// Shows where the focus is, only while the keyboard is used.
+	bool showsFocus = false;
+};
+
+// The size of a card with aContent in the font of aMetrics, wherever it is shown.
+QSize CardSize(const CardContent& aContent, const QFontMetrics& aMetrics);
+
+// Draws a card into aPlace, in the colors of aPalette and the font of the painter, which aMetrics
+// measures.
+void PaintCard(
+	QPainter& aPainter,
+	const QRectF& aPlace,
+	const CardContent& aContent,
+	const QPalette& aPalette,
+	const QFontMetrics& aMetrics,
+	const CardLook& aLook);
 
 class Card : public QAbstractButton {
 public:

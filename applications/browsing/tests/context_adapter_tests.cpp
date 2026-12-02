@@ -403,6 +403,66 @@ CopiesStayValidWhenTheContextIsReplaced() {
 	return true;
 }
 
+// The Families of a Family Tree, each with its Parents and Children sorted, and sorted themselves,
+// so that the order the Library returns them in does not matter.
+std::vector<Ids>
+Sorted(const std::vector<Family>& aFamilies) {
+	std::vector<Ids> families;
+	for (const Family& family : aFamilies) {
+		Ids parents = family.parents;
+		Ids children = family.children;
+		std::sort(parents.begin(), parents.end());
+		std::sort(children.begin(), children.end());
+		parents.push_back(0); // between the Parents and the Children
+		parents.insert(parents.end(), children.begin(), children.end());
+		families.push_back(parents);
+	}
+	std::sort(families.begin(), families.end());
+	return families;
+}
+
+// docs/decisions/adr_0047.md, docs/decisions/adr_0024.md
+bool
+CopiesTheFamiliesOfAFamilyTree() {
+	const Opening opening = OpenTestData("family_tree");
+	CHECK(
+		Sorted(opening.context.FamilyTree(1, 0)),
+		(std::vector<Ids>{{1, 2, 0, 3, 4}, {5, 6, 0, 1}}));
+	CHECK(
+		Sorted(opening.context.FamilyTree(1, 1)),
+		(std::vector<Ids>{{1, 2, 0, 3, 4}, {3, 7, 0, 8}, {5, 6, 0, 1}}));
+	return true;
+}
+
+// docs/features/ftr_0004.md#a-person-without-a-family
+bool
+APersonWithoutFamilyHasNoFamiliesInTheFamilyTree() {
+	const Opening opening = OpenTestData("family_tree");
+	CHECK(opening.context.FamilyTree(9, 3).empty(), true);
+	return true;
+}
+
+// docs/requirements/req_0021.md
+bool
+CopiesTheRelativeGeneration() {
+	const Opening opening = OpenTestData("family_tree");
+	CHECK(opening.context.RelativeGeneration(1, 1), 0);
+	CHECK(opening.context.RelativeGeneration(5, 1), -1);
+	CHECK(opening.context.RelativeGeneration(8, 1), 2);
+	CHECK(opening.context.RelativeGeneration(1, 8), -2);
+	CHECK(opening.context.RelativeGeneration(9, 1), -1);
+	return true;
+}
+
+// docs/decisions/adr_0043.md
+bool
+WithoutADataFolderThereIsNoFamilyTree() {
+	const ContextAdapter context;
+	CHECK(context.FamilyTree(1, 1).empty(), true);
+	CHECK(context.RelativeGeneration(1, 2), 0);
+	return true;
+}
+
 // docs/requirements/req_0027.md: the 18 Persons of the example data, with their edge cases.
 bool
 EveryPersonOfTheExampleDataCanBeRead() {
@@ -444,5 +504,9 @@ ContextAdapterSuite() {
 	result &= RUN(ASeparatorAfterTheDataFolderIsNoPartOfThePaths);
 	result &= RUN(CopiesStayValidWhenTheContextIsReplaced);
 	result &= RUN(EveryPersonOfTheExampleDataCanBeRead);
+	result &= RUN(CopiesTheFamiliesOfAFamilyTree);
+	result &= RUN(APersonWithoutFamilyHasNoFamiliesInTheFamilyTree);
+	result &= RUN(CopiesTheRelativeGeneration);
+	result &= RUN(WithoutADataFolderThereIsNoFamilyTree);
 	return result;
 }

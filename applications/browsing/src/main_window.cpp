@@ -3,8 +3,10 @@
 #include "commands.hpp"
 #include "context_adapter.hpp"
 #include "mediator.hpp"
+#include "person.hpp"
 #include "selection.hpp"
 #include "widgets/details_part.hpp"
+#include "widgets/family_tree_part.hpp"
 #include "widgets/focus_scroller.hpp"
 #include "widgets/navigation_part.hpp"
 #include "widgets/notice_part.hpp"
@@ -22,6 +24,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 #include <Qt>
+#include <optional>
 #include <vector>
 
 MainWindow::MainWindow(Mediator& aMediator)
@@ -30,6 +33,7 @@ MainWindow::MainWindow(Mediator& aMediator)
 	, myNavigation(new NavigationPart(aMediator))
 	, mySearch(new SearchPart(aMediator))
 	, myRelations(new RelationsPart(aMediator))
+	, myFamilyTree(new FamilyTreePart(aMediator))
 	, myDetails(new DetailsPart)
 	, myTabs(new QTabWidget)
 	, myPages(new QStackedWidget) {
@@ -48,6 +52,7 @@ void
 MainWindow::ShowDataFolder(const std::vector<QuestionReport>& aReports) {
 	myNotice->Show(aReports);
 	mySearch->Clear();
+	myFamilyTree->Clear();
 	myTabs->setCurrentWidget(mySearch);
 	myPages->setCurrentIndex(1);
 	// Where the user goes on; the button of the start, which had the focus, is gone.
@@ -59,6 +64,9 @@ MainWindow::Show(const Selection& aSelection) {
 	myNavigation->Show(aSelection);
 	mySearch->ShowSelected(aSelection);
 	myRelations->Show(aSelection.selected);
+	myFamilyTree->Show(
+		aSelection.selected.has_value() ? std::optional<PersonId>(aSelection.selected->person.id)
+										: std::nullopt);
 	myDetails->Show(aSelection.selected);
 }
 
@@ -93,6 +101,7 @@ QWidget*
 MainWindow::PrivNewContent() {
 	myTabs->addTab(mySearch, tr("Search"));
 	myTabs->addTab(myRelations, tr("Relations"));
+	myTabs->addTab(myFamilyTree, tr("Family Tree"));
 	auto* beside = new QSplitter(Qt::Horizontal);
 	beside->addWidget(myTabs);
 	beside->addWidget(myDetails);

@@ -45,6 +45,10 @@ public:
 	[[nodiscard]] std::vector<PersonId> Search(
 		const Person& aPrototype,
 		std::size_t aMinimumMatches) const;
+	// The Families within aDistance of aPerson, as the Library returns them.
+	[[nodiscard]] std::vector<Family> FamilyTree(PersonId aPerson, std::size_t aDistance) const;
+	// Negative if aPerson is in a higher Generation than aReference; 0 without a Data Folder.
+	[[nodiscard]] int RelativeGeneration(PersonId aPerson, PersonId aReference) const;
 
 private:
 	struct Free {

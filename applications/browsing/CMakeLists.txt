@@ -24,6 +24,16 @@ add_library(
 	"src/commands.hpp"
 	"src/dialog_questions.cpp"
 	"src/dialog_questions.hpp"
+	"src/family_tree_layout.cpp"
+	"src/family_tree_layout.hpp"
+	"src/family_tree_layout/graph.cpp"
+	"src/family_tree_layout/graph.hpp"
+	"src/family_tree_layout/lines.cpp"
+	"src/family_tree_layout/lines.hpp"
+	"src/family_tree_layout/ordering.cpp"
+	"src/family_tree_layout/ordering.hpp"
+	"src/family_tree_layout/spacing.cpp"
+	"src/family_tree_layout/spacing.hpp"
 	"src/german_translations.cpp"
 	"src/german_translations.hpp"
 	"src/main_window.cpp"
@@ -45,6 +55,12 @@ add_library(
 	"src/widgets/details_part.hpp"
 	"src/widgets/elided_label.cpp"
 	"src/widgets/elided_label.hpp"
+	"src/widgets/family_tree_card.cpp"
+	"src/widgets/family_tree_card.hpp"
+	"src/widgets/family_tree_part.cpp"
+	"src/widgets/family_tree_part.hpp"
+	"src/widgets/family_tree_view.cpp"
+	"src/widgets/family_tree_view.hpp"
 	"src/widgets/flow_layout.cpp"
 	"src/widgets/flow_layout.hpp"
 	"src/widgets/focus_scroller.cpp"
@@ -70,7 +86,7 @@ add_library(
 	"src/widgets/tag_field.cpp"
 	"src/widgets/tag_field.hpp")
 target_include_directories(BrowsingWindow PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(BrowsingWindow PUBLIC BrowsingCore Qt6::Widgets)
+target_link_libraries(BrowsingWindow PUBLIC BrowsingCore Qt6::Concurrent Qt6::Widgets)
 ft_enable_warnings(BrowsingWindow)
 
 # The translations are embedded, so that they cannot go missing (docs/decisions/adr_0039.md). The
@@ -119,6 +135,10 @@ if(BUILD_TESTING)
 		"tests/dialogs_tests.hpp"
 		"tests/disk_folder.hpp"
 		"tests/fake_user_questions.hpp"
+		"tests/family_tree_layout_tests.cpp"
+		"tests/family_tree_layout_tests.hpp"
+		"tests/family_tree_tests.cpp"
+		"tests/family_tree_tests.hpp"
 		"tests/main_window_tests.cpp"
 		"tests/main_window_tests.hpp"
 		"tests/opening_tests.cpp"

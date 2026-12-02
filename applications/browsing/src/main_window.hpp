@@ -12,6 +12,7 @@
 #include <vector>
 
 class DetailsPart;
+class FamilyTreePart;
 class Mediator;
 class NavigationPart;
 class NoticePart;
@@ -41,6 +42,7 @@ private:
 	NavigationPart* myNavigation;
 	SearchPart* mySearch;
 	RelationsPart* myRelations;
+	FamilyTreePart* myFamilyTree;
 	DetailsPart* myDetails;
 	// The parts that share the space beside the Details.
 	QTabWidget* myTabs;

@@ -102,6 +102,7 @@ GermanTexts() {
 		"Vorwärts",
 		"Suche",
 		"Beziehungen",
+		"Entfernung:",
 		"Titel:",
 		"Vornamen:",
 		"Adelstitel:",
@@ -214,8 +215,8 @@ EveryLabelOfAFieldLeadsToItWithALetterOfItsOwn() {
 		}
 	}
 	CHECK(wrong, Strings{});
-	// The twelve Details and the slider.
-	CHECK(count, 13U);
+	// The twelve Details, the slider and the Distance.
+	CHECK(count, 14U);
 	return true;
 }
 

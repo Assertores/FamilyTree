@@ -3,12 +3,18 @@
 #include "card_content.hpp"
 #include "command.hpp"
 #include "context_adapter.hpp"
+#include "family_tree_layout.hpp"
 #include "person.hpp"
 #include "user_questions.hpp"
 
+#include <QFuture>
+#include <QObject>
+#include <QPromise>
+#include <QtConcurrentRun>
 #include <cstddef>
 #include <filesystem>
 #include <optional>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -32,6 +38,24 @@ PrivShowFailure(
 		return aQuestions.ShowOpeningFailed(aDataFolder, hasReports);
 	}
 	return FailureAnswer::Ok; // a value outside the enum
+}
+
+// The Persons of the Family Tree: the Person it is built around, and every member of its Families,
+// each once.
+std::vector<PersonId>
+PrivPersonsOf(PersonId aPerson, const std::vector<Family>& aFamilies) {
+	std::vector<PersonId> persons{aPerson};
+	std::set<PersonId> seen{aPerson};
+	for (const Family& family : aFamilies) {
+		for (const std::vector<PersonId>* members : {&family.parents, &family.children}) {
+			for (const PersonId member : *members) {
+				if (seen.insert(member).second) {
+					persons.push_back(member);
+				}
+			}
+		}
+	}
+	return persons;
 }
 
 } // namespace
@@ -82,6 +106,58 @@ SearchCommand::Execute(
 	}
 	SortCards(cards);
 	myAnswer(cards);
+}
+
+FamilyTreeCommand::FamilyTreeCommand(
+	PersonId aPerson,
+	std::size_t aDistance,
+	Measure aMeasure,
+	QObject& aGuard,
+	Running aRunning,
+	Answer aAnswer)
+	: myPerson(aPerson)
+	, myDistance(aDistance)
+	, myMeasure(std::move(aMeasure))
+	, myGuard(&aGuard)
+	, myRunning(std::move(aRunning))
+	, myAnswer(std::move(aAnswer)) {}
+
+void
+FamilyTreeCommand::Execute(
+	const ContextAdapter& aContext,
+	Actions& /*aActions*/,
+	UserQuestions& /*aQuestions*/) {
+	FamilyTreeInput tree;
+	tree.families = aContext.FamilyTree(myPerson, myDistance);
+	std::vector<CardContent> cards;
+	for (const PersonId person : PrivPersonsOf(myPerson, tree.families)) {
+		const std::optional<Person> found = aContext.FindPerson(person);
+		if (!found.has_value()) {
+			continue;
+		}
+		cards.push_back(MakeCardContent(*found));
+		tree.persons.push_back(
+			{person, aContext.RelativeGeneration(person, myPerson), myMeasure(cards.back())});
+	}
+	// Reads only its copy, so that the Context adapter may change meanwhile.
+	QFuture<FamilyTreeLayout> running = QtConcurrent::run(
+		[](QPromise<FamilyTreeLayout>& aPromise, const FamilyTreeInput& aTree) {
+			std::optional<FamilyTreeLayout> layout =
+				LayOutFamilyTree(aTree, [&aPromise] { return aPromise.isCanceled(); });
+			if (layout.has_value()) {
+				aPromise.addResult(std::move(*layout));
+			}
+		},
+		std::move(tree));
+	myRunning(running);
+	running.then(
+		myGuard.data(),
+		[answer = myAnswer, cards = std::move(cards)](const QFuture<FamilyTreeLayout>& aDone) {
+			// A layout that stopped early has no result.
+			if (aDone.resultCount() > 0) {
+				answer({aDone.result(), cards});
+			}
+		});
 }
 
 void

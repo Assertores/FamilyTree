@@ -307,6 +307,45 @@ ContextAdapter::Search(const Person& aPrototype, std::size_t aMinimumMatches) co
 	return found;
 }
 
+std::vector<Family>
+ContextAdapter::FamilyTree(PersonId aPerson, std::size_t aDistance) const {
+	if (myContext == nullptr) {
+		return {};
+	}
+	// The Library asks for room for as many Families as there are Persons.
+	std::vector<const FT_Family*> items(PersonCount());
+	std::size_t count = 0;
+	PrivAssertWorked(FT_GetFamilyTree(
+		myContext.get(),
+		aPerson,
+		aDistance,
+		items.data(),
+		items.size(),
+		&count,
+		nullptr));
+	items.resize(count);
+	std::vector<Family> families;
+	families.reserve(count);
+	for (const FT_Family* item : items) {
+		families.push_back({
+			{item->parents, item->parents + item->parentCount},
+			{item->children, item->children + item->childCount},
+		});
+	}
+	return families;
+}
+
+int
+ContextAdapter::RelativeGeneration(PersonId aPerson, PersonId aReference) const {
+	if (myContext == nullptr) {
+		return 0;
+	}
+	int generation = 0;
+	PrivAssertWorked(
+		FT_GetRelativeGeneration(myContext.get(), aPerson, aReference, &generation, nullptr));
+	return generation;
+}
+
 void
 ContextAdapter::Free::operator()(FT_Context* aContext) const {
 	(void)FT_Free(aContext, nullptr);

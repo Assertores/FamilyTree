@@ -5,12 +5,18 @@
 #include "card_content.hpp"
 #include "command.hpp"
 #include "context_adapter.hpp"
+#include "family_tree_layout.hpp"
 #include "person.hpp"
 #include "user_questions.hpp"
 
+#include <QFuture>
+#include <QPointer>
+#include <QSizeF>
 #include <cstddef>
 #include <functional>
 #include <vector>
+
+class QObject;
 
 class SelectCommand : public Command {
 public:
@@ -47,6 +53,43 @@ public:
 private:
 	Person myPrototype;
 	std::size_t myMinimumMatches;
+	Answer myAnswer;
+};
+
+// What the Family Tree shows: the layout, and the content of the card of each of its Persons.
+struct FamilyTreeAnswer {
+	FamilyTreeLayout layout;
+	std::vector<CardContent> cards;
+};
+
+// Lays out the Family Tree of a Person up to a Distance in the thread pool of Qt
+// (docs/decisions/adr_0047.md).
+class FamilyTreeCommand : public Command {
+public:
+	// How large the card of a Person is; called while the command runs.
+	using Measure = std::function<QSizeF(const CardContent&)>;
+	// Takes the running request, to cancel it; called while the command runs.
+	using Running = std::function<void(QFuture<FamilyTreeLayout>)>;
+	// Takes what the Family Tree shows, in the thread of the guard, once the layout is done; never
+	// if the request was cancelled or the guard destroyed before.
+	using Answer = std::function<void(const FamilyTreeAnswer&)>;
+
+	FamilyTreeCommand(
+		PersonId aPerson,
+		std::size_t aDistance,
+		Measure aMeasure,
+		QObject& aGuard,
+		Running aRunning,
+		Answer aAnswer);
+	void Execute(const ContextAdapter& aContext, Actions& aActions, UserQuestions& aQuestions)
+		override;
+
+private:
+	PersonId myPerson;
+	std::size_t myDistance;
+	Measure myMeasure;
+	QPointer<QObject> myGuard;
+	Running myRunning;
 	Answer myAnswer;
 };
 

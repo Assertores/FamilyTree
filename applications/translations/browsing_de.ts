@@ -111,6 +111,13 @@
     </message>
 </context>
 <context>
+    <name>FamilyTreePart</name>
+    <message>
+        <source>Distance:</source>
+        <translation>Ent&amp;fernung:</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>Family Tree</source>

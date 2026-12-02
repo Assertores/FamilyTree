@@ -44,3 +44,9 @@ struct Relation {
 	std::string startDate;
 	std::string endDate;
 };
+
+// Parents together with all the Children they have in common.
+struct Family {
+	std::vector<PersonId> parents;
+	std::vector<PersonId> children;
+};
