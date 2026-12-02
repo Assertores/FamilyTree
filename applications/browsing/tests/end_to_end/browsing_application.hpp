@@ -8,7 +8,9 @@
 #include <disk_folder.hpp>
 #include <german_translations.hpp>
 #include <mediator.hpp>
+#include <person.hpp>
 
+#include <QRect>
 #include <QTimer>
 #include <Qt>
 #include <cstddef>
@@ -20,8 +22,8 @@
 
 class QAbstractButton;
 class QDialog;
+class QGraphicsView;
 class QPoint;
-class QRect;
 class QWidget;
 
 namespace end_to_end {
@@ -46,6 +48,14 @@ public:
 
 	// What the user chooses in the next dialog; nothing cancels it.
 	std::optional<std::filesystem::path> answer;
+};
+
+// A card of the Family Tree.
+struct TreeCard {
+	PersonId person = 0;
+	// Where it is in the window.
+	QRect place;
+	bool isHighlighted = false;
 };
 
 // Texts are the ones the window shows, without the & that marks the letter of a shortcut.
@@ -110,6 +120,28 @@ public:
 	// The texts between two cards beside each other.
 	[[nodiscard]] Strings TextsBetween(const QRect& aOne, const QRect& aOther) const;
 
+	// The text in the field with this label.
+	[[nodiscard]] std::string FieldText(const std::string& aLabel) const;
+	// Moves the focus into the field with this label, selects what it holds, types over it and
+	// presses Enter.
+	void Replace(const std::string& aLabel, const std::string& aText);
+
+	// The cards of the Family Tree once it is shown, line by line from left to right. Its cards are
+	// drawn into a graphics scene, which a screen reader does not see, so they are known by their
+	// Person instead of their name.
+	[[nodiscard]] std::vector<TreeCard> TreeCards() const;
+	// Where the viewport of the Family Tree is in the window.
+	[[nodiscard]] QRect Viewport() const;
+	// Clicks the card of the Family Tree with this Person.
+	void ClickTreeCard(PersonId aPerson);
+	// Drags with the left mouse button from the middle of this card, by aDistance.
+	void DragTreeCard(PersonId aPerson, const QPoint& aDistance);
+	// Turns the mouse wheel over the middle of the viewport of the Family Tree; positive steps zoom
+	// in.
+	void TurnWheel(int aSteps);
+	// Whether a line crosses the whole height of this part of the viewport beside the cards.
+	[[nodiscard]] bool HasLineAcross(const QRect& aBand) const;
+
 	// Clicks a path in the window Warnings, with / between folders, and returns the Trace it shows
 	// then.
 	std::string TraceOf(const std::string& aPath);
@@ -123,6 +155,9 @@ private:
 	// A null pointer if there is none.
 	[[nodiscard]] QAbstractButton* PrivButton(const std::string& aText) const;
 	[[nodiscard]] std::vector<QAbstractButton*> PrivCards() const;
+	[[nodiscard]] QGraphicsView* PrivFamilyTree() const;
+	// Where the middle of the card of this Person is in the window.
+	[[nodiscard]] QPoint PrivMiddleOf(PersonId aPerson) const;
 	// Types into, or presses a key in, the widget that has the focus.
 	void PrivTypeText(const std::string& aText);
 	void PrivPress(Qt::Key aKey, Qt::KeyboardModifiers aModifiers = Qt::NoModifier);

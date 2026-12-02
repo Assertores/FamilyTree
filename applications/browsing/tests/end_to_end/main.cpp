@@ -2,6 +2,7 @@
 // per feature, and checks for memory leaks at the end (docs/decisions/adr_0035.md).
 
 #include "details_tests.hpp"
+#include "family_tree_tests.hpp"
 #include "opening_tests.hpp"
 #include "relations_tests.hpp"
 #include "searching_tests.hpp"
@@ -34,5 +35,6 @@ main(int argc, char** argv) { // NOLINT(misc-const-correctness): main must take 
 	result &= SearchingSuite();
 	result &= DetailsSuite();
 	result &= RelationsSuite();
+	result &= FamilyTreeSuite();
 	return result;
 }

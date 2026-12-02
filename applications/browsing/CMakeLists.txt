@@ -168,6 +168,8 @@ if(BUILD_TESTING)
 		"tests/end_to_end/browsing_application.hpp"
 		"tests/end_to_end/details_tests.cpp"
 		"tests/end_to_end/details_tests.hpp"
+		"tests/end_to_end/family_tree_tests.cpp"
+		"tests/end_to_end/family_tree_tests.hpp"
 		"tests/end_to_end/main.cpp"
 		"tests/end_to_end/opening_tests.cpp"
 		"tests/end_to_end/opening_tests.hpp"

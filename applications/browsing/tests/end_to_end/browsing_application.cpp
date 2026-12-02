@@ -1,10 +1,13 @@
 #include "browsing_application.hpp"
 
+#include <person.hpp>
 #include <qtestkeyboard.h>
 #include <qtestmouse.h>
 #include <qtestsupport_widgets.h>
+#include <widgets/family_tree_card.hpp>
 
 #include <QAbstractButton>
+#include <QAbstractSpinBox>
 #include <QAction>
 #include <QApplication>
 #include <QChar>
@@ -13,6 +16,9 @@
 #include <QDialog>
 #include <QDir>
 #include <QEvent>
+#include <QGraphicsItem>
+#include <QGraphicsScene>
+#include <QGraphicsView>
 #include <QGroupBox>
 #include <QImage>
 #include <QLabel>
@@ -26,21 +32,29 @@
 #include <QObject>
 #include <QPlainTextEdit>
 #include <QPoint>
+#include <QPointF>
 #include <QPushButton>
 #include <QRect>
+#include <QRectF>
+#include <QRgb>
 #include <QString>
 #include <QTabBar>
+#include <QThreadPool>
 #include <QTimer>
 #include <QToolButton>
+#include <QWheelEvent>
 #include <QWidget>
+#include <QWindow>
 #include <Qt>
 #include <algorithm>
 #include <cstddef>
 #include <cstdlib>
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace end_to_end {
@@ -88,6 +102,13 @@ PrivHandleEvents() {
 	QCoreApplication::processEvents();
 }
 
+// Until the Family Tree asked for last is computed in the background and shown.
+void
+PrivWaitForFamilyTree() {
+	QThreadPool::globalInstance()->waitForDone();
+	PrivHandleEvents();
+}
+
 // A pixel for each place of the window, whatever the scale of the screen is.
 QImage
 PrivPicture(QWidget& aWindow) {
@@ -107,19 +128,40 @@ struct Crossing {
 	}
 };
 
+// Whether a pixel is part of a line drawn on the background.
+bool
+PrivDiffers(const QColor& aColor, const QColor& aBackground) {
+	// Less than any color of a line, and more than none.
+	constexpr int leastDifference = 60;
+	const int difference = std::abs(aColor.red() - aBackground.red())
+						   + std::abs(aColor.green() - aBackground.green())
+						   + std::abs(aColor.blue() - aBackground.blue());
+	return difference >= leastDifference;
+}
+
+// The color of most pixels of a row within a part of a picture, i.e. its background.
+QColor
+PrivMostFrequentColor(const QImage& aPicture, const QRect& aPart, int aRow) {
+	std::map<QRgb, int> counts;
+	for (int column = aPart.left(); column <= aPart.right(); ++column) {
+		++counts[aPicture.pixel(column, aRow)];
+	}
+	const auto most = std::max_element(
+		counts.begin(),
+		counts.end(),
+		[](const std::pair<const QRgb, int>& aOne, const std::pair<const QRgb, int>& aOther) {
+			return aOne.second < aOther.second;
+		});
+	return {most->first};
+}
+
 // Where lines cross a column, between two rows of which the second is empty.
 std::vector<Crossing>
 PrivCrossings(const QImage& aPicture, int aColumn, int aTop, int aBottom) {
-	// Less than any color of a line, and more than none.
-	constexpr int leastDifference = 60;
 	const QColor background = aPicture.pixelColor(aColumn, aBottom);
 	std::vector<Crossing> crossings;
 	for (int row = aTop; row <= aBottom; ++row) {
-		const QColor color = aPicture.pixelColor(aColumn, row);
-		const int difference = std::abs(color.red() - background.red())
-							   + std::abs(color.green() - background.green())
-							   + std::abs(color.blue() - background.blue());
-		if (difference < leastDifference) {
+		if (!PrivDiffers(aPicture.pixelColor(aColumn, row), background)) {
 			continue;
 		}
 		if (crossings.empty() || crossings.back().last + 1 < row) {
@@ -448,6 +490,126 @@ BrowsingApplication::TextsBetween(const QRect& aOne, const QRect& aOther) const 
 }
 
 std::string
+BrowsingApplication::FieldText(const std::string& aLabel) const {
+	const QWidget* field = PrivField(aLabel);
+	const auto* number = qobject_cast<const QAbstractSpinBox*>(field);
+	if (number != nullptr) {
+		return number->text().toStdString();
+	}
+	const auto* text = qobject_cast<const QLineEdit*>(field);
+	if (text != nullptr) {
+		return text->text().toStdString();
+	}
+	throw std::runtime_error("a field without a text");
+}
+
+void
+BrowsingApplication::Replace(const std::string& aLabel, const std::string& aText) {
+	PrivActivate();
+	PrivField(aLabel)->setFocus();
+	PrivPress(Qt::Key_A, Qt::ControlModifier);
+	PrivTypeText(aText);
+	PrivPress(Qt::Key_Return);
+}
+
+std::vector<TreeCard>
+BrowsingApplication::TreeCards() const {
+	PrivWaitForFamilyTree();
+	const QGraphicsView* view = PrivFamilyTree();
+	const QPoint viewport = PrivPlace(*view->viewport()).topLeft();
+	std::vector<TreeCard> cards;
+	for (const QGraphicsItem* item : view->scene()->items()) {
+		const auto* card = dynamic_cast<const FamilyTreeCard*>(item);
+		if (card == nullptr) {
+			continue;
+		}
+		// As a rectangle, which a polygon would make a pixel larger.
+		const QRect place = view->viewportTransform().mapRect(card->sceneBoundingRect()).toRect();
+		cards.push_back({card->ShownPerson(), place.translated(viewport), card->IsHighlighted()});
+	}
+	std::sort(cards.begin(), cards.end(), [](const TreeCard& aLeft, const TreeCard& aRight) {
+		const QPoint left = aLeft.place.topLeft();
+		const QPoint right = aRight.place.topLeft();
+		return left.y() != right.y() ? left.y() < right.y() : left.x() < right.x();
+	});
+	return cards;
+}
+
+QRect
+BrowsingApplication::Viewport() const {
+	return PrivPlace(*PrivFamilyTree()->viewport());
+}
+
+void
+BrowsingApplication::ClickTreeCard(PersonId aPerson) {
+	PrivClick(*PrivWindow(), PrivMiddleOf(aPerson));
+}
+
+void
+BrowsingApplication::DragTreeCard(PersonId aPerson, const QPoint& aDistance) {
+	const QPoint start = PrivMiddleOf(aPerson);
+	PrivActivate();
+	QWindow* window = PrivWindow()->windowHandle();
+	QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, start);
+	// In small steps, as a hand moves a mouse.
+	constexpr int steps = 10;
+	for (int step = 1; step <= steps; ++step) {
+		QTest::mouseMove(window, start + aDistance * step / steps);
+	}
+	QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, start + aDistance);
+	PrivHandleEvents();
+}
+
+void
+BrowsingApplication::TurnWheel(int aSteps) {
+	PrivActivate();
+	// QTest has no wheel, so the event goes to the viewport, where the window would send it.
+	QWidget* viewport = PrivFamilyTree()->viewport();
+	const QPointF middle = QRectF(viewport->rect()).center();
+	// One notch of a mouse wheel.
+	constexpr int notch = 120;
+	for (int step = 0; step < std::abs(aSteps); ++step) {
+		QWheelEvent event(
+			middle,
+			viewport->mapToGlobal(middle),
+			QPoint(),
+			QPoint(0, aSteps > 0 ? notch : -notch),
+			Qt::NoButton,
+			Qt::NoModifier,
+			Qt::NoScrollPhase,
+			false);
+		QApplication::sendEvent(viewport, &event);
+	}
+	PrivHandleEvents();
+}
+
+bool
+BrowsingApplication::HasLineAcross(const QRect& aBand) const {
+	const std::vector<TreeCard> cards = TreeCards();
+	const QRect viewport = Viewport();
+	const QImage picture = PrivPicture(*PrivWindow());
+	const QColor background = PrivMostFrequentColor(picture, viewport, aBand.center().y());
+	for (int column = viewport.left(); column <= viewport.right(); ++column) {
+		const bool isBesideTheCards =
+			std::none_of(cards.begin(), cards.end(), [column, &aBand](const TreeCard& aCard) {
+				return aCard.place.intersects(aBand) && aCard.place.left() <= column
+					   && column <= aCard.place.right();
+			});
+		if (!isBesideTheCards) {
+			continue;
+		}
+		bool isCrossed = true;
+		for (int row = aBand.top(); row <= aBand.bottom() && isCrossed; ++row) {
+			isCrossed = PrivDiffers(picture.pixelColor(column, row), background);
+		}
+		if (isCrossed) {
+			return true;
+		}
+	}
+	return false;
+}
+
+std::string
 BrowsingApplication::TraceOf(const std::string& aPath) {
 	const QDialog* window = PrivWarningsWindow();
 	if (window == nullptr) {
@@ -510,6 +672,25 @@ BrowsingApplication::PrivButton(const std::string& aText) const {
 		}
 	}
 	return nullptr;
+}
+
+QGraphicsView*
+BrowsingApplication::PrivFamilyTree() const {
+	auto* view = PrivWindow()->findChild<QGraphicsView*>();
+	if (view == nullptr) {
+		throw std::runtime_error("no Family Tree");
+	}
+	return view;
+}
+
+QPoint
+BrowsingApplication::PrivMiddleOf(PersonId aPerson) const {
+	for (const TreeCard& card : TreeCards()) {
+		if (card.person == aPerson) {
+			return card.place.center();
+		}
+	}
+	throw std::runtime_error("no such card in the Family Tree");
 }
 
 // Every button that is none of Qt.
