@@ -155,6 +155,9 @@ Two [Persons](#person) are Siblings if they have at least one [Parent](#parent) 
 ### Step
 Something the [Library](#library) did, reported to the [Trace](#trace) to follow its flow, e.g. reading a [Person File](#person-file).
 
+### Story Player
+The part of the [Browsing Application](#browsing-application) that plays a [Recording](#recording), a bar below all other parts of its window, called the player for short. It belongs to the Recording started last, not to the selected [Person](#person).
+
 ### Subtrace
 A part of the [Trace](#trace) that covers one task of the [Library](#library), e.g. reading a [Person File](#person-file), and shows its outcome, so that a successful task can be skipped without reading it.
 
