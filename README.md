@@ -74,6 +74,13 @@ How the fields work:
 
 If you start a new person, open another one or close the window with unsaved changes, the program asks whether to save them ("Speichern"), discard them ("Verwerfen") or go back ("Abbrechen").
 
+### Building your own application on the library
+The library is plain C99 and needs nothing but a C compiler. Its whole interface is the header `library/include/family_tree/api.h`, and every function in it is documented there; the target `documentation` turns it into HTML in `build/documentation/html`, if Doxygen is installed:
+```
+cmake --build build --target documentation
+```
+`FT_Create` reads the folder of a family in one call. To read the files in your own way, e.g. from an archive, use `FT_StartCreate` and `FT_Continue`: the library asks for each folder and file, and you answer the questions you want to answer yourself and leave the rest to the library. The library only gives you the paths of the pictures and recordings, so you show and play them with whatever your application uses.
+
 <!-- TEMPLATE
 ### FEATURE
 What it does, and an example.
@@ -183,6 +190,8 @@ What causes it, and the steps to solve it.
 - There is no volume control; the volume of your computer sets how loud a recording plays.
 - A single part of a place of residence, e.g. its end, cannot be marked as "gibt es nicht", only the places of residence as a whole. Write it as text instead, e.g. "bis zum Tod" as the end.
 - A `data.json` written by hand gets another layout when it is saved, and if a key appears twice in it, only the last one is kept. A number with more than 15 digits that you added under a key of your own may be rounded.
+- In the family tree, brothers and sisters can stand several rows apart, with their parents far above one of them, when their parents have no recorded parents of their own.
+- When a name you typed after the others in the Data Entry Tool does not fit on the line any more, a click below the field is lost; click again.
 <!-- TEMPLATE
 - LIMITATION
 -->

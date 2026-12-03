@@ -21,11 +21,11 @@ Questions about the project that are not answered yet. Once a question is answer
 - **OQ 0001** In which language do the Applications talk to their users? Answered in [REQ 0046](requirements/req_0046.md) and [REQ 0004](requirements/req_0004.md).
 - **OQ 0002** Is the "Geschichtenstammbaum" a feature of its own? Answered in the [Vision](vision.md#should-have-target) and [REQ 0012](requirements/req_0012.md).
 - **OQ 0003** Is the command line interface still a goal? Answered in [ADR 0035](decisions/adr_0035.md).
-- **OQ 0004** Is the viewer for recorded Traces part of the product? Answered in the [Handover](workspace/handover.md#other).
+- **OQ 0004** Is the viewer for recorded Traces part of the product? No: the Trace of [ADR 0018](decisions/adr_0018.md) is readable text, so the viewer of the original implementation was not ported, and was removed with it.
 - **OQ 0005** How many Persons will the real Data Set hold? Answered in the [Vision](vision.md#assumptions).
 - **OQ 0008** (stretch goal) The same Person Id in two Person Folders of one Data Folder is an error in the data. What does the Library do with it? Answered in [REQ 0053](requirements/req_0053.md).
 - **OQ 0009** What does the Library do with a Relation whose Relation Type is empty or unknown? Answered in [REQ 0008](requirements/req_0008.md).
-- **OQ 0010** Is `relations_extra.csv` still used? Answered in the [Handover](workspace/handover.md#testing-notes) and the [Vision](vision.md#could-have-stretch).
+- **OQ 0010** Is `relations_extra.csv` still used? No: it was not moved to `tests/data/` with the example data, and was removed with the original implementation. Combining several data sources is a stretch goal of the [Vision](vision.md#could-have-stretch).
 - **OQ 0011** Are two Persons with an Unrestricted Relation Partners? Answered in the [Glossary](glossary.md#partner) and [REQ 0020](requirements/req_0020.md).
 - **OQ 0012** How does a search compare a given Detail with the Details of a Person? Answered in [REQ 0016](requirements/req_0016.md).
 - **OQ 0013** What Generation do Persons get that are not connected by any chain of Parents and Children? Answered in [REQ 0021](requirements/req_0021.md) and [REQ 0045](requirements/req_0045.md).

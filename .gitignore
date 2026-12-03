@@ -1,6 +1,7 @@
 ﻿**/.vs/
 **/out/
 **/build/
+**/build-release/
 **/.vscode
 **/doxygen_generated
 **/.cache/
