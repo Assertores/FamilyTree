@@ -16,14 +16,18 @@
 #include <cstddef>
 #include <deque>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
 
+class PictureView;
+class PlayerPart;
 class QAbstractButton;
 class QDialog;
 class QGraphicsView;
 class QPoint;
+class QSlider;
 class QWidget;
 
 namespace end_to_end {
@@ -32,6 +36,10 @@ using Strings = std::vector<std::string>;
 
 // A Data Folder of tests/data/, set by the build.
 std::filesystem::path TestData(const std::string& aName);
+
+// Whether aCondition came true within a few seconds, while the events are handled, e.g. for a
+// Recording that plays in the background.
+bool WaitUntil(const std::function<bool()>& aCondition);
 
 // A Data Folder that a test writes itself, apart from the ones of the other tests of the Browsing
 // Application.
@@ -53,6 +61,8 @@ public:
 // A card of the Family Tree.
 struct TreeCard {
 	PersonId person = 0;
+	// As it is drawn, e.g. with "♪" for a Person with a Recording.
+	std::string firstLine;
 	// Where it is in the window.
 	QRect place;
 	bool isHighlighted = false;
@@ -84,6 +94,12 @@ public:
 	[[nodiscard]] bool Shows(const std::string& aText) const;
 	// Clicks the button with this text or, if it shows none, this name.
 	void ClickButton(const std::string& aText);
+	// Whether the window shows a button with this text or name.
+	[[nodiscard]] bool ShowsButton(const std::string& aText) const;
+	// Whether the button with this text or name can be clicked.
+	[[nodiscard]] bool IsEnabled(const std::string& aText) const;
+	// Presses a key wherever the focus is, e.g. one of the media keys.
+	void Press(Qt::Key aKey);
 	void OpenTab(const std::string& aName);
 	[[nodiscard]] std::string OpenedTab() const;
 
@@ -142,6 +158,25 @@ public:
 	// Whether a line crosses the whole height of this part of the viewport beside the cards.
 	[[nodiscard]] bool HasLineAcross(const QRect& aBand) const;
 
+	// Which Picture is shown below the Details, by its number and the file name of its tooltip,
+	// e.g. "2 / 3 Garten.png"; "-" if no Picture is shown.
+	[[nodiscard]] std::string ShownPicture() const;
+	// Whether the Picture shown is drawn, and not a text in its place. A Picture is drawn, which a
+	// screen reader does not see, so it is known by what was drawn.
+	[[nodiscard]] bool DrawsPicture() const;
+
+	// The player below all other parts. The name of whose Recording it holds; empty if it shows
+	// none.
+	[[nodiscard]] std::string PlayerName() const;
+	void ClickPlayerName();
+	// The time played and the whole length, e.g. "1:00 / 2:50".
+	[[nodiscard]] std::string PlayerTime() const;
+	// Where the slider stands, in milliseconds, which is more exact than the time.
+	[[nodiscard]] int PlayerPosition() const;
+	[[nodiscard]] bool IsPlayerSliderEnabled() const;
+	// Clicks the slider at this part of its width, between 0 and 1.
+	void ClickPlayerSlider(double aPart);
+
 	// Clicks a path in the window Warnings, with / between folders, and returns the Trace it shows
 	// then.
 	std::string TraceOf(const std::string& aPath);
@@ -156,6 +191,10 @@ private:
 	[[nodiscard]] QAbstractButton* PrivButton(const std::string& aText) const;
 	[[nodiscard]] std::vector<QAbstractButton*> PrivCards() const;
 	[[nodiscard]] QGraphicsView* PrivFamilyTree() const;
+	[[nodiscard]] PlayerPart& PrivPlayer() const;
+	[[nodiscard]] QSlider& PrivPlayerSlider() const;
+	// A null pointer while no Picture is shown.
+	[[nodiscard]] const PictureView* PrivPictureView() const;
 	// Where the middle of the card of this Person is in the window.
 	[[nodiscard]] QPoint PrivMiddleOf(PersonId aPerson) const;
 	// Types into, or presses a key in, the widget that has the focus.

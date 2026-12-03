@@ -4,8 +4,10 @@
 #include "details_tests.hpp"
 #include "family_tree_tests.hpp"
 #include "opening_tests.hpp"
+#include "pictures_tests.hpp"
 #include "relations_tests.hpp"
 #include "searching_tests.hpp"
+#include "stories_tests.hpp"
 
 #include <check.hpp>
 
@@ -36,5 +38,7 @@ main(int argc, char** argv) { // NOLINT(misc-const-correctness): main must take 
 	result &= DetailsSuite();
 	result &= RelationsSuite();
 	result &= FamilyTreeSuite();
+	result &= StoriesSuite();
+	result &= PicturesSuite();
 	return result;
 }

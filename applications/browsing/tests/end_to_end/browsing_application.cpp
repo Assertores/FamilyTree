@@ -1,10 +1,14 @@
 #include "browsing_application.hpp"
 
+#include <card_content.hpp>
 #include <person.hpp>
 #include <qtestkeyboard.h>
 #include <qtestmouse.h>
+#include <qtestsupport_core.h>
 #include <qtestsupport_widgets.h>
 #include <widgets/family_tree_card.hpp>
+#include <widgets/picture_view.hpp>
+#include <widgets/player_part.hpp>
 
 #include <QAbstractButton>
 #include <QAbstractSpinBox>
@@ -36,7 +40,9 @@
 #include <QPushButton>
 #include <QRect>
 #include <QRectF>
+#include <QRegularExpression>
 #include <QRgb>
+#include <QSlider>
 #include <QString>
 #include <QTabBar>
 #include <QThreadPool>
@@ -50,6 +56,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <filesystem>
+#include <functional>
 #include <map>
 #include <optional>
 #include <stdexcept>
@@ -208,6 +215,19 @@ TestData(const std::string& aName) {
 	return std::filesystem::u8path(FT_TEST_DATA) / std::filesystem::u8path(aName);
 }
 
+bool
+WaitUntil(const std::function<bool()>& aCondition) {
+	constexpr int step = 10;
+	constexpr int limit = 5000;
+	for (int waited = 0; waited < limit; waited += step) {
+		if (aCondition()) {
+			return true;
+		}
+		QTest::qWait(step);
+	}
+	return aCondition();
+}
+
 std::optional<std::filesystem::path>
 FolderDialog::ChooseDataFolder() {
 	const auto chosen = answer;
@@ -296,6 +316,26 @@ BrowsingApplication::ClickButton(const std::string& aText) {
 		throw std::runtime_error("no such button");
 	}
 	PrivClick(*button);
+}
+
+bool
+BrowsingApplication::ShowsButton(const std::string& aText) const {
+	return PrivButton(aText) != nullptr;
+}
+
+bool
+BrowsingApplication::IsEnabled(const std::string& aText) const {
+	const QAbstractButton* button = PrivButton(aText);
+	if (button == nullptr) {
+		throw std::runtime_error("no such button");
+	}
+	return button->isEnabled();
+}
+
+void
+BrowsingApplication::Press(Qt::Key aKey) {
+	PrivActivate();
+	PrivPress(aKey);
 }
 
 void
@@ -525,7 +565,12 @@ BrowsingApplication::TreeCards() const {
 		}
 		// As a rectangle, which a polygon would make a pixel larger.
 		const QRect place = view->viewportTransform().mapRect(card->sceneBoundingRect()).toRect();
-		cards.push_back({card->ShownPerson(), place.translated(viewport), card->IsHighlighted()});
+		cards.push_back({
+			card->ShownPerson(),
+			CardTexts::FirstLine(card->Content()).toStdString(),
+			place.translated(viewport),
+			card->IsHighlighted(),
+		});
 	}
 	std::sort(cards.begin(), cards.end(), [](const TreeCard& aLeft, const TreeCard& aRight) {
 		const QPoint left = aLeft.place.topLeft();
@@ -610,6 +655,76 @@ BrowsingApplication::HasLineAcross(const QRect& aBand) const {
 }
 
 std::string
+BrowsingApplication::ShownPicture() const {
+	if (PrivPictureView() == nullptr) {
+		return "-";
+	}
+	const QRegularExpression number(QStringLiteral("^\\d+ / \\d+$"));
+	for (const QLabel* label : PrivWindow()->findChildren<QLabel*>()) {
+		if (label->isVisible() && number.match(label->text()).hasMatch()) {
+			return (label->text() + QStringLiteral(" ") + label->toolTip()).toStdString();
+		}
+	}
+	throw std::runtime_error("a Picture without its number");
+}
+
+bool
+BrowsingApplication::DrawsPicture() const {
+	const PictureView* picture = PrivPictureView();
+	return picture != nullptr && !picture->Image().isNull();
+}
+
+std::string
+BrowsingApplication::PlayerName() const {
+	for (const QAbstractButton* button : PrivPlayer().findChildren<QAbstractButton*>()) {
+		if (button->isVisible()
+			&& button->toolTip() == QStringLiteral("Zu dieser Person wechseln")) {
+			return button->text().toStdString();
+		}
+	}
+	return "";
+}
+
+void
+BrowsingApplication::ClickPlayerName() {
+	for (const QAbstractButton* button : PrivPlayer().findChildren<QAbstractButton*>()) {
+		if (button->isVisible()
+			&& button->toolTip() == QStringLiteral("Zu dieser Person wechseln")) {
+			PrivClick(*button);
+			return;
+		}
+	}
+	throw std::runtime_error("the player names nobody");
+}
+
+std::string
+BrowsingApplication::PlayerTime() const {
+	const QRegularExpression time(QStringLiteral("^[\\d:]+ / [\\d:]+$"));
+	for (const QLabel* label : PrivPlayer().findChildren<QLabel*>()) {
+		if (label->isVisible() && time.match(label->text()).hasMatch()) {
+			return label->text().toStdString();
+		}
+	}
+	return "";
+}
+
+int
+BrowsingApplication::PlayerPosition() const {
+	return PrivPlayerSlider().value();
+}
+
+bool
+BrowsingApplication::IsPlayerSliderEnabled() const {
+	return PrivPlayerSlider().isEnabled();
+}
+
+void
+BrowsingApplication::ClickPlayerSlider(double aPart) {
+	const QSlider& slider = PrivPlayerSlider();
+	PrivClick(slider, QPoint(static_cast<int>(slider.width() * aPart), slider.height() / 2));
+}
+
+std::string
 BrowsingApplication::TraceOf(const std::string& aPath) {
 	const QDialog* window = PrivWarningsWindow();
 	if (window == nullptr) {
@@ -681,6 +796,37 @@ BrowsingApplication::PrivFamilyTree() const {
 		throw std::runtime_error("no Family Tree");
 	}
 	return view;
+}
+
+PlayerPart&
+BrowsingApplication::PrivPlayer() const {
+	for (QWidget* widget : PrivWindow()->findChildren<QWidget*>()) {
+		auto* player = dynamic_cast<PlayerPart*>(widget);
+		if (player != nullptr) {
+			return *player;
+		}
+	}
+	throw std::runtime_error("no player");
+}
+
+QSlider&
+BrowsingApplication::PrivPlayerSlider() const {
+	auto* slider = PrivPlayer().findChild<QSlider*>();
+	if (slider == nullptr) {
+		throw std::runtime_error("a player without its slider");
+	}
+	return *slider;
+}
+
+const PictureView*
+BrowsingApplication::PrivPictureView() const {
+	for (const QWidget* widget : PrivWindow()->findChildren<QWidget*>()) {
+		const auto* picture = dynamic_cast<const PictureView*>(widget);
+		if (picture != nullptr && picture->isVisible()) {
+			return picture;
+		}
+	}
+	return nullptr;
 }
 
 QPoint

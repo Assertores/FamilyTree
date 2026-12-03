@@ -198,17 +198,22 @@ if(BUILD_TESTING)
 		"tests/end_to_end/main.cpp"
 		"tests/end_to_end/opening_tests.cpp"
 		"tests/end_to_end/opening_tests.hpp"
+		"tests/end_to_end/pictures_tests.cpp"
+		"tests/end_to_end/pictures_tests.hpp"
 		"tests/end_to_end/relations_tests.cpp"
 		"tests/end_to_end/relations_tests.hpp"
 		"tests/end_to_end/searching_tests.cpp"
 		"tests/end_to_end/searching_tests.hpp"
+		"tests/end_to_end/stories_tests.cpp"
+		"tests/end_to_end/stories_tests.hpp"
 		"tests/system_leaks.cpp")
 	target_include_directories(
 		BrowsingEndToEndTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
 	target_compile_definitions(
 		BrowsingEndToEndTests PRIVATE FT_TEST_DATA="${PROJECT_SOURCE_DIR}/tests/data")
 	target_link_libraries(
-		BrowsingEndToEndTests PRIVATE BrowsingWindow Qt6::Test FamilyTree::TestSupport)
+		BrowsingEndToEndTests
+		PRIVATE BrowsingWindow BrowsingUrlReceiver Qt6::Test FamilyTree::TestSupport)
 	ft_enable_warnings(BrowsingEndToEndTests)
 	ft_clang_tidy_for_tests(BrowsingEndToEndTests)
 
