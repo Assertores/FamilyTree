@@ -1,0 +1,15 @@
+Unter Windows verwendet dieses Programm FFmpeg (https://ffmpeg.org), über das Qt
+Multimedia die Aufnahmen abspielt, unter der GNU Lesser General Public License,
+Version 2.1 oder neuer. Ihr Text steht in LGPL-2.1.txt. Welche Version von
+FFmpeg verwendet wird, zeigen die Namen seiner Dateien neben dem Programm, z. B.
+avcodec und avformat mit der Nummer ihrer Version. Die Dateien von FFmpeg liegen
+unverändert neben dem Programm und können durch eine andere Version ersetzt
+werden. Der Quelltext von FFmpeg steht unter https://ffmpeg.org/releases/.
+
+On Windows, this program uses FFmpeg (https://ffmpeg.org), through which Qt
+Multimedia plays the recordings, under the GNU Lesser General Public License,
+version 2.1 or later. Its text is in LGPL-2.1.txt. Which version of FFmpeg is
+used is shown by the names of its files next to the program, e.g. avcodec and
+avformat with the number of their version. The files of FFmpeg lie unchanged
+next to the program, and can be replaced by another version. The source code of
+FFmpeg is available at https://ffmpeg.org/releases/.

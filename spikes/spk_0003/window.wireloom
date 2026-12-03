@@ -1,0 +1,60 @@
+window "Recipe Book":
+  menubar:
+    menu "File":
+      menuitem "New recipe" shortcut="Ctrl+N"
+      menuitem "Open..." shortcut="Ctrl+O"
+      separator
+      menuitem "Quit" shortcut="Ctrl+Q"
+    menu "Edit":
+      menuitem "Copy" shortcut="Ctrl+C"
+    menu "Help":
+      menuitem "About"
+
+  row:
+    col 180:
+      tree:
+        node "All recipes":
+          node "Baking" selected:
+            node "Bread"
+            node "Cakes"
+          node "Soups"
+          node "Salads"
+
+    col fill:
+      panel:
+        row:
+          input placeholder="Name"
+          input placeholder="Ingredient"
+          combo "Category" value="Baking"
+        row:
+          checkbox "Vegetarian only" checked label-right
+          checkbox "Quick (under 30 min)" label-right
+          button "Search" primary
+        grid cols=4 rows=4:
+          cell "Name"
+          cell "Category"
+          cell "Time"
+          cell "Servings"
+          cell "Pancakes"
+          cell "Baking"
+          cell "20 min"
+          cell "4"
+          cell "Banana bread"
+          cell "Baking"
+          cell "70 min"
+          cell "8"
+          cell "Pumpkin soup"
+          cell "Soups"
+          cell "45 min"
+          cell "6"
+        tabs:
+          tab "Ingredients" active
+          tab "Steps"
+          tab "Notes"
+        list:
+          item "200 g flour"
+          item "2 eggs"
+          item "300 ml milk"
+        row align=right:
+          button "Edit"
+          button "Delete"

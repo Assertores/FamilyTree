@@ -1,0 +1,10 @@
+Version,227E82BA-6603-426C-9C95-5BC86A10A642
+personA,personB,type,relationship,start,end
+1,3,StrictlyLower,Sohn,,
+2,3,StrictlyLower,Sohn,,
+1,4,StrictlyLower,Tochter,,
+2,4,StrictlyLower,Tochter,,
+5,1,StrictlyLower,Sohn,,
+6,1,StrictlyLower,Sohn,,
+3,8,StrictlyLower,Tochter,,
+7,8,StrictlyLower,Tochter,,

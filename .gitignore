@@ -1,6 +1,10 @@
 ﻿**/.vs/
 **/out/
 **/build/
-.vscode
+**/build-release/
+**/.vscode
 **/doxygen_generated
-/.cache/**
+**/.cache/
+docs/workspace/outline_*
+**/interface_draft.md
+**/__pycache__/
