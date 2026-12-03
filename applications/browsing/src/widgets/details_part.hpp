@@ -26,6 +26,8 @@ public:
 
 	// No Details while nobody is selected.
 	void Show(const std::optional<SelectedPerson>& aSelected);
+	// A part that stands below the Details within their frame, while the Details scroll above it.
+	void PutBelow(QWidget& aPart);
 
 private:
 	QLabel* PrivAddValue(QGridLayout& aLayout, const QString& aLabel);

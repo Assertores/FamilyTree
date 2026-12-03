@@ -14,6 +14,7 @@
 #include <QSizeF>
 #include <cstddef>
 #include <functional>
+#include <string>
 #include <vector>
 
 class QObject;
@@ -91,6 +92,22 @@ private:
 	QPointer<QObject> myGuard;
 	Running myRunning;
 	Answer myAnswer;
+};
+
+// Hands the Recording of a Person to the player (docs/decisions/adr_0048.md).
+class ListenCommand : public Command {
+public:
+	// Plays the Recording at the path, which belongs to the Person of the card; called while the
+	// command runs.
+	using Play = std::function<void(const CardContent&, const std::string&)>;
+
+	ListenCommand(PersonId aPerson, Play aPlay);
+	void Execute(const ContextAdapter& aContext, Actions& aActions, UserQuestions& aQuestions)
+		override;
+
+private:
+	PersonId myPerson;
+	Play myPlay;
 };
 
 // Lets the user choose a Data Folder, and opens it.

@@ -62,9 +62,10 @@ PrivCompare(const QCollator& aCollator, const std::string& aOne, const std::stri
 } // namespace
 
 CardContent
-MakeCardContent(const Person& aPerson) {
+MakeCardContent(const Person& aPerson, bool aHasRecording) {
 	CardContent content;
 	content.person = aPerson.id;
+	content.hasRecording = aHasRecording;
 	content.firstName = PrivFirst(aPerson.firstNames);
 	content.lastName = PrivFirst(aPerson.lastNames);
 	content.name = PrivJoin(
@@ -111,4 +112,12 @@ CardTexts::Name(const CardContent& aContent) {
 		return ToQtText(aContent.name);
 	}
 	return QStringLiteral("%1 (%2)").arg(UnknownName(), QString::number(aContent.person));
+}
+
+QString
+CardTexts::FirstLine(const CardContent& aContent) {
+	if (!aContent.hasRecording) {
+		return Name(aContent);
+	}
+	return Name(aContent) + QStringLiteral(" ♪");
 }

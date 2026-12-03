@@ -215,6 +215,8 @@ AboutShowsTheRuntimeDependenciesAndTheirLicenses() {
 	const std::string message = OnlyMessage(browsing);
 	CHECK(Contains(message, "Qt"), true);
 	CHECK(Contains(message, "GNU Lesser General Public License, Version 3"), true);
+	CHECK(Contains(message, "FFmpeg"), true);
+	CHECK(Contains(message, "GNU Lesser General Public License, Version 2.1 oder neuer"), true);
 	CHECK(Contains(message, "Microsoft Visual C++ Runtime"), true);
 	CHECK(Contains(message, "Microsoft-Software-Lizenzbedingungen"), true);
 	return true;

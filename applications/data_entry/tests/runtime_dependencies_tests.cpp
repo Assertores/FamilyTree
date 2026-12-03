@@ -71,6 +71,11 @@ AboutNamesEveryRuntimeDependencyAndItsLicense() {
 	CHECK(text.contains(QStringLiteral("GNU Lesser General Public License, version 3")), true);
 	CHECK(text.contains(QStringLiteral("Microsoft Visual C++ Runtime")), true);
 	CHECK(text.contains(QStringLiteral("Microsoft Software License Terms")), true);
+	// docs/user_interface.md#messages: a list with one line each, without FFmpeg.
+	CHECK(text.contains(QStringLiteral("This program uses:")), true);
+	CHECK(text.count(QStringLiteral("<li>")), 2);
+	CHECK(text.contains(QStringLiteral("FFmpeg")), false);
+	CHECK(text.contains(QStringLiteral("See the \"licenses\" folder for more details.")), true);
 	return true;
 }
 

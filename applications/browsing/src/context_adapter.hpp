@@ -49,6 +49,11 @@ public:
 	[[nodiscard]] std::vector<Family> FamilyTree(PersonId aPerson, std::size_t aDistance) const;
 	// Negative if aPerson is in a higher Generation than aReference; 0 without a Data Folder.
 	[[nodiscard]] int RelativeGeneration(PersonId aPerson, PersonId aReference) const;
+	// The paths of the Pictures of aPerson whose files exist, in UTF-8 and with "/", in the order
+	// of the Person File (docs/decisions/adr_0048.md).
+	[[nodiscard]] std::vector<std::string> PicturePaths(PersonId aPerson) const;
+	// Nothing if aPerson has no Recording, or its file does not exist.
+	[[nodiscard]] std::optional<std::string> RecordingPath(PersonId aPerson) const;
 
 private:
 	struct Free {

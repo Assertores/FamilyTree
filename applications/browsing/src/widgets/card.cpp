@@ -44,7 +44,7 @@ PrivEvents(const CardContent& aContent) {
 QSize
 CardSize(const CardContent& aContent, const QFontMetrics& aMetrics) {
 	const QStringList events = PrivEvents(aContent);
-	int width = aMetrics.horizontalAdvance(CardTexts::Name(aContent));
+	int width = aMetrics.horizontalAdvance(CardTexts::FirstLine(aContent));
 	for (const QString& line : events) {
 		width = std::max(width, aMetrics.horizontalAdvance(line));
 	}
@@ -108,9 +108,9 @@ PaintCard(
 		aPainter.drawText(start, unknown);
 		aPainter.setPen(text);
 		const QPointF rest(start.x() + aMetrics.horizontalAdvance(unknown), start.y());
-		aPainter.drawText(rest, CardTexts::Name(aContent).mid(unknown.size()));
+		aPainter.drawText(rest, CardTexts::FirstLine(aContent).mid(unknown.size()));
 	} else {
-		aPainter.drawText(start, CardTexts::Name(aContent));
+		aPainter.drawText(start, CardTexts::FirstLine(aContent));
 	}
 	for (const QString& event : PrivEvents(aContent)) {
 		start.ry() += aMetrics.lineSpacing();
@@ -125,7 +125,7 @@ Card::Card(const CardContent& aContent, QWidget* aParent)
 	setFocusPolicy(Qt::StrongFocus);
 	setCursor(Qt::PointingHandCursor);
 	// For a screen reader, as everything is drawn.
-	QStringList lines{CardTexts::Name(aContent)};
+	QStringList lines{CardTexts::FirstLine(aContent)};
 	lines.append(PrivEvents(aContent));
 	setAccessibleName(lines.join(QStringLiteral("\n")));
 }

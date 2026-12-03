@@ -49,6 +49,12 @@ The tab "Beziehungen" shows the selected person in the middle, their parents abo
 ### Seeing the family tree of a person
 The tab "Stammbaum" shows the selected person with their families: each family as lines from the parents to their children, the older generations above. "Entfernung" says how far it reaches: 0 shows only the families the person belongs to, 1 also the families of those people, and so on. Drag with the mouse to move around, and zoom with the mouse wheel or Ctrl and plus or minus. Click a person to go on to them; the person you selected always stands in the middle.
 
+### Looking at the pictures of a person
+Below "Angaben" stand the pictures of the selected person, one at a time. Move the mouse over the picture and switch with "<" and ">". "Öffnen" opens the picture in the program your computer uses for pictures, and "Im Ordner zeigen" opens the folder it lies in.
+
+### Listening to the story of a person
+A "♪" after a name marks a person who has a recording, e.g. in the family tree. Select them and press "▶ Anhören". The recording plays in the bar at the bottom of the window and keeps playing while you go on to other people; click the name in the bar to go back to that person. "⏸" pauses, "« 10 s" and "10 s »" jump, and "−" and "+" change the speed. The media keys of your keyboard work too. How loud it plays is set by the volume of your computer.
+
 ### Entering a new person
 1. Start the Data Entry Tool. It opens with an empty form; "Datei", "Neu" (Ctrl+N) gives you another one.
 2. Enter a "Personen-ID", a whole number that no other person of your family has. Without it, the person cannot be saved.
@@ -152,6 +158,13 @@ Open the file with the version of the program it was written with.
 ```
 Nothing you entered is lost. Make room on the disk, or choose another folder with "Speichern unter …".
 
+### A picture or recording cannot be shown
+```
+Das Bild konnte nicht angezeigt werden.
+Die Aufnahme konnte nicht abgespielt werden.
+```
+The file in the folder of the person is damaged, or is not a picture or a recording, e.g. a file that was renamed. Replace it with a working copy. A file that is missing is reported as described under "Not everything in the folder of the family could be read".
+
 <!-- TEMPLATE
 ### PROBLEM, in a few words as the user sees it
 ```
@@ -162,12 +175,12 @@ What causes it, and the steps to solve it.
 
 ## Limitations
 <!-- What a user might expect and the product does not do: non-goals of the vision, and technical debt that users notice. -->
-- The Browsing Application does not show pictures and does not play recordings yet.
 - The search tells upper and lower case apart. It finds a text that is contained in another, so "male" also finds "female".
 - A place of residence is searched for by its name only, not by its dates.
 - Pictures and recordings are not copied into the folder of the person; you copy them there yourself.
 - Relations between people are not entered in the Data Entry Tool, but in the file `relations.csv`.
 - There is no undo, except in the field you are typing in.
+- There is no volume control; the volume of your computer sets how loud a recording plays.
 - A single part of a place of residence, e.g. its end, cannot be marked as "gibt es nicht", only the places of residence as a whole. Write it as text instead, e.g. "bis zum Tod" as the end.
 - A `data.json` written by hand gets another layout when it is saved, and if a key appears twice in it, only the last one is kept. A number with more than 15 digits that you added under a key of your own may be rounded.
 <!-- TEMPLATE

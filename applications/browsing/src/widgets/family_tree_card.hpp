@@ -22,6 +22,7 @@ public:
 	FamilyTreeCard(CardContent aContent, std::function<void(PersonId)> aActivated);
 
 	[[nodiscard]] PersonId ShownPerson() const;
+	[[nodiscard]] const CardContent& Content() const;
 	void Highlight(bool aIsHighlighted);
 	[[nodiscard]] bool IsHighlighted() const;
 

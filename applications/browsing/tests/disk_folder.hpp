@@ -42,6 +42,17 @@ public:
 		return *this;
 	}
 
+	// A copy of a file of tests/data/, e.g. a Picture.
+	DiskFolder& CopyFile(const std::string& aRelativePath, const std::string& aTestData) {
+		const auto path = myPath / std::filesystem::u8path(aRelativePath);
+		std::filesystem::create_directories(path.parent_path());
+		std::filesystem::copy_file(
+			std::filesystem::u8path(std::string(FT_TEST_DATA) + "/" + aTestData),
+			path,
+			std::filesystem::copy_options::overwrite_existing);
+		return *this;
+	}
+
 	// The further keys as in test::PersonFile.
 	DiskFolder&
 	AddPerson(long long aId, const std::string& aFolder, const std::string& aFurtherKeys = "") {

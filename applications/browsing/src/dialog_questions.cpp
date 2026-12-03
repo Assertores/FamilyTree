@@ -19,6 +19,7 @@
 #include <QVersionNumber>
 #include <QWidget>
 #include <Qt>
+#include <QtContainerFwd>
 #include <filesystem>
 #include <optional>
 #include <vector>
@@ -130,13 +131,21 @@ DialogQuestions::ShowWarnings(const std::vector<QuestionReport>& aReports) {
 void
 DialogQuestions::ShowAbout() {
 	QMessageBox box(PrivMainWindow());
-	PrivSetText(
-		box,
-		QMessageBox::Information,
-		tr("This program uses Qt %1 under the GNU Lesser General Public License, version 3, and on "
-		   "Windows the Microsoft Visual C++ Runtime under the Microsoft Software License Terms. "
-		   "The folder \"licenses\" next to the program holds more about both.")
-			.arg(QLibraryInfo::version().toString()));
+	box.setIcon(QMessageBox::Information);
+	// A list, so rich text; every part of it is a text of the program, none comes from the data.
+	box.setTextFormat(Qt::RichText);
+	const QStringList dependencies{
+		tr("Qt %1, under the GNU Lesser General Public License, version 3")
+			.arg(QLibraryInfo::version().toString()),
+		tr("on Windows, FFmpeg, under the GNU Lesser General Public License, version 2.1 or later"),
+		tr("on Windows, the Microsoft Visual C++ Runtime, under the Microsoft Software License "
+		   "Terms"),
+	};
+	box.setText(QStringLiteral("<p>%1</p><ul><li>%2</li></ul><p>%3</p>")
+					.arg(
+						tr("This program uses:"),
+						dependencies.join(QStringLiteral("</li><li>")),
+						tr("See the \"licenses\" folder for more details.")));
 	box.setStandardButtons(QMessageBox::Ok);
 	box.exec();
 }

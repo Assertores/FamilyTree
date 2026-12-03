@@ -13,9 +13,11 @@
 
 class DetailsPart;
 class FamilyTreePart;
+class MediaPart;
 class Mediator;
 class NavigationPart;
 class NoticePart;
+class PlayerPart;
 class QStackedWidget;
 class QTabWidget;
 class QWidget;
@@ -44,6 +46,8 @@ private:
 	RelationsPart* myRelations;
 	FamilyTreePart* myFamilyTree;
 	DetailsPart* myDetails;
+	PlayerPart* myPlayer;
+	MediaPart* myMedia;
 	// The parts that share the space beside the Details.
 	QTabWidget* myTabs;
 	// The start, until a Data Folder is open, and then the parts.

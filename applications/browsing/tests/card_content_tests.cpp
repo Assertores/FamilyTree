@@ -28,7 +28,7 @@ Named(PersonId aPerson, const std::string& aFirstName, const std::string& aLastN
 	if (!aLastName.empty()) {
 		person.lastNames = List::Given({aLastName});
 	}
-	return MakeCardContent(person);
+	return MakeCardContent(person, false);
 }
 
 Ids
@@ -55,7 +55,7 @@ ShowsTheNameTheBirthAndTheDeath() {
 	person.placeOfBirth = Text::Given("Würzburg");
 	person.dateOfDeath = Text::Given("1891");
 	person.placeOfDeath = Text::Given("Hamburg");
-	const CardContent content = MakeCardContent(person);
+	const CardContent content = MakeCardContent(person, false);
 	CHECK(content.person, 7);
 	CHECK(content.name, "Dr. Anna von Huber");
 	CHECK(content.birth, "* um 1850, Würzburg");
@@ -72,12 +72,12 @@ LeavesOutWhatHasNoText() {
 	person.lastNames = List::Given({"Huber"});
 	person.placeOfBirth = Text::Given("Würzburg");
 	person.dateOfDeath = Text::KnownNotToExist();
-	CardContent content = MakeCardContent(person);
+	CardContent content = MakeCardContent(person, false);
 	CHECK(content.name, "Huber");
 	CHECK(content.birth, "* Würzburg");
 	CHECK(content.death, "");
 	person.dateOfDeath = Text::Given("1891");
-	content = MakeCardContent(person);
+	content = MakeCardContent(person, false);
 	CHECK(content.death, "† 1891");
 	return true;
 }
@@ -89,6 +89,31 @@ ANameWithoutAnyTextIsUnknown() {
 	CHECK(content.name, "");
 	CHECK(CardTexts::Name(content).toStdString(), "name unknown (15)");
 	CHECK(CardTexts::Name(Named(1, "Anna", "Huber")).toStdString(), "Anna Huber");
+	return true;
+}
+
+// docs/features/ftr_0005.md#seeing-who-has-a-story, docs/decisions/adr_0048.md
+bool
+KnowsWhetherItsPersonHasARecording() {
+	Person person;
+	person.firstNames = List::Given({"Anna"});
+	CHECK(MakeCardContent(person, true).hasRecording, true);
+	CHECK(MakeCardContent(person, false).hasRecording, false);
+	return true;
+}
+
+// docs/user_interface.md#browsing-application: the first line of a Person with a Recording ends in
+// a note; the name alone, which the navigation shows, does not.
+bool
+TheFirstLineOfAPersonWithARecordingEndsInANote() {
+	CardContent content = Named(1, "Anna", "Huber");
+	CHECK(CardTexts::FirstLine(content).toStdString(), "Anna Huber");
+	content.hasRecording = true;
+	CHECK(CardTexts::FirstLine(content).toStdString(), "Anna Huber ♪");
+	CHECK(CardTexts::Name(content).toStdString(), "Anna Huber");
+	CardContent unknown = Named(15, "", "");
+	unknown.hasRecording = true;
+	CHECK(CardTexts::FirstLine(unknown).toStdString(), "name unknown (15) ♪");
 	return true;
 }
 
@@ -139,6 +164,8 @@ CardContentSuite() {
 	result &= RUN(ShowsTheNameTheBirthAndTheDeath);
 	result &= RUN(LeavesOutWhatHasNoText);
 	result &= RUN(ANameWithoutAnyTextIsUnknown);
+	result &= RUN(KnowsWhetherItsPersonHasARecording);
+	result &= RUN(TheFirstLineOfAPersonWithARecordingEndsInANote);
 	result &= RUN(SortsAsGermanDoes);
 	result &= RUN(MissingNamesComeLast);
 	result &= RUN(EqualNamesAreSortedByPersonId);

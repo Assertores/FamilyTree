@@ -67,12 +67,20 @@ add_library(
 	"src/widgets/focus_scroller.hpp"
 	"src/widgets/line_panel.cpp"
 	"src/widgets/line_panel.hpp"
+	"src/widgets/media_part.cpp"
+	"src/widgets/media_part.hpp"
 	"src/widgets/must_match.cpp"
 	"src/widgets/must_match.hpp"
 	"src/widgets/navigation_part.cpp"
 	"src/widgets/navigation_part.hpp"
 	"src/widgets/notice_part.cpp"
 	"src/widgets/notice_part.hpp"
+	"src/widgets/overlay_button.cpp"
+	"src/widgets/overlay_button.hpp"
+	"src/widgets/picture_view.cpp"
+	"src/widgets/picture_view.hpp"
+	"src/widgets/player_part.cpp"
+	"src/widgets/player_part.hpp"
 	"src/widgets/qt_indexes.hpp"
 	"src/widgets/relations_canvas.cpp"
 	"src/widgets/relations_canvas.hpp"
@@ -86,7 +94,8 @@ add_library(
 	"src/widgets/tag_field.cpp"
 	"src/widgets/tag_field.hpp")
 target_include_directories(BrowsingWindow PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
-target_link_libraries(BrowsingWindow PUBLIC BrowsingCore Qt6::Concurrent Qt6::Widgets)
+target_link_libraries(
+	BrowsingWindow PUBLIC BrowsingCore Qt6::Concurrent Qt6::Multimedia Qt6::Widgets)
 ft_enable_warnings(BrowsingWindow)
 
 # The translations are embedded, so that they cannot go missing (docs/decisions/adr_0039.md). The
@@ -141,19 +150,35 @@ if(BUILD_TESTING)
 		"tests/family_tree_tests.hpp"
 		"tests/main_window_tests.cpp"
 		"tests/main_window_tests.hpp"
+		"tests/media_tests.cpp"
+		"tests/media_tests.hpp"
 		"tests/opening_tests.cpp"
 		"tests/opening_tests.hpp"
+		"tests/player_tests.cpp"
+		"tests/player_tests.hpp"
 		"tests/relations_layout_tests.cpp"
 		"tests/relations_layout_tests.hpp"
 		"tests/search_tests.cpp"
 		"tests/search_tests.hpp"
 		"tests/selected_person_tests.cpp"
 		"tests/selected_person_tests.hpp"
+		"tests/system_leaks.cpp"
+		"tests/url_receiver.hpp"
 		"tests/window_main.cpp"
 		"tests/window_test_support.hpp")
+	# Receives what the window would open with the operating system. It is the only class of the
+	# tests with a slot; the code moc generates for it follows Qt's rules, not these.
+	qt_wrap_cpp(theUrlReceiverMoc "tests/url_receiver.hpp")
+	add_library(BrowsingUrlReceiver STATIC "tests/url_receiver.hpp" ${theUrlReceiverMoc})
+	target_link_libraries(BrowsingUrlReceiver PUBLIC Qt6::Gui)
+	set_target_properties(BrowsingUrlReceiver PROPERTIES CXX_CLANG_TIDY "")
+
 	# Qt Test only simulates input (docs/decisions/adr_0036.md).
 	target_link_libraries(
-		BrowsingWindowTests PRIVATE BrowsingWindow Qt6::Test FamilyTree::TestSupport)
+		BrowsingWindowTests
+		PRIVATE BrowsingWindow BrowsingUrlReceiver Qt6::Test FamilyTree::TestSupport)
+	target_compile_definitions(
+		BrowsingWindowTests PRIVATE FT_TEST_DATA="${PROJECT_SOURCE_DIR}/tests/data")
 	ft_enable_warnings(BrowsingWindowTests)
 	ft_clang_tidy_for_tests(BrowsingWindowTests)
 
@@ -176,7 +201,8 @@ if(BUILD_TESTING)
 		"tests/end_to_end/relations_tests.cpp"
 		"tests/end_to_end/relations_tests.hpp"
 		"tests/end_to_end/searching_tests.cpp"
-		"tests/end_to_end/searching_tests.hpp")
+		"tests/end_to_end/searching_tests.hpp"
+		"tests/system_leaks.cpp")
 	target_include_directories(
 		BrowsingEndToEndTests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/tests")
 	target_compile_definitions(

@@ -346,6 +346,30 @@ ContextAdapter::RelativeGeneration(PersonId aPerson, PersonId aReference) const 
 	return generation;
 }
 
+std::vector<std::string>
+ContextAdapter::PicturePaths(PersonId aPerson) const {
+	if (myContext == nullptr) {
+		return {};
+	}
+	const char* const* items = nullptr;
+	std::size_t count = 0;
+	PrivAssertWorked(FT_GetPicturePaths(myContext.get(), aPerson, &items, &count, nullptr));
+	return {items, items + count};
+}
+
+std::optional<std::string>
+ContextAdapter::RecordingPath(PersonId aPerson) const {
+	if (myContext == nullptr) {
+		return std::nullopt;
+	}
+	const char* path = nullptr;
+	PrivAssertWorked(FT_GetRecordingPath(myContext.get(), aPerson, &path, nullptr));
+	if (path == nullptr) {
+		return std::nullopt;
+	}
+	return std::string(path);
+}
+
 void
 ContextAdapter::Free::operator()(FT_Context* aContext) const {
 	(void)FT_Free(aContext, nullptr);

@@ -7,6 +7,7 @@
 #include "person.hpp"
 
 #include <optional>
+#include <string>
 #include <vector>
 
 struct SelectedPerson {
@@ -15,6 +16,9 @@ struct SelectedPerson {
 	std::vector<Relation> relations;
 	// The cards of the other Persons of the Relations, sorted by Person Id.
 	std::vector<CardContent> relatives;
+	// The paths of the Pictures whose files exist; whether there is a Recording is on the card
+	// (docs/decisions/adr_0048.md).
+	std::vector<std::string> pictures;
 };
 
 struct Selection {

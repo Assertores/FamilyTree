@@ -8,8 +8,10 @@
 #include "widgets/details_part.hpp"
 #include "widgets/family_tree_part.hpp"
 #include "widgets/focus_scroller.hpp"
+#include "widgets/media_part.hpp"
 #include "widgets/navigation_part.hpp"
 #include "widgets/notice_part.hpp"
+#include "widgets/player_part.hpp"
 #include "widgets/relations_part.hpp"
 #include "widgets/search_part.hpp"
 
@@ -25,6 +27,7 @@
 #include <QWidget>
 #include <Qt>
 #include <optional>
+#include <string>
 #include <vector>
 
 MainWindow::MainWindow(Mediator& aMediator)
@@ -35,6 +38,13 @@ MainWindow::MainWindow(Mediator& aMediator)
 	, myRelations(new RelationsPart(aMediator))
 	, myFamilyTree(new FamilyTreePart(aMediator))
 	, myDetails(new DetailsPart)
+	, myPlayer(new PlayerPart(aMediator, *this))
+	// The only connection between the two (docs/decisions/adr_0048.md).
+	, myMedia(new MediaPart(
+		  aMediator,
+		  [this](const CardContent& aCard, const std::string& aPath) {
+			  myPlayer->Play(aCard, aPath);
+		  }))
 	, myTabs(new QTabWidget)
 	, myPages(new QStackedWidget) {
 	new FocusScroller(this);
@@ -50,6 +60,8 @@ MainWindow::MainWindow(Mediator& aMediator)
 
 void
 MainWindow::ShowDataFolder(const std::vector<QuestionReport>& aReports) {
+	// Before anything of the new Data Folder is shown, as the Recording belongs to the one before.
+	myPlayer->Empty();
 	myNotice->Show(aReports);
 	mySearch->Clear();
 	myFamilyTree->Clear();
@@ -68,6 +80,7 @@ MainWindow::Show(const Selection& aSelection) {
 		aSelection.selected.has_value() ? std::optional<PersonId>(aSelection.selected->person.id)
 										: std::nullopt);
 	myDetails->Show(aSelection.selected);
+	myMedia->Show(aSelection.selected);
 }
 
 void
@@ -102,6 +115,7 @@ MainWindow::PrivNewContent() {
 	myTabs->addTab(mySearch, tr("Search"));
 	myTabs->addTab(myRelations, tr("Relations"));
 	myTabs->addTab(myFamilyTree, tr("Family Tree"));
+	myDetails->PutBelow(*myMedia);
 	auto* beside = new QSplitter(Qt::Horizontal);
 	beside->addWidget(myTabs);
 	beside->addWidget(myDetails);
@@ -118,5 +132,6 @@ MainWindow::PrivNewContent() {
 	layout->addWidget(myNotice);
 	layout->addWidget(myNavigation);
 	layout->addWidget(beside, 1);
+	layout->addWidget(myPlayer);
 	return content;
 }

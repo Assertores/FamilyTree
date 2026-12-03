@@ -44,10 +44,12 @@ jobs:
         tar --extract --gzip --file "doxygen-$DOXYGEN_VERSION.linux.bin.tar.gz" --directory "$RUNNER_TEMP"
         echo "$RUNNER_TEMP/doxygen-$DOXYGEN_VERSION/bin" >> "$GITHUB_PATH"
 
+    # Qt Multimedia is an add-on module, which the story player of the Browsing Application needs.
     - name: Install Qt
       uses: jurplel/install-qt-action@v4.5.0
       with:
         version: ${{ env.QT_VERSION }}
+        modules: qtmultimedia
         cache: true
 
     # The tools are passed with their full paths: CMake reads a bare name given for a FILEPATH cache
@@ -135,11 +137,14 @@ jobs:
       with:
         python-version: "3.14"
 
+    # With Qt Multimedia, as on Linux; windeployqt then bundles its FFmpeg
+    # (docs/dependencies/dep_0011.md).
     - name: Install Qt
       uses: jurplel/install-qt-action@v4.5.0
       with:
         version: ${{ env.QT_VERSION }}
         arch: win64_msvc2022_64
+        modules: qtmultimedia
         cache: true
         setup-python: false
         aqtsource: git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7
@@ -168,8 +173,9 @@ jobs:
       run: ctest --test-dir build --output-on-failure
 
     # Bundles every installed executable with Qt, the German Qt translations, the Visual C++ runtime
-    # and the license texts. Left out are the software renderer and the shader compiler of Direct3D,
-    # as the Applications draw without OpenGL and Direct3D.
+    # and the license texts. For the Browsing Application, windeployqt also brings the multimedia
+    # backend of Qt with FFmpeg, and the image format plugins. Left out are the software renderer
+    # and the shader compiler of Direct3D, as the Applications draw without OpenGL and Direct3D.
     - name: Bundle
       id: bundle
       if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -182,6 +188,11 @@ jobs:
         foreach ($executable in Get-ChildItem deploy -Recurse -Filter *.exe) {
           & $windeployqt --release --translations de --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler $executable.FullName
           if ($LASTEXITCODE -ne 0) { throw "windeployqt failed for $($executable.Name)" }
+        }
+        # What the Pictures and the story player need, which windeployqt finds through Qt Multimedia
+        # and the image formats it knows (docs/dependencies/dep_0011.md).
+        foreach ($pattern in "ffmpegmediaplugin.dll", "avcodec-*.dll", "avformat-*.dll", "qjpeg.dll") {
+          if (-not (Get-ChildItem deploy -Recurse -Filter $pattern)) { throw "$pattern is missing in the bundle" }
         }
         # The runtime of the newest toolset, as it has to be at least as new as the one that built
         # the Applications and Qt (docs/dependencies/dep_0010.md).

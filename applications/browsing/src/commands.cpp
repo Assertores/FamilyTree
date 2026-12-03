@@ -15,6 +15,7 @@
 #include <filesystem>
 #include <optional>
 #include <set>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -101,7 +102,7 @@ SearchCommand::Execute(
 	for (const PersonId found : aContext.Search(myPrototype, myMinimumMatches)) {
 		const std::optional<Person> person = aContext.FindPerson(found);
 		if (person.has_value()) {
-			cards.push_back(MakeCardContent(*person));
+			cards.push_back(MakeCardContent(*person, aContext.RecordingPath(found).has_value()));
 		}
 	}
 	SortCards(cards);
@@ -135,7 +136,7 @@ FamilyTreeCommand::Execute(
 		if (!found.has_value()) {
 			continue;
 		}
-		cards.push_back(MakeCardContent(*found));
+		cards.push_back(MakeCardContent(*found, aContext.RecordingPath(person).has_value()));
 		tree.persons.push_back(
 			{person, aContext.RelativeGeneration(person, myPerson), myMeasure(cards.back())});
 	}
@@ -158,6 +159,23 @@ FamilyTreeCommand::Execute(
 				answer({aDone.result(), cards});
 			}
 		});
+}
+
+ListenCommand::ListenCommand(PersonId aPerson, Play aPlay)
+	: myPerson(aPerson)
+	, myPlay(std::move(aPlay)) {}
+
+void
+ListenCommand::Execute(
+	const ContextAdapter& aContext,
+	Actions& /*aActions*/,
+	UserQuestions& /*aQuestions*/) {
+	const std::optional<std::string> path = aContext.RecordingPath(myPerson);
+	const std::optional<Person> person = aContext.FindPerson(myPerson);
+	if (!path.has_value() || !person.has_value()) {
+		return;
+	}
+	myPlay(MakeCardContent(*person, true), *path);
 }
 
 void

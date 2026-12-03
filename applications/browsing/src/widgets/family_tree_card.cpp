@@ -28,6 +28,11 @@ FamilyTreeCard::ShownPerson() const {
 	return myContent.person;
 }
 
+const CardContent&
+FamilyTreeCard::Content() const {
+	return myContent;
+}
+
 void
 FamilyTreeCard::Highlight(bool aIsHighlighted) {
 	if (myIsHighlighted != aIsHighlighted) {

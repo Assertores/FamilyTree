@@ -79,12 +79,24 @@
         <translation>„%1“ liegt nicht im Ordner „%2“. Kopieren Sie die Datei zuerst in diesen Ordner und wählen Sie sie dann dort aus.</translation>
     </message>
     <message>
-        <source>This program uses Qt %1 under the GNU Lesser General Public License, version 3, and on Windows the Microsoft Visual C++ Runtime under the Microsoft Software License Terms. The folder &quot;licenses&quot; next to the program holds more about both.</source>
-        <translation>Dieses Programm verwendet Qt %1 unter der GNU Lesser General Public License, Version 3, und unter Windows die Microsoft Visual C++ Runtime unter den Microsoft-Software-Lizenzbedingungen. Der Ordner „licenses“ neben dem Programm enthält mehr zu beiden.</translation>
-    </message>
-    <message>
         <source>&quot;%1&quot; holds values that cannot be shown: %2. They are kept as long as nothing is entered in these fields; a new entry replaces them.</source>
         <translation>„%1“ enthält Angaben, die nicht angezeigt werden können: %2. Sie bleiben erhalten, solange in diesen Feldern nichts eingetragen wird; ein neuer Eintrag ersetzt sie.</translation>
+    </message>
+    <message>
+        <source>Qt %1, under the GNU Lesser General Public License, version 3</source>
+        <translation>Qt %1, unter der GNU Lesser General Public License, Version 3</translation>
+    </message>
+    <message>
+        <source>on Windows, the Microsoft Visual C++ Runtime, under the Microsoft Software License Terms</source>
+        <translation>auf Windows die Microsoft Visual C++ Runtime, unter den Microsoft-Software-Lizenzbedingungen</translation>
+    </message>
+    <message>
+        <source>This program uses:</source>
+        <translation>Dieses Programm verwendet:</translation>
+    </message>
+    <message>
+        <source>See the &quot;licenses&quot; folder for more details.</source>
+        <translation>Weitere Details finden Sie im Ordner „licenses“.</translation>
     </message>
     <message>
         <source>Title</source>

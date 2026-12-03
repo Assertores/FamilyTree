@@ -6,7 +6,9 @@
 #include "family_tree_layout_tests.hpp"
 #include "family_tree_tests.hpp"
 #include "main_window_tests.hpp"
+#include "media_tests.hpp"
 #include "opening_tests.hpp"
+#include "player_tests.hpp"
 #include "relations_layout_tests.hpp"
 #include "search_tests.hpp"
 #include "selected_person_tests.hpp"
@@ -44,5 +46,7 @@ main(int argc, char** argv) { // NOLINT(misc-const-correctness): main must take 
 	result &= DialogsSuite();
 	result &= MainWindowSuite();
 	result &= FamilyTreeSuite();
+	result &= MediaSuite();
+	result &= PlayerSuite();
 	return result;
 }

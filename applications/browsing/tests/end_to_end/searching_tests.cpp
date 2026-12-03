@@ -21,8 +21,8 @@ Contains(const Strings& aTexts, const std::string& aText) {
 	return std::find(aTexts.begin(), aTexts.end(), aText) != aTexts.end();
 }
 
-// Philippa Rosa Polly Perry of the example data.
-const char* const thePhilippa = "Prof. Dr. Philippa von und zu Perry";
+// Philippa Rosa Polly Perry of the example data, who has a Recording.
+const char* const thePhilippa = "Prof. Dr. Philippa von und zu Perry ♪";
 
 // Anna Huber, born in Würzburg, Karl Huber, born in Hamburg, and Rosa Roth, born in Würzburg.
 void

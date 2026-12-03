@@ -98,8 +98,24 @@
         <translation>In „%1“ wurden keine Personen gefunden. Wählen Sie den Ordner, der die Ordner der Personen enthält.</translation>
     </message>
     <message>
-        <source>This program uses Qt %1 under the GNU Lesser General Public License, version 3, and on Windows the Microsoft Visual C++ Runtime under the Microsoft Software License Terms. The folder &quot;licenses&quot; next to the program holds more about both.</source>
-        <translation>Dieses Programm verwendet Qt %1 unter der GNU Lesser General Public License, Version 3, und unter Windows die Microsoft Visual C++ Runtime unter den Microsoft-Software-Lizenzbedingungen. Der Ordner „licenses“ neben dem Programm enthält mehr zu beiden.</translation>
+        <source>Qt %1, under the GNU Lesser General Public License, version 3</source>
+        <translation>Qt %1, unter der GNU Lesser General Public License, Version 3</translation>
+    </message>
+    <message>
+        <source>on Windows, FFmpeg, under the GNU Lesser General Public License, version 2.1 or later</source>
+        <translation>auf Windows FFmpeg, unter der GNU Lesser General Public License, Version 2.1 oder neuer</translation>
+    </message>
+    <message>
+        <source>on Windows, the Microsoft Visual C++ Runtime, under the Microsoft Software License Terms</source>
+        <translation>auf Windows die Microsoft Visual C++ Runtime, unter den Microsoft-Software-Lizenzbedingungen</translation>
+    </message>
+    <message>
+        <source>This program uses:</source>
+        <translation>Dieses Programm verwendet:</translation>
+    </message>
+    <message>
+        <source>See the &quot;licenses&quot; folder for more details.</source>
+        <translation>Weitere Details finden Sie im Ordner „licenses“.</translation>
     </message>
     <message>
         <source>Show …</source>
@@ -149,6 +165,21 @@
     </message>
 </context>
 <context>
+    <name>MediaPart</name>
+    <message>
+        <source>▶ Listen</source>
+        <translation>▶ Anhören</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Show in Folder</source>
+        <translation>Im Ordner zeigen</translation>
+    </message>
+</context>
+<context>
     <name>MustMatch</name>
     <message>
         <source>everything</source>
@@ -183,6 +214,88 @@
     <message>
         <source>Not everything in the Data Folder could be read.</source>
         <translation>Nicht alles im Datenordner konnte gelesen werden.</translation>
+    </message>
+</context>
+<context>
+    <name>PictureView</name>
+    <message>
+        <source>The picture could not be shown.</source>
+        <translation>Das Bild konnte nicht angezeigt werden.</translation>
+    </message>
+    <message>
+        <source>Previous picture</source>
+        <translation>Vorheriges Bild</translation>
+    </message>
+    <message>
+        <source>Next picture</source>
+        <translation>Nächstes Bild</translation>
+    </message>
+</context>
+<context>
+    <name>PlayerPart</name>
+    <message>
+        <source>The recording could not be played.</source>
+        <translation>Die Aufnahme konnte nicht abgespielt werden.</translation>
+    </message>
+    <message>
+        <source>« 10 s</source>
+        <translation>« 10 s</translation>
+    </message>
+    <message>
+        <source>10 seconds back</source>
+        <translation>10 Sekunden zurück</translation>
+    </message>
+    <message>
+        <source>10 s »</source>
+        <translation>10 s »</translation>
+    </message>
+    <message>
+        <source>10 seconds forward</source>
+        <translation>10 Sekunden vor</translation>
+    </message>
+    <message>
+        <source>Slower</source>
+        <translation>Langsamer</translation>
+    </message>
+    <message>
+        <source>Faster</source>
+        <translation>Schneller</translation>
+    </message>
+    <message>
+        <source>Switch to this person</source>
+        <translation>Zu dieser Person wechseln</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Anhalten</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <source>0.5×</source>
+        <translation>0,5×</translation>
+    </message>
+    <message>
+        <source>0.75×</source>
+        <translation>0,75×</translation>
+    </message>
+    <message>
+        <source>1×</source>
+        <translation>1×</translation>
+    </message>
+    <message>
+        <source>1.25×</source>
+        <translation>1,25×</translation>
+    </message>
+    <message>
+        <source>1.5×</source>
+        <translation>1,5×</translation>
+    </message>
+    <message>
+        <source>2×</source>
+        <translation>2×</translation>
     </message>
 </context>
 <context>

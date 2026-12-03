@@ -148,17 +148,25 @@ TheMessagesNameTheFolderInGerman() {
 	return true;
 }
 
-// docs/requirements/req_0059.md, docs/dependencies/dep_0001.md, docs/dependencies/dep_0010.md
+// docs/requirements/req_0059.md, docs/dependencies/dep_0001.md, docs/dependencies/dep_0010.md,
+// docs/dependencies/dep_0011.md, docs/user_interface.md#messages-1: a list with one line each.
 bool
 AboutNamesEveryRuntimeDependencyAndItsLicense() {
 	const MessageReader reader{QString()};
 	DialogQuestions questions;
 	questions.ShowAbout();
 	const QString text = QString::fromStdString(reader.Text());
+	CHECK(text.contains(QStringLiteral("This program uses:")), true);
 	CHECK(text.contains(QStringLiteral("Qt ") + QLibraryInfo::version().toString()), true);
 	CHECK(text.contains(QStringLiteral("GNU Lesser General Public License, version 3")), true);
+	CHECK(text.contains(QStringLiteral("FFmpeg")), true);
+	CHECK(
+		text.contains(QStringLiteral("GNU Lesser General Public License, version 2.1 or later")),
+		true);
 	CHECK(text.contains(QStringLiteral("Microsoft Visual C++ Runtime")), true);
 	CHECK(text.contains(QStringLiteral("Microsoft Software License Terms")), true);
+	CHECK(text.count(QStringLiteral("<li>")), 3);
+	CHECK(text.contains(QStringLiteral("See the \"licenses\" folder for more details.")), true);
 	return true;
 }
 

@@ -98,6 +98,11 @@ DetailsPart::Show(const std::optional<SelectedPerson>& aSelected) {
 	PrivShow(*myRemarks, person.remarks.State(), PrivText(person.remarks, PrivLineSeparator()));
 }
 
+void
+DetailsPart::PutBelow(QWidget& aPart) {
+	layout()->addWidget(&aPart);
+}
+
 QLabel*
 DetailsPart::PrivAddValue(QGridLayout& aLayout, const QString& aLabel) {
 	const int row = aLayout.rowCount();

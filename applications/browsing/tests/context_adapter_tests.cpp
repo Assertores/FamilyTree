@@ -463,6 +463,58 @@ WithoutADataFolderThereIsNoFamilyTree() {
 	return true;
 }
 
+// docs/decisions/adr_0048.md, docs/requirements/req_0023.md: the Pictures whose files exist, in
+// the order of the Person File.
+bool
+CopiesThePicturePaths() {
+	const std::string example = std::string(FT_TEST_DATA) + "/example";
+	const Opening opening = OpenTestData("example");
+	CHECK(
+		opening.context.PicturePaths(8),
+		(Strings{
+			example + "/8_Megan_Christensen/Portrait.png",
+			example + "/8_Megan_Christensen/Bilder/Hochzeit 1846.png",
+		}));
+	CHECK(opening.context.PicturePaths(1), (Strings{example + "/1_Philippa_Perry/Trohnsaal.png"}));
+	return true;
+}
+
+// docs/requirements/req_0025.md
+bool
+APersonWithoutPicturesHasNoPicturePaths() {
+	const Opening opening = OpenTestData("media");
+	CHECK(opening.context.PicturePaths(2).empty(), true);
+	return true;
+}
+
+// docs/decisions/adr_0048.md, docs/requirements/req_0024.md
+bool
+CopiesTheRecordingPath() {
+	const Opening opening = OpenTestData("example");
+	CHECK(
+		opening.context.RecordingPath(1),
+		std::optional<std::string>(
+			std::string(FT_TEST_DATA) + "/example/1_Philippa_Perry/Sunday_Plans.mp3"));
+	return true;
+}
+
+// docs/decisions/adr_0048.md: no Recording is no path.
+bool
+APersonWithoutARecordingHasNoRecordingPath() {
+	const Opening opening = OpenTestData("example");
+	CHECK(opening.context.RecordingPath(8).has_value(), false);
+	return true;
+}
+
+// docs/decisions/adr_0043.md
+bool
+WithoutADataFolderThereAreNoMedia() {
+	const ContextAdapter context;
+	CHECK(context.PicturePaths(1).empty(), true);
+	CHECK(context.RecordingPath(1).has_value(), false);
+	return true;
+}
+
 // docs/requirements/req_0027.md: the 18 Persons of the example data, with their edge cases.
 bool
 EveryPersonOfTheExampleDataCanBeRead() {
@@ -508,5 +560,10 @@ ContextAdapterSuite() {
 	result &= RUN(APersonWithoutFamilyHasNoFamiliesInTheFamilyTree);
 	result &= RUN(CopiesTheRelativeGeneration);
 	result &= RUN(WithoutADataFolderThereIsNoFamilyTree);
+	result &= RUN(CopiesThePicturePaths);
+	result &= RUN(APersonWithoutPicturesHasNoPicturePaths);
+	result &= RUN(CopiesTheRecordingPath);
+	result &= RUN(APersonWithoutARecordingHasNoRecordingPath);
+	result &= RUN(WithoutADataFolderThereAreNoMedia);
 	return result;
 }

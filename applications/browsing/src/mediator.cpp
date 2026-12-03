@@ -84,8 +84,9 @@ Mediator::PrivSelection() const {
 	}
 	SelectedPerson shown;
 	shown.person = *person;
-	shown.card = MakeCardContent(*person);
+	shown.card = MakeCardContent(*person, myContext.RecordingPath(*selected).has_value());
 	shown.relations = myContext.RelationsOf(*selected);
+	shown.pictures = myContext.PicturePaths(*selected);
 	std::set<PersonId> others;
 	for (const Relation& relation : shown.relations) {
 		others.insert(OtherPerson(*selected, relation));
@@ -93,7 +94,8 @@ Mediator::PrivSelection() const {
 	for (const PersonId other : others) {
 		const std::optional<Person> relative = myContext.FindPerson(other);
 		if (relative.has_value()) {
-			shown.relatives.push_back(MakeCardContent(*relative));
+			shown.relatives.push_back(
+				MakeCardContent(*relative, myContext.RecordingPath(other).has_value()));
 		}
 	}
 	selection.selected = std::move(shown);
